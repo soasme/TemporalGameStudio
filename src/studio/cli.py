@@ -6,7 +6,7 @@ import host
 import library
 
 from . import config
-from .files import absolute, base, folder, of_game, stem, strings, text
+from .files import absolute, base, folder, keys_in, of_game, stem, text
 from .game import KEYS, Game, RandomPlayer
 from .rules import Nothing, Screen, for_browser
 from .values import StudioError, json, show
@@ -118,6 +118,26 @@ def check(a):
     return status
 
 
+def solve(a):
+    """find the shortest play that makes the spec's Won true"""
+    cfg = a["cfg"] or (None if a["play"] else stem(a["game"]) + ".cfg")
+    game = Game(a["game"], cfg)
+    print("looking for a win...")
+    clock = host.clock()
+    states = game.solve(seconds=a["seconds"] or 0, workers=a["workers"] or host.cpus())
+    if not states:
+        print("There is no way to win.")
+        return 1
+    moves = game.moves(states)
+    print(f"Won in {len(states) - 1} steps, found in {host.clock() - clock:.1f} seconds"
+          + (" (? is where the dice must be kind)" if any("?" in m for m in moves) else "") + ":\n  " + " ".join(moves))
+    path = (stem(cfg or a["game"]) + ".win").replace(".win.win", ".win") + ".trace"
+    save(path, a["game"], cfg, states)
+    print(f"watch it with  tstudio replay {a['game']} {path}")
+    if a["replay"]:
+        show_trace(a["game"], cfg, states, a["tps"])
+
+
 def replay(a):
     """watch a trace that check or run --record saved"""
     trace = engine.parse(text(a["trace"]))
@@ -213,11 +233,10 @@ def page(game):
     import player   # a large module, so only now
     data = for_page(game, game.model.spec, game.window)
     data["screen"] = for_browser()
-    used = set().union(*[strings(t) for f, t in data["files"].items() if f != "Studio.tla"])
-    # The keys it names become buttons on a touch screen: words before letters.
-    names = [k for k in KEYS if k in used]
+    # The keys it names become buttons on a touch screen.
+    names = keys_in([t for f, t in data["files"].items() if f.endswith(".tla") and f != "Studio.tla"], KEYS)
     data["pointer"] = any(k.startswith("mouse") for k in names)
-    data["touch"] = [k for k in names if len(k) > 1 and not k.startswith("mouse")] + [k for k in names if len(k) == 1]
+    data["touch"] = [k for k in names if not k.startswith("mouse")]
     title = str(game.window["title"]).replace("&", "&amp;").replace("<", "&lt;")
     return player.PAGE.replace("{{title}}", title, 1).replace("{{game}}", json(data).replace("</", "<\\/"), 1)
 
@@ -239,13 +258,15 @@ OPTIONS = {   # name -> (kind, help)
     "--record": ("FILE", "save every state as a trace"), "--seed": ("N", "make the dice repeatable"),
     "--tps": ("N", "ticks per second"), "--ticks": ("N", "ticks in a run (1000)"), "--runs": ("N", "runs (10)"),
     "--workers": ("N", "processes that check (one per core)"),
-    "--replay": ("", "if there is a counterexample, play it"), "--html": ("", "one HTML5 page, not a program"),
+    "--replay": ("", "show what is found, as a game"),
+    "--seconds": ("N", "give up after this long"), "--play": ("", "use the constants for playing, not checking"), "--html": ("", "one HTML5 page, not a program"),
     "-o": ("FILE", "the file to write"),
 }
 COMMANDS = {   # name -> (function, arguments, options)
     "new": (new, ["path"], []),
     "run": (run, ["game"], ["--watch", "--record", "--seed", "--tps", "--cfg"]),
     "check": (check, ["game"], ["--replay", "--tps", "--workers", "--cfg"]),
+    "solve": (solve, ["game"], ["--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
     "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),

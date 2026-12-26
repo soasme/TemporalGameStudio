@@ -69,7 +69,8 @@ def playground():
         swipes="Swipes on the picture are arrows, and a tap is the first other key.",
         checks="The checker plays your game as every possible player at once, looking for one who can break a rule.",
         drag="", width=str(window["width"]), height=str(window["height"]), shape=str(window["width"] / window["height"])[:6],
-        others="\n".join(others), win_button="", win_why="", undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
+        others="\n".join(others), win_why="",
+        win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
         intro="This is a whole game. Change anything, and it goes on from where it is.",
         more='<a href="https://github.com/soasme/TemporalGameStudio#writing-a-game">How to write a game</a>',
         name=name, json=json(data).replace("</", "<\\/")))
@@ -95,13 +96,13 @@ def main():
         data["small"] = config.for_browser(config.read(f"examples/{name}.cfg"))
         if win:
             data["files"][win["cfg"]] = text(f"examples/{win['cfg']}")
-            data["win"] = {"cfg": win["cfg"], "model": config.for_browser(config.read(f"examples/{win['cfg']}"))}
+            data["win"] = {"model": config.for_browser(config.read(f"examples/{win['cfg']}"))}
         others = [OWN] + [f'      <a href="../{o["name"].lower()}/"{" aria-current=page" if o is g else ""}>{o["name"]}</a>' for o in games]
         write(f"{slug}/index.html", fill(
             text("web/play.html"), say=g["say"], keys=g["keys"], swipes=g["swipes"],
             drag=" drag" if data["pointer"] else "", width=str(window["width"]), height=str(window["height"]),
             shape=str(window["width"] / window["height"])[:6], others="\n".join(others),
-            win_button=button("win", win["label"]) if win else "",
+            win_button=button("win", win["label"]) if win else "", hint=button("hint", "Hint") if g.get("hint") else "",
             win_why=f'    <p class="why">{win["why"]}</p>' if win else "",
             title=f"{name} in TLA+ · Temporal Game Studio", heading=name, checks=CHECKS, share="", cfg="", undo="Undo them all",
             intro="This is the program. Change it, and the game goes on from where it is.",

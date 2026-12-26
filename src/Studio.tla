@@ -25,6 +25,7 @@ EXTENDS Integers, Sequences, FiniteSets, TLC
 
 KeysDown(keys)               == SUBSET keys   \* IsKeyDown: held now
 KeysPressed(keys)            == SUBSET keys   \* IsKeyPressed: pressed since the last tick
+OneAtATime(keys)             == {{}} \cup {{k} : k \in keys}   \* a player who never presses two; for hints
 MousePosition(width, height) == (0..width-1) \X (0..height-1)    \* GetMousePosition, as <<x, y>>
 
 -----------------------------------------------------------------------------

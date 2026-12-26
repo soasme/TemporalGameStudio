@@ -5,9 +5,9 @@ from .files import stem, text
 from .values import StudioError, fmt
 
 SECTIONS = {"CONSTANT": "constants", "CONSTANTS": "constants", "INVARIANT": "invariants",
-            "INVARIANTS": "invariants", "INIT": "init", "NEXT": "next",
+            "INVARIANTS": "invariants", "INIT": "init", "NEXT": "next", "VIEW": "view",
             **dict.fromkeys(["SPECIFICATION", "PROPERTY", "PROPERTIES", "CONSTRAINT", "CONSTRAINTS",
-                             "ACTION_CONSTRAINT", "ACTION_CONSTRAINTS", "SYMMETRY", "VIEW", "ALIAS",
+                             "ACTION_CONSTRAINT", "ACTION_CONSTRAINTS", "SYMMETRY", "ALIAS",
                              "CHECK_DEADLOCK", "POSTCONDITION"], "ignored")}
 
 
@@ -45,7 +45,7 @@ def tokens(s, path):
 
 def read(path):
     """{'constants': {name: value}, 'replace': {name: operator}, 'invariants', 'init', 'next'}"""
-    cfg = {"constants": {}, "replace": {}, "invariants": [], "init": [], "next": [], "ignored": []}
+    cfg = {"constants": {}, "replace": {}, "invariants": [], "init": [], "next": [], "view": [], "ignored": []}
     toks = tokens(text(path), path) if host.exists(path) else []
     toks.reverse()
     section = None
@@ -98,13 +98,14 @@ def for_play(spec):
     """Game.play.cfg if there is one, else Game.cfg.
 
     The model you check is usually smaller than the game you play, so the two
-    may give the constants different values. Invariants are shared.
+    may give the constants different values. Invariants and the view are shared.
     """
     small, play = read(stem(spec) + ".cfg"), stem(spec) + ".play.cfg"
     if not host.exists(play):
         return small
     cfg = read(play)
     cfg["invariants"] = cfg["invariants"] or small["invariants"]
+    cfg["view"] = cfg["view"] or small["view"]
     return cfg
 
 
@@ -116,4 +117,4 @@ def for_browser(cfg):
         return str(v) if isinstance(v, ModelValue) else fmt(v)
     return {"constants": "\n".join([f"{k} = {constant(v)}" for k, v in cfg["constants"].items()]
                                    + [f"{k} <- {v}" for k, v in cfg["replace"].items()]),
-            "invariants": cfg["invariants"], "init": cfg["init"][0], "next": cfg["next"][0]}
+            "invariants": cfg["invariants"], "init": cfg["init"][0], "next": cfg["next"][0], "view": (cfg["view"] or [""])[0]}

@@ -124,7 +124,7 @@ test: bin/tstudio
 # Needs ffmpeg, and a display (or xvfb-run).
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
-	bin/tstudio check --cfg examples/Sokoban.solve.cfg examples/Sokoban.tla >/dev/null || true
+	bin/tstudio solve examples/Sokoban.tla
 	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
 		ffmpeg -loglevel error -y -framerate $${g#*:} -i $(B)/frames/%04d.png -filter_complex \
 		"scale=400:300:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];[a]palettegen=64[p];[b][p]paletteuse=dither=none" \

@@ -25,8 +25,8 @@ def gamepad():
     return down
 
 
-HELP = "F1 state   F2 pause   F3 step   F4 rewind   F5 restart"
-F1, F2, F3, F4, F5 = 290, 291, 292, 293, 294
+HELP = "F1 state   F2 pause   F3 step   F4 rewind   F5 restart   F6 hint"
+F1, F2, F3, F4, F5, F6 = 290, 291, 292, 293, 294, 295
 
 
 def wrap(line, width):
@@ -52,6 +52,7 @@ class Window:
         self.state, self.frame = game.state, []
         self.debug = self.paused = False
         self.problem = None  # (heading, details), shown over a stopped game
+        self.hint = ""
 
     def close(self):
         rl.CloseAudioDevice()
@@ -102,6 +103,7 @@ class Window:
             self.panel("State", show(self.state), (0, 0, 0, 190))
         if self.problem:
             self.panel(*self.problem, (120, 10, 20, 225))
+        status = status or self.hint
         if status or self.paused or self.debug or self.problem:
             rl.DrawRectangle(0, h - 18, w, 18, (0, 0, 0, 200))
             rl.DrawText(status or HELP, 6, h - 14, 10, (220, 220, 220, 255))
@@ -161,6 +163,18 @@ class Window:
                 self.problem, rewound = None, False
                 past.clear()
                 self.attempt(lambda: (g.start(), self.refresh()))
+            if rl.IsKeyPressed(F6) and self.game.state and not self.problem:
+                if rewound:
+                    rewound = False
+                    self.attempt(g.jump, self.state)
+                self.hint = "Hint: thinking..."
+                self.paint()
+                try:
+                    self.hint = "Hint: " + g.hint()
+                except StudioError as err:
+                    self.hint = f"Hint: {err}"
+                owed = 0.0
+                rl.GetFrameTime()
             if rl.IsKeyDown(F4) and past:
                 self.paused, self.problem, rewound = True, None, True
                 self.state, self.frame = past.pop()
@@ -179,6 +193,8 @@ class Window:
                 while owed >= 0.999 and not self.problem:
                     before = self.state, self.frame
                     if self.attempt(self.tick):
+                        if self.state != before[0]:
+                            self.hint = ""
                         past.append(before)
                         if len(past) > 120 * tps:
                             past = past[-60 * tps:]

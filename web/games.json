@@ -12,7 +12,7 @@
    "keys": "Arrow keys to steer, space to start again",
    "swipes": "Swipe on the picture to steer, and tap it to start again.",
    "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Again"]],
-   "win": {"cfg": "Snake.win.cfg", "label": "Watch a perfect game", "why": "The claim is that nobody can fill a 4×4 board. The checker's counterexample is the game that does."}
+   "win": {"cfg": "Snake.win.cfg", "label": "Watch a perfect game", "why": "On a 4×4 board, with kind dice. The checker claims that nobody can win, and looks for the play that proves it wrong."}
   },
   {
    "name": "Breakout",
@@ -41,6 +41,7 @@
    "keys": "Arrow keys to push, R to start again",
    "swipes": "Swipe on the picture to push.",
    "touch": [["left"], ["up"], ["down"], ["right"], ["r", "Again"]],
-   "win": {"cfg": "Sokoban.solve.cfg", "label": "Watch the shortest solution", "why": "The claim is that the puzzle cannot be solved. The checker's counterexample is a shortest solution."}
+   "hint": true,
+   "win": {"cfg": "Sokoban.cfg", "label": "Watch the shortest solution", "why": "The checker claims that nobody can win, and looks for the play that proves it wrong."}
   }
 ]

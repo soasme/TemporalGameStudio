@@ -72,6 +72,20 @@ def strings(source):
     return {part for line in source.split("\n") for part in line.split('"')[1::2]}
 
 
+def keys_in(texts, keys):
+    """Which of the keys the modules name, words before letters.
+
+    A key is named by a string, or by a field, as in [left |-> <<-1, 0>>, ...] whose DOMAIN is the keys;
+    not a letter by a field, as x and y are fields of much else.
+    """
+    used = set()
+    for t in texts:
+        used |= strings(t)
+        fields = [part.split("[")[-1].split(",")[-1].strip() for part in t.split("|->")[:-1]]
+        used |= {f for f in fields if len(f) > 1}
+    return [k for k in keys if k in used and len(k) > 1] + [k for k in keys if k in used and len(k) == 1]
+
+
 def of_game(spec):
     """Everything a game is made of, by name: its modules, its .cfg files, and the pictures and sounds it names."""
     here, found, names = folder(spec), {}, set()

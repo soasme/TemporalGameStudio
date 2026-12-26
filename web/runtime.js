@@ -173,9 +173,10 @@ export class Input {
   }
 }
 
-/** The touch buttons for a spec: each key that it names in a string, words before letters. As in studio/cli.py. */
+/** The touch buttons for a spec: each key that it names, words before letters. As keys_in of studio/files.py. */
 export function keysOf(spec, keyNames) {
   const used = new Set([...spec.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]));
+  for (const m of spec.matchAll(/(\w{2,})\s*\|->/g)) used.add(m[1]);
   const keys = keyNames.filter((k) => used.has(k) && !k.startsWith("mouse"));
   return [...keys.filter((k) => k.length > 1), ...keys.filter((k) => k.length === 1)].map((k) => [k]);
 }

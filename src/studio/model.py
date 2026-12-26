@@ -55,7 +55,10 @@ class Model:
         return defines(sources(self.spec).values(), op)
 
     # --- building the root module
-    def build(self, starts):
+    def build(self, starts, goal=None, simple=False):
+        """Build the root module. With a goal, a predicate, it is a model to search rather than to play: any
+        player and any dice, and the claim that the goal is never reached, whose counterexample reaches it.
+        A `simple` player presses one key at a time."""
         ir.new()
         name, op, call = ir.name, ir.op, ir.call
 
@@ -69,6 +72,11 @@ class Model:
         ir.module("Play")
         ir.extends(self.name)
         ir.extends("TLC")
+        if goal:
+            if simple:
+                ir.replace("KeysDown", "OneAtATime")
+                ir.replace("KeysPressed", "OneAtATime")
+            return self.build_search(starts, goal)
         ir.variable("studio")
         for n, field in (("KeysDown", "held"), ("KeysPressed", "tapped")):
             known = op(ir.SUBSETEQ, [name("K"), read("keys")])
@@ -90,16 +98,29 @@ class Model:
         sound = name("Sound") if self.defines("Sound") else op(ir.TUPLE, [])
         ir.define("PlayNext", [], op(ir.AND, [name(self.cfg["next"][0]), studio(sound, primed=True)]))
 
-        ir.model(ir.INIT, "PlayInit")
-        ir.model(ir.NEXT, "PlayNext")
+        self.configure("PlayNext")
         for inv in self.cfg["invariants"]:
             ir.model(ir.INVARIANT, inv)
+        for k in ("KeysDown", "KeysPressed", "MousePosition"):
+            ir.replace(k, "Play" + k)
+
+    def build_search(self, starts, goal):
+        ir.define("PlayInit", [], ir.name(self.cfg["init"][0]) if starts is None else ir.op(ir.OR_LIST, [
+            ir.op(ir.AND_LIST, [ir.op(ir.EQ, [ir.name(k), self.node(v)]) for k, v in state.items()]) for state in starts]))
+        ir.define("PlayGoal", [], ir.op(ir.NOT, [ir.name(goal)]))
+        self.configure(self.cfg["next"][0])
+        ir.model(ir.INVARIANT, "PlayGoal")
+        ir.model(ir.CHECK_DEADLOCK, "FALSE")
+        if self.cfg["view"]:
+            ir.model(ir.VIEW, self.cfg["view"][0])
+
+    def configure(self, next_):
+        ir.model(ir.INIT, "PlayInit")
+        ir.model(ir.NEXT, next_)
         for k, v in self.cfg["constants"].items():
             ir.assign(k, self.constant(v))
         for k, v in self.cfg["replace"].items():
             ir.replace(k, v)
-        for k in ("KeysDown", "KeysPressed", "MousePosition"):
-            ir.replace(k, "Play" + k)
 
     def constant(self, v):
         if type(v) is frozenset:
@@ -143,6 +164,19 @@ class Model:
         if starts is not None:
             steps.sort(key=lambda s: s["studio"])
         return steps
+
+    def search(self, starts, goal, seconds=0, workers=1, simple=False):
+        """The states of a shortest play that reaches the goal; [] if there is none, None if time ran out.
+
+        The library holds one model, so whoever was playing has to load theirs again.
+        """
+        self.build(starts, goal, simple)
+        (status, states, _), out = ir.search(folder(self.spec), seconds, workers)
+        if status in (0, 12):
+            return states
+        if status in (124, 125):
+            return None
+        raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
 
     def next(self, step, keys, held=(), tapped=(), mouse=(0, 0)):
         """Every state the game can step to, given what the player is doing."""

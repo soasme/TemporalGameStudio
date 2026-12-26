@@ -1,7 +1,7 @@
 ------------------------------ MODULE Sokoban -------------------------------
-(* Push every crate onto a goal. Stuck? The model checker can solve it for you:
+(* Push every crate onto a goal. Stuck? Press F6 for a hint, or see it all:
 
-       tstudio check --cfg Sokoban.solve.cfg --replay Sokoban.tla           *)
+       tstudio solve --replay Sokoban.tla                                   *)
 EXTENDS Studio
 
 VARIABLES man, crates, steps
@@ -17,8 +17,6 @@ Level == <<
     "##    ##",
     "########" >>
 
-CONSTANT CountSteps      \* counting steps makes every solution a different state
-
 Px     == 48
 Rows   == Len(Level)
 Cols   == Len(Level[1])
@@ -29,7 +27,7 @@ Walls     == At({"#"})
 Goals     == At({"."})
 Delta     == [left |-> <<-1, 0>>, right |-> <<1, 0>>, up |-> <<0, -1>>, down |-> <<0, 1>>]
 Add(p, d) == <<p[1] + d[1], p[2] + d[2]>>
-Solved    == crates = Goals
+Won       == crates = Goals     \* what `solve` and hints look for
 
 Init ==
     /\ man = CHOOSE p \in At({"@"}) : TRUE
@@ -46,7 +44,7 @@ Walk(d) ==
                 /\ crates' = (crates \ {to}) \cup {past}
            ELSE UNCHANGED crates
         /\ man' = to
-        /\ steps' = IF CountSteps THEN steps + 1 ELSE steps
+        /\ steps' = steps + 1
 
 Restart ==
     /\ man' = CHOOSE p \in At({"@"}) : TRUE
@@ -56,7 +54,7 @@ Restart ==
 Next ==
     \E taps \in KeysPressed(DOMAIN Delta \cup {"r"}) :
         IF "r" \in taps THEN Restart
-        ELSE ~Solved /\ \E k \in taps : Walk(Delta[k])
+        ELSE ~Won /\ \E k \in taps : Walk(Delta[k])
 
 Spec == Init /\ [][Next]_vars
 
@@ -81,8 +79,8 @@ Draw == <<
     {DrawCircle(X(p) + Px \div 2, Y(p) + Px \div 2, 7, RED) : p \in Goals},
     {Crate(p) : p \in crates},
     Man(man),
-    DrawText(IF Solved THEN "solved!  r to play again" ELSE "arrows to push, r to restart",
-         8, Rows * Px + 7, 20, IF Solved THEN LIME ELSE LIGHTGRAY),
+    DrawText(IF Won THEN "solved!  r to play again" ELSE "arrows to push, r to restart",
+         8, Rows * Px + 7, 20, IF Won THEN LIME ELSE LIGHTGRAY),
     DrawText(steps, Cols * Px - 44, Rows * Px + 7, 20, LIGHTGRAY)
   >>
 
@@ -97,6 +95,6 @@ NothingInWalls  == ({man} \cup crates) \cap Walls = {}
 NoCrateIsLost   == Cardinality(crates) = Cardinality(Goals)
 NotOnACrate     == man \notin crates
 
-\* Not an invariant, we hope: a counterexample is a solution.
-Unsolvable == ~Solved
+\* The checker need not tell apart positions that differ only in how many steps led there.
+Position == <<man, crates>>
 =============================================================================

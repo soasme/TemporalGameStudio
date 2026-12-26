@@ -325,6 +325,17 @@ FUNCTION(initial) { NEEDS(0); return answer(c, manyan_initial()); }
 FUNCTION(next) { NEEDS(1); INT(id, 0); return answer(c, manyan_next((long)id)); }
 FUNCTION(eval) { NEEDS(2); INT(id, 0); STRING(e, 1); return answer(c, manyan_eval((long)id, e)); }
 
+/* (exit status, [state], [violated]) */
+static SPYValue *found(SPYContext *c, int status, const ManyanResult *r) {
+    SPYValue *parts[] = {spy_int(c, status), spy_list(c), spy_list(c)};
+    int bad = !parts[0] || !parts[1] || !parts[2];
+    for (size_t i = 0; !bad && i < r->length; i++) bad = append_owned(c, parts[1], value(c, r->states[i]));
+    for (size_t i = 0; !bad && r->violated && r->violated[i]; i++)
+        bad = append_owned(c, parts[2], spy_string(c, r->violated[i], strlen(r->violated[i])));
+    SPYValue *all = bad ? NULL : spy_tuple(c, 3, parts);
+    for (int i = 0; i < 3; i++) spy_release(parts[i]);
+    return all;
+}
 FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [violated]); prints the report */
     NEEDS(3);
     STRING(spec, 0);
@@ -334,13 +345,26 @@ FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [viol
     ManyanOptions o = {.spec = spec, .config = cfg, .workers = (int)workers, .no_te_spec = 1, .result = &r};
     int status = manyan_check(&o);
     fflush(stdout);
-    SPYValue *parts[] = {spy_int(c, status), spy_list(c), spy_list(c)};
-    int bad = !parts[0] || !parts[1] || !parts[2];
-    for (size_t i = 0; !bad && i < r.length; i++) bad = append_owned(c, parts[1], value(c, r.states[i]));
-    for (size_t i = 0; !bad && r.violated && r.violated[i]; i++)
-        bad = append_owned(c, parts[2], spy_string(c, r.violated[i], strlen(r.violated[i])));
-    SPYValue *all = bad ? NULL : spy_tuple(c, 3, parts);
-    for (int i = 0; i < 3; i++) spy_release(parts[i]);
+    return found(c, status, &r);
+}
+
+static int check_model(const ManyanOptions *o) { return manyan_check_ir(ir, o); }
+
+FUNCTION(search) {   /* search(folder, seconds, workers): check the model built. ((status, states, violated), what it printed) */
+    NEEDS(3);
+    STRING(folder, 0);
+    INT(seconds, 1);
+    INT(workers, 2);
+    char option[4200];
+    const char *properties[] = {library_option(folder, option, sizeof option), NULL};
+    ManyanResult r = {0};
+    ManyanOptions o = {.properties = properties, .workers = (int)workers, .timeout = (double)seconds, .no_te_spec = 1, .result = &r};
+    int status;
+    char *text = printed(check_model, &o, &status);
+    SPYValue *parts[] = {found(c, status, &r), spy_string(c, text ? text : "", text ? strlen(text) : 0)};
+    SPYValue *all = parts[0] && parts[1] ? spy_tuple(c, 2, parts) : NULL;
+    spy_release(parts[0]), spy_release(parts[1]);
+    free(text);
     return all;
 }
 
@@ -349,13 +373,14 @@ static const Function functions[] = {
     {"boolean", boolean}, {"integer", integer}, {"string", string}, {"name", name}, {"model_value", model_value},
     {"field", field}, {"if_", if_}, {"call", call}, {"op", op}, {"record", record}, {"model", model},
     {"assign", assign}, {"replace", replace}, {"parse", parse}, {"provide", provide}, {"explore", explore},
-    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check},
+    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check}, {"search", search},
 };
 static const Constant constants[] = {
     {"AND", MANYAN_OP_AND}, {"AND_LIST", MANYAN_OP_AND_LIST}, {"OR_LIST", MANYAN_OP_OR_LIST}, {"EQ", MANYAN_OP_EQ},
-    {"CAP", MANYAN_OP_CAP}, {"SUBSETEQ", MANYAN_OP_SUBSETEQ}, {"PRIME", MANYAN_OP_PRIME},
+    {"CAP", MANYAN_OP_CAP}, {"SUBSETEQ", MANYAN_OP_SUBSETEQ}, {"PRIME", MANYAN_OP_PRIME}, {"NOT", MANYAN_OP_NOT},
     {"SET_ENUM", MANYAN_OP_SET_ENUM}, {"TUPLE", MANYAN_OP_TUPLE},
     {"INIT", MANYAN_MODEL_INIT}, {"NEXT", MANYAN_MODEL_NEXT}, {"INVARIANT", MANYAN_MODEL_INVARIANT},
+    {"VIEW", MANYAN_MODEL_VIEW}, {"CHECK_DEADLOCK", MANYAN_MODEL_CHECK_DEADLOCK},
 };
 SPY_MODULE int spy_init_engine(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, constants, sizeof constants / sizeof *constants);

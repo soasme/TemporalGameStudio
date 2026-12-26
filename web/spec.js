@@ -133,6 +133,21 @@ PlayNext == ${model.next} /\\ studio' = ${defines(files, "Sound") ? "Sound" : "<
 `;
 }
 
+/** A model to search for a win, as Model.build_search in studio/model.py. */
+const goalModule = ({ name, model }, starts) => `---- MODULE Goal ----
+EXTENDS ${name}
+GoalInit ==
+${starts ? starts.map((s) => "  \\/ " + Object.entries(s).map(([k, v]) => `${k} = ${fmt(v)}`).join(" /\\ ")).join("\n") : "  " + model.init}
+GoalNotWon == ~Won
+====
+`;
+const goalConfig = ({ model }, simple) => `CONSTANTS
+${model.constants}
+${simple ? "KeysDown <- OneAtATime\nKeysPressed <- OneAtATime\n" : ""}INIT GoalInit
+NEXT ${model.next}
+${model.view ? `VIEW ${model.view}\n` : ""}INVARIANT GoalNotWon
+`;
+
 const rootConfig = ({ model }) => `CONSTANTS
 ${model.constants}
 KeysDown <- PlayKeysDown
@@ -195,6 +210,13 @@ const windowOf = () => ({
   ...(defines(game.files, "Window") ? ask("eval", step.id, "Window") : {}),
 });
 
+/** Tell the root module what the player is doing. */
+function input(keys, held, tapped, mouse) {
+  const names = (ks) => "{" + ks.map((k) => `"${k}"`).join(",") + "}";
+  ask("eval", step.id, `TLCSet(${REGISTER}, [keys |-> ${names(keys)}, held |-> ${names(held)}, ` +
+    `tapped |-> ${names(tapped)}, x |-> ${mouse[0]}, y |-> ${mouse[1]}])`);
+}
+
 const ops = {
   begin({ wasm }) {
     compiled = wasm ? WebAssembly.compile(wasm)
@@ -218,10 +240,8 @@ const ops = {
   async tick({ keys, held, tapped, mouse }) {
     if (age >= FORGET || !m) await jump(step.state);
     age++;
-    const names = (ks) => "{" + ks.map((k) => `"${k}"`).join(",") + "}";
     const clock = performance.now();
-    ask("eval", step.id, `TLCSet(${REGISTER}, [keys |-> ${names(keys)}, held |-> ${names(held)}, ` +
-      `tapped |-> ${names(tapped)}, x |-> ${mouse[0]}, y |-> ${mouse[1]}])`);
+    input(keys, held, tapped, mouse);
     const steps = ask("next", step.id);
     if (performance.now() - clock > SLOW && age >= SOONEST) age = FORGET;
     if (!steps.length) return { still: true };
@@ -238,13 +258,34 @@ const ops = {
     return { views: out, window: windowOf() };
   },
 
+  /** The keys that take the game from here to the state `want`, as text; with a ? if luck is needed too. */
+  async move({ keys, names, want }) {
+    const wanted = fmt(want);
+    for (const down of [[], ...names.map((k) => [k]), ...names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b]))]) {
+      input(keys, down, down, [0, 0]);
+      const steps = ask("next", step.id).map(open);
+      if (steps.some((s) => fmt(s.state) === wanted)) return (down.join(" + ") || "wait") + (steps.length > 1 ? "?" : "");
+    }
+    return "?";
+  },
+
+  /** The states of a shortest play that makes Won true, from `state` or the start; null if time runs out. */
+  async solve({ game: g, state, seconds = 0, simple = false }) {
+    if (!defines(g.files, "Won")) throw new Error("This spec does not say what winning is: define  Won == ...");
+    const files = { ...g.files, "Goal.tla": goalModule(g, state && [state]), "Goal.cfg": goalConfig(g, simple) };
+    const r = await ops.check({ files, spec: "Goal", cfg: "Goal.cfg", options: seconds ? ["-timeout", String(seconds)] : [] });
+    if (r.status === 0 || r.status === 12) return r.states;
+    if (r.status === 124 || r.status === 125) return null;
+    throw new Error(errors(r.output));
+  },
+
   /** Model check, as `tstudio check` does. */
-  async check({ files, spec, cfg }) {
+  async check({ files, spec, cfg, options = [] }) {
     await instance();
     const { FS } = m;
     for (const [f, text] of Object.entries(files)) FS.writeFile("/work/" + f, text);
     const status = attempt(
-      () => m.callMain(["-deadlock", "-noGenerateSpecTE", "-result", "/result.json", "-config", cfg, spec]),
+      () => m.callMain(["-deadlock", "-noGenerateSpecTE", "-result", "/result.json", ...options, "-config", cfg, spec]),
       (s) => s ?? 255);
     const found = FS.analyzePath("/result.json").exists && FS.readFile("/result.json", { encoding: "utf8" });
     const result = found ? JSON.parse(found) : {};

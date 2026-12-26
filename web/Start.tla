@@ -49,6 +49,9 @@ Draw == <<
 Sound ==
     IF score' > score THEN PlayTone(660, 80) ELSE IF lives' < lives THEN PlayTone(140, 200) ELSE <<>>
 
+\* What winning is, for hints and for the shortest way there.
+Won == score = 10
+
 \* The checker tries every play, looking for one that makes a rule false.
 Sensible == me \in 0..Cols-1 /\ lives \in 0..3 /\ score \in 0..10
 ===========================================================================

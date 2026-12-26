@@ -68,7 +68,7 @@ def main(name):
     if name == "Sokoban":   # as the model checker solved it
         game = Game("examples/Sokoban.tla")
         window = Window(game)
-        for window.frame in game.frames(engine.parse(text("examples/Sokoban.solve.trace"))["states"]):
+        for window.frame in game.frames(engine.parse(text("examples/Sokoban.win.trace"))["states"]):
             shot()
         for _ in range(6):
             shot()

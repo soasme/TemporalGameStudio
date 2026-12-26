@@ -16,17 +16,17 @@ const game = (m = model()) => ({ name: info.name, files: files(), model: m });
 
 /** A .cfg file, as spec.js wants it. */
 function readConfig(text) {
-  const parts = { constants: "", invariants: "", init: "", next: "" };
+  const parts = { constants: "", invariants: "", init: "", next: "", view: "" };
   let at = null;
   for (const word of text.replace(/\\\*[^\n]*/g, "").split(/(\s+)/)) {
-    const section = /^(CONSTANT|INVARIANT|INIT|NEXT)S?$/.exec(word)?.[1];
+    const section = /^(CONSTANT|INVARIANT|INIT|NEXT|VIEW)S?$/.exec(word)?.[1];
     if (section) at = { CONSTANT: "constants", INVARIANT: "invariants" }[section] ?? section.toLowerCase();
-    else if (/^(SPECIFICATION|PROPERT(Y|IES)|(ACTION_)?CONSTRAINTS?|SYMMETRY|VIEW|ALIAS|CHECK_DEADLOCK|POSTCONDITION)$/.test(word)) at = null;
+    else if (/^(SPECIFICATION|PROPERT(Y|IES)|(ACTION_)?CONSTRAINTS?|SYMMETRY|ALIAS|CHECK_DEADLOCK|POSTCONDITION)$/.test(word)) at = null;
     else if (at) parts[at] += word;
   }
   const words = (s) => s.split(/\s+/).filter(Boolean);
   return { constants: parts.constants, invariants: words(parts.invariants),
-    init: words(parts.init)[0] ?? "Init", next: words(parts.next)[0] ?? "Next" };
+    init: words(parts.init)[0] ?? "Init", next: words(parts.next)[0] ?? "Next", view: words(parts.view)[0] ?? "" };
 }
 
 const input = new Input(canvas, info.keyNames, {
@@ -75,6 +75,7 @@ async function tick() {
     if (v.still) return;
     past.push(before);
     if (past.length > 60 * tps) past.shift();
+    if (!note.hidden && v.text !== before.text) say("");   // a hint, that has been taken or passed by
     show(v);
     playSounds(v.sound, info.assets);
     if (v.violated.length) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
@@ -261,7 +262,62 @@ async function check(button, { cfg, model, title }) {
 }
 
 $("check").onclick = () => check($("check"), { cfg: `${info.name}.cfg`, model: cfg ? model() : info.small, title: "The play that breaks it." });
-if (info.win) $("win").onclick = () => check($("win"), { cfg: info.win.cfg, model: info.win.model, title: "Played by the checker." });
+
+/** Do some work in a Worker of its own, with a button that can stop it. */
+async function apart(button, tell, waiting, work) {
+  if (checking) return checking.end();
+  const label = button.textContent, worker = checking = newSpec();
+  const stopped = new Promise((_, reject) => { worker.end = () => { worker.worker.terminate(); reject(null); }; });
+  button.textContent = "Stop";
+  tell(waiting);
+  try {
+    await work((op, args) => Promise.race([stopped, worker.ask(op, args)]));
+  } catch (e) {
+    tell(e ? e.message : "Stopped.");
+  }
+  worker.worker.terminate();
+  checking = null;
+  button.textContent = label;
+  buttons();
+}
+const tell = (text) => { $("report").hidden = false; $("report").textContent = text; };
+
+if ($("win")) $("win").onclick = () => apart($("win"), tell, "Looking for the shortest way to win…", async (ask) => {
+  const clock = performance.now(), g = game(info.win?.model ?? (cfg ? model() : info.small));
+  const states = await ask("solve", { game: g });
+  if (!states.length) return tell("There is no way to win.");
+  tell(`Won in ${states.length - 1} steps, found in ${((performance.now() - clock) / 1000).toFixed(1)} seconds.`);
+  const v = await ask("frames", { game: g, states });
+  await settled();
+  playing = false;
+  $("start").hidden = true;
+  fit(v.window);
+  film = { views: v.views, at: 0, on: true, title: "Played by the checker." };
+  filmTo(0);
+  canvas.scrollIntoView({ block: "center" });
+});
+
+if ($("hint")) $("hint").onclick = () => apart($("hint"), say, "Thinking…", async (ask) => {
+  if (film) return say("Restart the game to get hints.");
+  if (note.classList.contains("bad")) return;
+  playing = false;
+  await settled();
+  const here = view.state, g = game();
+  const one = await ask("solve", { game: g, state: here, seconds: 10, simple: true });
+  const states = one?.length === 0 ? await ask("solve", { game: g, state: here, seconds: 10 }) : one;
+  if (!states) say("No way to win was found in 10 seconds.");
+  else if (!states.length) say("You cannot win from here. Rewind, or start again.");
+  else if (states.length === 1) say("You have won.");
+  else {
+    if (rewound) { rewound = false; await live.ask("jump", { state: here }); }
+    const names = keysOf(spec.value, info.keyNames).map(([k]) => k), n = states.length - 1;
+    const move = await live.ask("move", { keys: info.keyNames, names, want: states[1] });
+    say(`Try ${move}. You can win in ${n} ${n === 1 ? "step" : "steps"}.`);
+    for (const b of document.querySelectorAll("[data-key]")) b.classList.toggle("on", move.replace("?", "").split(" + ").includes(b.dataset.key));
+    setTimeout(() => document.querySelectorAll("[data-key].on").forEach((b) => b.classList.remove("on")), 1500);
+  }
+  if ($("start").hidden) { playing = true; canvas.focus({ preventScroll: true }); }
+});
 
 // --- go
 

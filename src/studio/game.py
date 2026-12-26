@@ -3,7 +3,8 @@ import host
 
 from . import config
 from .model import Model
-from .values import StudioError, flatten
+from .files import keys_in, sources
+from .values import StudioError, flatten, fmt
 
 #: every key a game can ask for
 KEYS = [*"abcdefghijklmnopqrstuvwxyz0123456789", "left", "right", "up", "down", "space", "enter", "tab",
@@ -61,6 +62,7 @@ class Game:
         if not self.model.defines("Draw"):
             raise StudioError(f"{spec} does not define Draw")
         self.dice = Dice(seed)
+        self.keys = keys_in(sources(self.model.spec).values(), KEYS)   # that the spec names
         self.step = None
         self.start()
         self.window = {"title": self.model.name, "width": 640, "height": 480, "fps": 60}
@@ -113,6 +115,45 @@ class Game:
         """Pick up an edited spec, keeping the values of the variables it still has."""
         self.start()
         self.jump({k: state.get(k, v) for k, v in self.state.items()})
+
+    # --- winning
+    def solve(self, seconds=0, workers=1, here=False, simple=False):
+        """The states of a shortest play that makes Won true, from the start or from here. [] if there is none."""
+        if not self.model.defines("Won"):
+            raise StudioError(f"{self.model.name} does not say what winning is: define  Won == ...")
+        states = self.model.search([self.state] if here else None, "Won", seconds, workers, simple)
+        self.jump(self.state)
+        if states is None:
+            raise StudioError(f"no way to win was found in {seconds} seconds")
+        return states
+
+    def move(self, step, want):
+        """The keys that take the game from a step to the state `want`, as text, with a ? if luck is needed too."""
+        want, keys = fmt(want), [k for k in self.keys if not k.startswith("mouse")]
+        pairs = [[a, b] for i, a in enumerate(keys) for b in keys[i + 1:]]
+        for down in [[]] + [[k] for k in keys] + pairs:
+            steps = self.model.next(step, KEYS, down, down)
+            if any(fmt(s["state"]) == want for s in steps):
+                return ("+".join(down) or "wait") + ("" if len(steps) == 1 else "?")
+        return "?"
+
+    def moves(self, states):
+        """The keys of each step of a play."""
+        steps = self.model.load(states)
+        out = [self.move(a, b) for a, b in zip(steps, states[1:])]
+        self.jump(self.state)
+        return out
+
+    def hint(self, seconds=5):
+        """What to press now to win soonest, as text."""
+        states = self.solve(seconds, here=True, simple=True) or self.solve(seconds, here=True)
+        if not states:
+            return "you cannot win from here"
+        if len(states) == 1:
+            return "you have won"
+        move = self.move(self.step, states[1])
+        n = len(states) - 1
+        return f"{move}  ({n} {'step' if n == 1 else 'steps'} to win)"
 
     def frames(self, states, chunk=200):
         """What Draw says of each state of a trace."""

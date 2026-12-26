@@ -88,6 +88,6 @@ FoodIsVisible == phase = "play" => food \in Cells \ Range(snake)
 Unbroken      == \A i \in 1..(Len(snake) - 1) :
                     Abs(snake[i][1] - snake[i+1][1]) + Abs(snake[i][2] - snake[i+1][2]) = 1
 
-\* Not an invariant! Ask the model checker and the counterexample is a perfect game.
-Imperfect == phase # "won"
+\* A perfect game: tstudio solve --cfg Snake.win.cfg --replay Snake.tla
+Won == phase = "won"
 =============================================================================

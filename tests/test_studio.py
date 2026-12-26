@@ -8,8 +8,8 @@ import engine
 import host
 
 from studio import cli, config
-from studio.files import extends, of_game
-from studio.game import Dice, Game, RandomPlayer
+from studio.files import extends, keys_in, of_game
+from studio.game import KEYS, Dice, Game, RandomPlayer
 from studio.rules import RULES, SPECIAL, Nothing, Screen
 from studio.values import StudioError, flatten, fmt, json
 
@@ -54,25 +54,41 @@ def test_examples_survive_random_play():
         assert cli.main(["sim", "--ticks", "700", "--runs", "2", f"examples/{name}.tla"]) == 0
 
 
-def test_the_checker_solves_sokoban():
+def test_solve():
     here = f"{TMP}/sokoban"
     host.mkdir(here)
-    for f in ("Sokoban.tla", "Sokoban.solve.cfg"):
+    for f in ("Sokoban.tla", "Sokoban.cfg"):
         host.write(f"{here}/{f}", host.read(f"examples/{f}"))
-    spec, cfg = f"{here}/Sokoban.tla", f"{here}/Sokoban.solve.cfg"
-    assert cli.main(["check", "--cfg", cfg, spec]) == 12
-    trace = engine.parse(host.read(f"{here}/Sokoban.solve.trace").decode())
-    assert trace["cfg"] == "Sokoban.solve.cfg" and len(trace["states"]) == 24
-    game = Game(spec, cfg)
-    assert len(list(game.frames(trace["states"]))) == 24
-    # The solution is a legal play: walk it, choosing keys by looking one step ahead.
-    game.jump(trace["states"][0])
-    for want in trace["states"][1:]:
-        keys = ["left", "right", "up", "down"]
-        steps = [s for k in keys for s in game.model.next(game.step, keys + ["r"], tapped=[k])]
-        game.step = next(s for s in steps if fmt(s["state"]["man"]) == fmt(want["man"]))
-        game.jump(game.state)
-    assert game.model.eval(game.step, "Solved") is True
+    spec = f"{here}/Sokoban.tla"
+    assert cli.main(["solve", spec]) == 0
+    trace = engine.parse(host.read(f"{here}/Sokoban.win.trace").decode())
+    states = trace["states"]
+    assert trace["cfg"] == "Sokoban.cfg" and len(states) == 24
+    # Press the keys it says, and the game is won.
+    game = Game(spec)
+    moves = game.moves(states)
+    for m in moves:
+        assert game.tick(held=[m], tapped=[m])
+    assert game.model.eval(game.step, "Won") is True and game.hint() == "you have won"
+
+
+def test_hints():
+    game = Game("examples/Sokoban.tla")
+    assert game.hint(60) == "right  (23 steps to win)"
+    assert game.state["steps"] == 0 and game.tick(tapped=["right"])   # and the game goes on
+    # Push a crate into a corner, and there is nothing for it but to start again.
+    game.jump({"man": [2, 3], "crates": {"#set": [[2, 2], [5, 3], [5, 5]]}, "steps": 0})
+    assert game.hint(60) == "r  (24 steps to win)"
+    stuck = Game(write("VARIABLE n\nInit == n = 0\nNext == n < 1 /\ n' = n + 1\nDraw == <<>>\nWon == n = 2"))
+    assert stuck.hint() == "you cannot win from here"
+    g = Game(write(COUNTER + "Won == n = 2"))
+    assert g.hint() == "up  (2 steps to win)"
+    fails("does not say what winning is", Game(write(COUNTER)).hint)
+    lucky = Game(write("VARIABLE n\nInit == n = 0\nNext == n' \in 0..9\nDraw == <<>>\nWon == n = 7"))
+    assert lucky.hint() == "wait?  (1 step to win)"
+    hopeless = Game(write("VARIABLE n\nInit == n = 0\nNext == n' = n + 1\nDraw == <<>>\nWon == n < 0"))
+    fails("in 1 seconds", hopeless.solve, 1)
+    assert hopeless.tick()
 
 
 def test_examples_check():
@@ -189,6 +205,7 @@ def test_what_a_game_is_made_of():
     host.write(spec[:-5] + "cat.png", b"\n\0png")
     files = of_game(spec)
     assert sorted(files) == ["G.cfg", "G.tla", "cat.png"]
+    assert keys_in(["[left |-> 1, x |-> 2]", '"r" "space"'], KEYS) == ["left", "space", "r"]
     assert cli.unpack(cli.archive(files, "G")) == ("G", files)
     assert cli.base64(b"\0\1\2\377") == "AAEC/w=="
 
@@ -278,7 +295,7 @@ def test_new_and_build():
     assert cli.main(["new", f"{TMP}/space-cats"]) == 1
     assert cli.main(["build", "--html", "-o", f"{TMP}/cats.html", spec]) == 0
     page = host.read(f"{TMP}/cats.html").decode()
-    assert "MODULE Spacecats" in page and "{{" not in page.partition("<script type=\"text/plain\"")[0]
+    assert "MODULE Spacecats" in page and not any("{{" + n + "}}" in page for n in ("title", "game", "main", "worker"))
     assert cli.main(["build", "-o", f"{TMP}/cats", spec]) == 0
     assert b"MODULE Spacecats" in host.read(f"{TMP}/cats")
 

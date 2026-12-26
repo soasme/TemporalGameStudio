@@ -9,8 +9,8 @@ writing one feel light.
 That gives the order: make what is here a pleasure to use, then make the
 checker a design tool, then grow what games can be made of.
 
-A box is ticked when the thing works on the desktop and in the browser (where
-both apply), has a test, and is in the README.
+A box is ticked when the thing works on the desktop and in the browser (where both
+apply), has a test, and is in the README.
 
 ## 1. A pleasure to use
 
@@ -28,8 +28,8 @@ both apply), has a test, and is in the README.
 
 ## 2. The checker as a design tool
 
-- [ ] `tstudio solve`: say what winning is, and get the shortest way to do it
-- [ ] **Hints**: ask for the next good move while playing
+- [x] `tstudio solve`: say what winning is, and get the shortest way to do it
+- [x] **Hints**: ask for the next good move while playing
 - [ ] `tstudio explore`: how many states, how deep, which actions never happen,
       where players can get stuck
 - [ ] Level checks: every level in a set can be won, and in how many moves

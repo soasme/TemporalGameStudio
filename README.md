@@ -65,12 +65,14 @@ tstudio run examples/Tetris.tla
 | `tstudio new mygame` | start a game: a spec, a small model to check and a big one to play |
 | `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
+| `tstudio solve Game.tla` | find the shortest way to win |
 | `tstudio build Game.tla` | make a program that is the game |
 | `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
 | `tstudio sim Game.tla` | random play with no window, for CI |
 
-While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts.
+While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts,
+F6 gives a hint.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.
 
@@ -95,13 +97,31 @@ The pictures and sounds that the spec names go in as well (`"cat.png"`, `"purr.w
 
 ## Let the checker play
 
-Claim that a puzzle cannot be solved, and the counterexample is the solution:
+Say in the spec what winning is:
+
+```tla
+Won == crates = Goals
+```
+
+and the checker looks for a shortest play that gets there, among all there are:
 
 ```sh
-cd examples
-tstudio check --cfg Sokoban.solve.cfg --replay Sokoban.tla   # the shortest solution
-tstudio check --cfg Snake.win.cfg --replay Snake.tla         # a perfect game of Snake on 4x4
+$ tstudio solve --replay examples/Sokoban.tla
+Won in 23 steps, found in 5.0 seconds:
+  right right up up left down right down left left left up left up right down down right down right down right up
 ```
+
+`--replay` shows it as a game. If there is no way to win, it says so, which is
+how to know that a level is fair. The checker may pick the dice too, and marks
+with a `?` the steps where they must be kind:
+`tstudio solve --cfg examples/Snake.win.cfg examples/Snake.tla` is a perfect game
+of Snake on a 4×4 board.
+
+**Hints.** With `Won` defined, F6 (or Hint, on the site) says what to press now
+to win soonest from where you are, or that you no longer can. It thinks for five
+seconds at most, so it is for puzzles, not for a 640×360 Pong. Where states differ
+in something that does not matter to winning, such as a count of steps, name what
+does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 
 ## Writing a game
 

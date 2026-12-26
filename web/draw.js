@@ -5,6 +5,9 @@ import raylib_run from "./vendor/raylib/raylib.js";
 
 /** `rules` and `colors` are studio/rules.py's; `assets` holds pictures and sounds by name, in base64. */
 export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
+  const test = document.createElement("canvas");
+  if (!test.getContext("webgl2") && !test.getContext("webgl"))
+    throw new Error("This browser has WebGL turned off, and the games need it to draw. Turn on hardware acceleration in its settings, or try another browser.");
   const rl = await raylib_run(canvas, null, null, wasm);
   rl.SetTraceLogLevel(4);
 

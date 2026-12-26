@@ -1,7 +1,8 @@
 // The page of one game: input, the loop, the spec beside it, and the checker.
 
 import { makeScreen, playSounds, unlockSound } from "./draw.js";
-import { Input, Spec, keysOf } from "./runtime.js";
+import { explain } from "./errors.js";
+import { Input, Spec, keysOf, tell as write } from "./runtime.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
@@ -38,12 +39,27 @@ let screen, live = newSpec(), view, playing = false, busy = false, tps = 60;
 let past = [], rewinding = false, rewound = false, owed = 0, last = 0;
 let film = null;   // {views, at}: a trace being shown instead of the game
 
-const say = (text, bad = false) => { note.textContent = text; note.classList.toggle("bad", bad); note.hidden = !text; };
+const say = (text, bad = false) => { write(note, text); note.classList.toggle("bad", bad); };
 
 function fault(e) {
   playing = false;
   say(e.message, true);
+  if (e.place?.[0] === info.name) select(e.place);
   buttons();
+}
+
+/** Show a place in the spec: [module, line, column, end line, end column]. */
+function select([, line, column, endLine, endColumn]) {
+  const lines = spec.value.split("\n"), at = (l, c) => lines.slice(0, l - 1).join("\n").length + (l > 1) + c;
+  const typing = document.activeElement === spec;
+  if (matchMedia("(pointer: coarse)").matches && !typing) return;   // it would bring up the keyboard
+  const before = document.activeElement, x = scrollX, y = scrollY;
+  spec.focus({ preventScroll: true });
+  spec.setSelectionRange(at(line, column - 1), at(endLine, endColumn));
+  spec.scrollTop = (line - 6) * parseFloat(getComputedStyle(spec).lineHeight);
+  spec.scrollLeft = 0;
+  if (!typing && before !== $("apply")) before?.focus?.({ preventScroll: true });
+  scrollTo(x, y);
 }
 
 function show(v) {
@@ -52,7 +68,8 @@ function show(v) {
   try {
     screen.paint(v.frame);
   } catch (e) {
-    fault(new Error(`Draw: ${e.message}`));
+    const [message, place] = explain(e.message, null, files());
+    fault(Object.assign(new Error(message), { place }));
   }
 }
 
@@ -144,6 +161,8 @@ for (const t of ["pointerup", "pointercancel"]) $("rewind").addEventListener(t, 
 $("rewind").addEventListener("contextmenu", (e) => e.preventDefault());
 $("rewind").addEventListener("keydown", (e) => { if (e.code === "Enter" || e.code === "Space") { playing = false; rewinding = !film; buttons(); } });
 $("rewind").addEventListener("keyup", () => (rewinding = false));
+$("full").hidden = !document.fullscreenEnabled;
+$("full").onclick = () => $("arena").requestFullscreen().then(() => canvas.focus());
 $("look").onclick = () => {
   $("state").hidden = !$("state").hidden;
   $("look").setAttribute("aria-expanded", !$("state").hidden);

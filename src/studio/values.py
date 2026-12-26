@@ -12,6 +12,10 @@
 class StudioError(Exception):
     """Something to tell the person at the keyboard, without a traceback."""
 
+    def __init__(self, message, place=None):
+        super().__init__(message)
+        self.place = place   # in a spec: see errors.py
+
 
 def items(v):
     """The values of a sequence, in order, or None if v is not one.

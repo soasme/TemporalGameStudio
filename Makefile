@@ -121,6 +121,7 @@ deploy: site
 test: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/test tests/test_studio.py $(MODULES) $(LINK)
 	$(B)/test
+	if command -v node >/dev/null; then node tests/errors.mjs; fi
 # Needs ffmpeg, and a display (or xvfb-run).
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)

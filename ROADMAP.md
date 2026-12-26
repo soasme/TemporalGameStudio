@@ -20,8 +20,8 @@ apply), has a test, and is in the README.
 - [x] **Playground**: write a game in the browser and share it as a link
 - [x] **Gamepads**, as the arrows, space and enter
 - [x] raylib's API, by its names and arguments, held to `raylib.h` by a test
-- [ ] Fullscreen, and a window that can be resized
-- [ ] Error messages that quote the line of the spec and point at the word
+- [x] Fullscreen, and a window that can be resized
+- [x] Error messages that quote the line of the spec and point at the word
 - [ ] A tutorial: from an empty file to a checked game in a quarter of an hour
 - [ ] A reference for `Studio.tla`, with a picture for every command
 - [ ] Releases with ready-made executables, for Windows as well

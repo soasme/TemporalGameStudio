@@ -4,6 +4,7 @@
 // written out as text.
 
 import createManyan from "./vendor/manyan/manyan.mjs";
+import { explain } from "./errors.js";
 
 const REGISTER = 7777777;
 const FORGET = 600, SLOW = 12, SOONEST = 8;   // see game.py
@@ -134,11 +135,11 @@ PlayNext == ${model.next} /\\ studio' = ${defines(files, "Sound") ? "Sound" : "<
 }
 
 /** A model to search for a win, as Model.build_search in studio/model.py. */
-const goalModule = ({ name, model }, starts) => `---- MODULE Goal ----
+const goalModule = ({ name, model }, starts, claim = "~Won") => `---- MODULE Goal ----
 EXTENDS ${name}
 GoalInit ==
 ${starts ? starts.map((s) => "  \\/ " + Object.entries(s).map(([k, v]) => `${k} = ${fmt(v)}`).join(" /\\ ")).join("\n") : "  " + model.init}
-GoalNotWon == ~Won
+GoalNotWon == ${claim}
 ====
 `;
 const goalConfig = ({ model }, simple) => `CONSTANTS
@@ -157,6 +158,45 @@ INIT PlayInit
 NEXT PlayNext
 ${model.invariants.map((i) => `INVARIANT ${i}\n`).join("")}`;
 
+/** An error in a spec: a message that shows the place, and the place itself. See errors.js. */
+class SpecError extends Error {
+  constructor(text, where = null, keys = []) {
+    const [message, place] = explain(text, where, Object.fromEntries(Object.entries(game.files).filter(([f]) => f.endsWith(".tla"))), keys);
+    super(message);
+    this.place = place;
+  }
+}
+
+/** Where stepping from `state`, or evaluating `op` there, goes wrong. manyan says so when it checks, so check that one state. */
+async function locate(state, op) {
+  try {
+    await instance();
+    const files = { ...game.files, "Goal.tla": goalModule(game, state && [state], op ? `~${op}` : "TRUE"), "Goal.cfg": goalConfig(game, false) };
+    for (const [f, text] of Object.entries(files)) m.FS.writeFile("/work/" + f, text);
+    const own = m;
+    attempt(() => own.callMain(["-deadlock", "-noGenerateSpecTE", "-timeout", "2", "-config", "Goal.cfg", "Goal"]), () => 0);
+    const at = own._malloc(20);
+    own._manyan_error_at(at);   // a struct, returned through a pointer in wasm32's C
+    const [module, ...place] = Array.from(own.HEAPU32.subarray(at >> 2, (at >> 2) + 5));
+    const name = module && own.UTF8ToString(module);
+    return name && name !== "Goal" && place[0] ? [name, ...place] : null;
+  } catch {
+    return null;
+  } finally {
+    m = null;
+  }
+}
+
+/** f(), or an error that says where. */
+async function located(f, state, op, keys) {
+  try {
+    return f();
+  } catch (e) {
+    if (e instanceof SpecError) throw e;
+    throw new SpecError(e.message, await locate(state, op), keys);
+  }
+}
+
 /** The useful part of a report on a model that does not load. */
 function errors(out) {
   const noise = /^(manyan version|Parsing file|Semantic |Starting|Finished|Computing|\*\*\* |Error: Parsing or semantic analysis failed)/;
@@ -174,8 +214,8 @@ async function load(game, starts) {
   printed.length = 0;
   const status = attempt(() => m._manyan_explore_args(args.length, argv), (s) => s ?? 255);
   const out = output();
-  if (status) throw new Error(errors(out) || `manyan stopped with exit status ${status}`);
-  const steps = ask("initial").map(open);
+  if (status) throw new SpecError(errors(out) || `manyan stopped with exit status ${status}`);
+  const steps = (await located(() => ask("initial"), starts?.[0])).map(open);
   return starts ? steps.sort((a, b) => a.studio - b.studio) : steps;
 }
 
@@ -200,14 +240,15 @@ async function start() {
   await jump(pick(steps).state);
 }
 
-const view = (more) => ({
-  state: step.state, text: show(step.state), frame: flatten(ask("eval", step.id, "Draw")),
-  violated: step.violated ?? [], ...more,
-});
+async function view(more) {
+  const frame = await located(() => ask("eval", step.id, "Draw"), step.state, "Draw");
+  return { state: step.state, text: show(step.state), frame: await located(() => flatten(frame), step.state, "Draw"),
+    violated: step.violated ?? [], ...more };
+}
 
-const windowOf = () => ({
+const windowOf = async () => ({
   title: game.name, width: 640, height: 480, fps: 60,
-  ...(defines(game.files, "Window") ? ask("eval", step.id, "Window") : {}),
+  ...(defines(game.files, "Window") ? await located(() => ask("eval", step.id, "Window"), step.state, "Window") : {}),
 });
 
 /** Tell the root module what the player is doing. */
@@ -228,11 +269,11 @@ const ops = {
 
   /** Load a spec. With `keep`, go on from that state, for the variables the spec still has. */
   async load({ game: g, keep }) {
-    if (!defines(g.files, "Draw")) throw new Error(`${g.name} does not define Draw`);
     game = g;
+    if (!defines(g.files, "Draw")) throw new Error(`${g.name} does not define Draw`);
     await start();
     if (keep) await jump(Object.fromEntries(Object.entries(step.state).map(([k, v]) => [k, k in keep ? keep[k] : v])));
-    return view({ window: windowOf() });
+    return view({ window: await windowOf() });
   },
   async jump({ state }) { await jump(state); return view(); },
   async restart() { await start(); return view(); },
@@ -241,8 +282,7 @@ const ops = {
     if (age >= FORGET || !m) await jump(step.state);
     age++;
     const clock = performance.now();
-    input(keys, held, tapped, mouse);
-    const steps = ask("next", step.id);
+    const steps = await located(() => (input(keys, held, tapped, mouse), ask("next", step.id)), step.state, null, keys);
     if (performance.now() - clock > SLOW && age >= SOONEST) age = FORGET;
     if (!steps.length) return { still: true };
     step = open(pick(steps));
@@ -254,8 +294,8 @@ const ops = {
     game = g;
     const out = [];
     for (let i = 0; i < states.length; i += 100)
-      for (step of await load(game, states.slice(i, i + 100))) out.push(view());
-    return { views: out, window: windowOf() };
+      for (step of await load(game, states.slice(i, i + 100))) out.push(await view());
+    return { views: out, window: await windowOf() };
   },
 
   /** The keys that take the game from here to the state `want`, as text; with a ? if luck is needed too. */
@@ -297,6 +337,6 @@ self.onmessage = async ({ data: { id, op, ...args } }) => {
   try {
     self.postMessage({ id, ok: await ops[op](args) });
   } catch (e) {
-    self.postMessage({ id, error: e?.message ?? String(e) });
+    self.postMessage({ id, error: e?.message ?? String(e), place: e?.place });
   }
 };

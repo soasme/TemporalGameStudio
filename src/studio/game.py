@@ -3,6 +3,7 @@ import host
 
 from . import config
 from .model import Model
+from .errors import explain
 from .files import keys_in, sources
 from .values import StudioError, flatten, fmt
 
@@ -105,11 +106,17 @@ class Game:
         return True
 
     def draw(self):
-        return flatten(self.model.eval(self.step, "Draw"))
+        return self.commands(self.model.eval(self.step, "Draw"))
+
+    def commands(self, frame):
+        try:
+            return flatten(frame)
+        except StudioError as err:
+            raise StudioError(*explain(str(err), None, sources(self.model.spec))) from None
 
     def sound(self):
         """The sounds of the step just taken."""
-        return flatten(self.step["studio"])
+        return self.commands(self.step["studio"])
 
     def reload(self, state):
         """Pick up an edited spec, keeping the values of the variables it still has."""

@@ -15,7 +15,7 @@ export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
   const color = (v) => {
     const c = typeof v === "string" ? colors[v.toUpperCase()] : v;
     const ok = Array.isArray(c) && (c.length === 3 || c.length === 4) && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255);
-    if (!ok) throw new Error(`${JSON.stringify(v)} is not a colour`);
+    if (!ok) throw new Error(`${JSON.stringify(v)} is not a colour; use <<r, g, b>> or one of ${Object.keys(colors).join(", ").toLowerCase()}`);
     const key = c.join();
     if (!made.has(key)) made.set(key, new rl.Color({ r: c[0], g: c[1], b: c[2], a: c[3] ?? 255 }));
     return made.get(key);
@@ -94,7 +94,9 @@ export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
     paint(frame) {
       rl.BeginDrawing();
       try {
-        for (const cmd of frame) run(cmd);
+        for (const cmd of frame) {
+          try { run(cmd); } catch (e) { throw new Error(`<<"${cmd[0]}">>: ${e.message}`); }
+        }
       } finally {
         rl.EndDrawing();
       }

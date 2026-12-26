@@ -1,0 +1,220 @@
+{
+ "sources": {
+  "/x/E.tla": "---- MODULE E ----\nEXTENDS Studio\nVARIABLE n\nInit == n = 0\nNext == n' = foo(n) + \"a\"\nDraw == << DrawCircle(1, 2, 3, \"blurple\") >>\nKeys == KeysDown({\"up\", \"upp\"})\n====\n"
+ },
+ "keys": [
+  "up"
+ ],
+ "cases": [
+  {
+   "report": "line 5, col 14 to line 5, col 16 of module E\nUnknown operator: `foo'.",
+   "where": null,
+   "message": "E.tla, line 5: there is no operator called foo\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    16
+   ]
+  },
+  {
+   "report": "***Parse Error***\nEncountered \"/\\\": ) at line 6, column 9 in /x/E.tla",
+   "where": null,
+   "message": "E.tla, line 6: expected ), but found /\\\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n              ^^",
+   "place": [
+    "E",
+    6,
+    9,
+    6,
+    10
+   ]
+  },
+  {
+   "report": "***Parse Error***\nEncountered \"==\": expected a definition at line 6, column 6 in /x/E.tla",
+   "where": null,
+   "message": "E.tla, line 6: expected a definition, but found ==\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n           ^^",
+   "place": [
+    "E",
+    6,
+    6,
+    6,
+    7
+   ]
+  },
+  {
+   "report": "***Parse Error***\nUnterminated string at line 6, column 20 in /x/E.tla",
+   "where": null,
+   "message": "E.tla, line 6: unterminated string\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n                         ^",
+   "place": [
+    "E",
+    6,
+    20,
+    6,
+    20
+   ]
+  },
+  {
+   "report": "line 5, col 14 to line 5, col 24 of module E\nThe operator Clamp requires 3 arguments.",
+   "where": null,
+   "message": "E.tla, line 5: The operator Clamp requires 3 arguments.\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^^^^^^^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    24
+   ]
+  },
+  {
+   "report": "Attempted to access index 5 of tuple\n<<1, 2>>\nwhich is out of bounds.",
+   "where": [
+    "E",
+    5,
+    14,
+    5,
+    16
+   ],
+   "message": "E.tla, line 5: cannot access index 5 of tuple\n<<1, 2>>\nwhich is out of bounds.\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    16
+   ]
+  },
+  {
+   "report": "Attempted to select nonexistent field \"b\" from the record\n[a |-> 1]\nline 5, col 14 to line 5, col 24 of module E",
+   "where": null,
+   "message": "E.tla, line 5: cannot select nonexistent field \"b\" from the record\n[a |-> 1]\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^^^^^^^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    24
+   ]
+  },
+  {
+   "report": "Attempted to apply the operator overridden by the Java method\npublic static tlc2.value.impl.IntValue tlc2.module.Integers.Plus(tlc2.value.impl.IntValue,tlc2.value.impl.IntValue),\nbut it produced the following error:\nCannot cast tlc2.value.impl.StringValue to tlc2.value.impl.IntValue",
+   "where": [
+    "E",
+    5,
+    14,
+    5,
+    25
+   ],
+   "message": "E.tla, line 5: + was given a string, but needs an integer\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^^^^^^^^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    25
+   ]
+  },
+  {
+   "report": "An initial state is not completely specified (variable m undefined).",
+   "where": null,
+   "message": "E.tla, line 4: Init does not say what m is\n\n  4 | Init == n = 0\n      ^^^^",
+   "place": [
+    "E",
+    4,
+    1,
+    4,
+    4
+   ]
+  },
+  {
+   "report": "A successor state is not completely specified (variable m undefined).",
+   "where": null,
+   "message": "E.tla, line 5: Next does not say what becomes of m: give m' a value, or say UNCHANGED m\n\n  5 | Next == n' = foo(n) + \"a\"\n      ^^^^",
+   "place": [
+    "E",
+    5,
+    1,
+    5,
+    4
+   ]
+  },
+  {
+   "report": "Attempted to compute the value of an expression of form\nCHOOSE x \\in S: P, but no element of S satisfied P.\nline 5, col 1 to line 6, col 4 of module E",
+   "where": null,
+   "message": "E.tla, line 5: CHOOSE found nothing that satisfies its condition\n\n  5 | Next == n' = foo(n) + \"a\"\n      ^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "place": [
+    "E",
+    5,
+    1,
+    6,
+    4
+   ]
+  },
+  {
+   "report": "<<\"DrawCircle\", 1, 2, 3, \"blurple\">>: \"blurple\" is not a colour",
+   "where": null,
+   "message": "E.tla, line 6: \"blurple\" is not a colour\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n                                     ^^^^^^^^^",
+   "place": [
+    "E",
+    6,
+    32,
+    6,
+    40
+   ]
+  },
+  {
+   "report": "<<\"DrawCircle\", 1>>: takes 4 arguments, given 1",
+   "where": null,
+   "message": "E.tla, line 6: takes 4 arguments, given 1\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n      ^^^^",
+   "place": [
+    "E",
+    6,
+    1,
+    6,
+    4
+   ]
+  },
+  {
+   "report": "not a frame: 42",
+   "where": null,
+   "message": "E.tla, line 6: not a frame: 42\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n      ^^^^",
+   "place": [
+    "E",
+    6,
+    1,
+    6,
+    4
+   ]
+  },
+  {
+   "report": "The first argument of Assert evaluated to FALSE; the second argument was:\n\"KeysDown asks for a key that does not exist\"",
+   "where": null,
+   "message": "E.tla, line 7: there is no key called \"upp\"\n\n  7 | Keys == KeysDown({\"up\", \"upp\"})\n                              ^^^^^",
+   "place": [
+    "E",
+    7,
+    25,
+    7,
+    29
+   ]
+  },
+  {
+   "report": "something nobody has seen before",
+   "where": null,
+   "message": "something nobody has seen before",
+   "place": null
+  },
+  {
+   "report": "in another module\nline 5, col 1 to line 5, col 4 of module Other",
+   "where": null,
+   "message": "in another module",
+   "place": [
+    "Other",
+    5,
+    1,
+    5,
+    4
+   ]
+  }
+ ]
+}

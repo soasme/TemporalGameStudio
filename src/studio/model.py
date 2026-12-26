@@ -28,6 +28,7 @@ import host
 import library
 
 from .config import ModelValue
+from .errors import explain
 from .files import absolute, base, defines, folder, sources, stem
 from .values import StudioError, items
 
@@ -104,10 +105,25 @@ class Model:
         for k in ("KeysDown", "KeysPressed", "MousePosition"):
             ir.replace(k, "Play" + k)
 
+    def explain(self, err, starts=None, operator=None):
+        """A better error than err, which came of stepping from `starts` or of evaluating `operator` there.
+
+        manyan says where an error is when it checks, not when it steps, so check that one state.
+        """
+        from .game import KEYS
+        try:
+            self.build(starts, operator or "TRUE")
+            ir.search(folder(self.spec), 2, 1)
+            where = ir.where()
+        except StudioError:
+            where = None
+        message, place = explain(str(err), where if where and where[0] != "Play" else None, sources(self.spec), KEYS)
+        return StudioError(message, place)
+
     def build_search(self, starts, goal):
         ir.define("PlayInit", [], ir.name(self.cfg["init"][0]) if starts is None else ir.op(ir.OR_LIST, [
             ir.op(ir.AND_LIST, [ir.op(ir.EQ, [ir.name(k), self.node(v)]) for k, v in state.items()]) for state in starts]))
-        ir.define("PlayGoal", [], ir.op(ir.NOT, [ir.name(goal)]))
+        ir.define("PlayGoal", [], ir.op(ir.NOT, [ir.name(goal) if goal != "TRUE" else ir.boolean(False)]))
         self.configure(self.cfg["next"][0])
         ir.model(ir.INVARIANT, "PlayGoal")
         ir.model(ir.CHECK_DEADLOCK, "FALSE")
@@ -159,8 +175,12 @@ class Model:
         self.build(starts)
         out = ir.explore(folder(self.spec))
         if out:
-            raise StudioError(errors(out) or "manyan could not load the spec")
-        steps = [apart(s) for s in ask(ir.initial)]
+            message, place = explain(errors(out) or "manyan could not load the spec", None, sources(self.spec))
+            raise StudioError(message, place)
+        try:
+            steps = [apart(s) for s in ask(ir.initial)]
+        except StudioError as err:
+            raise self.explain(err, starts) from None
         if starts is not None:
             steps.sort(key=lambda s: s["studio"])
         return steps
@@ -184,10 +204,18 @@ class Model:
             return "{" + ",".join([f'"{k}"' for k in sorted(ks)]) + "}"
         self.eval(step, f"TLCSet({REGISTER}, [keys |-> {names(keys)}, held |-> {names(held)}, "
                         f"tapped |-> {names(tapped)}, x |-> {int(mouse[0])}, y |-> {int(mouse[1])}])")
-        return [apart(s) for s in ask(ir.next, step["id"])]
+        try:
+            return [apart(s) for s in ask(ir.next, step["id"])]
+        except StudioError as err:
+            raise self.explain(err, [step["state"]]) from None
 
     def eval(self, step, expr):
-        return ask(ir.eval, step["id"], expr)
+        try:
+            return ask(ir.eval, step["id"], expr)
+        except StudioError as err:
+            if not expr.isalnum():
+                raise
+            raise self.explain(err, [step["state"]], expr) from None
 
 
 def apart(step):

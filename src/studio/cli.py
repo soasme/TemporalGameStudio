@@ -6,7 +6,8 @@ import host
 import library
 
 from . import config
-from .files import absolute, base, folder, keys_in, of_game, stem, text
+from .errors import explain
+from .files import absolute, base, folder, keys_in, of_game, sources, stem, text
 from .game import KEYS, Game, RandomPlayer
 from .rules import Nothing, Screen, for_browser
 from .values import StudioError, json, show
@@ -92,7 +93,10 @@ def sim(a):
             game.start()
         for i in range(ticks + 1):
             for cmd in game.draw():
-                screen.run(cmd)
+                try:
+                    screen.run(cmd)
+                except StudioError as err:
+                    raise StudioError(explain(str(err), None, sources(game.model.spec))[0]) from None
             if game.violated:
                 print(f"Violated at tick {i} of run {n + 1}: {', '.join(game.violated)}\n{show(game.state)}")
                 return 1

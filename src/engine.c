@@ -336,6 +336,16 @@ static SPYValue *found(SPYContext *c, int status, const ManyanResult *r) {
     for (int i = 0; i < 3; i++) spy_release(parts[i]);
     return all;
 }
+FUNCTION(where) {   /* where(): the place in the specs of the last error, (module, line, column, end line, end column), or None */
+    NEEDS(0);
+    ManyanLocation at = manyan_error_at();
+    if (!at.module || !at.line) return spy_none(c);
+    SPYValue *parts[] = {spy_string(c, at.module, strlen(at.module)), spy_int(c, at.line), spy_int(c, at.col),
+                         spy_int(c, at.end_line), spy_int(c, at.end_col)};
+    SPYValue *all = spy_tuple(c, 5, parts);
+    for (int i = 0; i < 5; i++) spy_release(parts[i]);
+    return all;
+}
 FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [violated]); prints the report */
     NEEDS(3);
     STRING(spec, 0);
@@ -373,7 +383,7 @@ static const Function functions[] = {
     {"boolean", boolean}, {"integer", integer}, {"string", string}, {"name", name}, {"model_value", model_value},
     {"field", field}, {"if_", if_}, {"call", call}, {"op", op}, {"record", record}, {"model", model},
     {"assign", assign}, {"replace", replace}, {"parse", parse}, {"provide", provide}, {"explore", explore},
-    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check}, {"search", search},
+    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check}, {"search", search}, {"where", where},
 };
 static const Constant constants[] = {
     {"AND", MANYAN_OP_AND}, {"AND_LIST", MANYAN_OP_AND_LIST}, {"OR_LIST", MANYAN_OP_OR_LIST}, {"EQ", MANYAN_OP_EQ},

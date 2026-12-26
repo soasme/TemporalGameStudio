@@ -44,9 +44,11 @@ def script(source):
 
 def player():
     vendor = "build/vendor/"
+    errors = text("web/errors.js").replace("\nexport ", "\n")
     worker = (without(text(vendor + "manyan/manyan.mjs"), "export default Module;")
               + "\nconst createManyan = Module;\n"
-              + without(text("web/spec.js"), 'import createManyan from "./vendor/manyan/manyan.mjs";'))
+              + errors + without(text("web/spec.js"), 'import createManyan from "./vendor/manyan/manyan.mjs";',
+                                 'import { explain } from "./errors.js";'))
     # A page opened from a disk may only have a classic Worker, not a module.
     worker = worker.replace("import.meta.url", "self.location.href")
     raylib = without(text(vendor + "raylib/raylib_emscripten.js"), "export default Module;")
@@ -60,11 +62,11 @@ def player():
     drawing = without(text("web/draw.js"), 'import raylib_run from "./vendor/raylib/raylib.js";').replace("\nexport ", "\n")
     runtime = text("web/runtime.js").replace("\nexport ", "\n")
     main = without(text("web/player.js"), 'import { makeScreen, playSounds, unlockSound } from "./draw.js";',
-                   'import { Input, Spec } from "./runtime.js";')
+                   'import { Input, Spec, tell } from "./runtime.js";', 'import { explain } from "./errors.js";')
     page = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1)
     for mark, part in (("{{worker}}", script(worker)), ("{{manyan.wasm}}", base64(vendor + "manyan/manyan.wasm")),
                        ("{{raylib.wasm}}", base64(vendor + "raylib/raylib.wasm")),
-                       ("{{main}}", script("\n".join([raylib, wrapper, drawing, runtime, main])))):
+                       ("{{main}}", script("\n".join([raylib, wrapper, drawing, errors, runtime, main])))):
         page = page.replace(mark, part, 1)
     return page
 

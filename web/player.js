@@ -1,14 +1,15 @@
 // The page that `tstudio build --html` makes: one game and nothing else.
 
 import { makeScreen, playSounds, unlockSound } from "./draw.js";
-import { Input, Spec } from "./runtime.js";
+import { explain } from "./errors.js";
+import { Input, Spec, tell } from "./runtime.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
 const canvas = $("canvas");
 const bytes = (id) => Uint8Array.from(atob($(id).textContent.trim()), (c) => c.charCodeAt(0));
 
-const stop = (e) => { playing = false; $("note").textContent = e.message; $("note").hidden = false; };
+const stop = (e) => { playing = false; tell($("note"), e.message.startsWith("<<") ? explain(e.message, null, info.files)[0] : e.message); };
 let playing = false, busy = false, owed = 0, last = 0;
 const input = new Input(canvas, info.keyNames, {
   drag: info.pointer, pad: info.touch.map((k) => [k]), onKey: (k) => k === "space" && !playing && begin() });

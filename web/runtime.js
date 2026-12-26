@@ -7,10 +7,10 @@ export class Spec {
     this.worker = new Worker(url, { type: wasm ? "classic" : "module" });
     this.waiting = new Map();
     this.n = 0;
-    this.worker.onmessage = ({ data: { id, ok, error } }) => {
+    this.worker.onmessage = ({ data: { id, ok, error, place } }) => {
       const { resolve, reject } = this.waiting.get(id);
       this.waiting.delete(id);
-      error === undefined ? resolve(ok) : reject(new Error(error));
+      error === undefined ? resolve(ok) : reject(Object.assign(new Error(error), { place }));
     };
     this.worker.onerror = (e) => {
       for (const { reject } of this.waiting.values()) reject(new Error(e.message || "the spec could not be loaded"));
@@ -179,4 +179,12 @@ export function keysOf(spec, keyNames) {
   for (const m of spec.matchAll(/(\w{2,})\s*\|->/g)) used.add(m[1]);
   const keys = keyNames.filter((k) => used.has(k) && !k.startsWith("mouse"));
   return [...keys.filter((k) => k.length > 1), ...keys.filter((k) => k.length === 1)].map((k) => [k]);
+}
+
+/** Fill a note with a message, whose quoted line of the spec, if it has one, is set as code. */
+export function tell(note, text) {
+  const [message, ...code] = text.split("\n\n  ");
+  note.replaceChildren(message);
+  if (code.length) note.append(Object.assign(document.createElement("code"), { textContent: "  " + code.join("\n\n  ") }));
+  note.hidden = !text;
 }

@@ -1,6 +1,7 @@
 """The raylib window: polls input, ticks the game, draws what it says."""
 import raylib as rl
 
+from .errors import explain
 from .files import folder, sources
 from .rules import Screen
 from .values import StudioError, show
@@ -25,8 +26,8 @@ def gamepad():
     return down
 
 
-HELP = "F1 state   F2 pause   F3 step   F4 rewind   F5 restart   F6 hint"
-F1, F2, F3, F4, F5, F6 = 290, 291, 292, 293, 294, 295
+HELP = "F1 state  F2 pause  F3 step  F4 rewind  F5 restart  F6 hint  F11 full"
+F1, F2, F3, F4, F5, F6, F11 = 290, 291, 292, 293, 294, 295, 300
 
 
 def wrap(line, width):
@@ -85,19 +86,40 @@ class Window:
         held |= {k for k, b in BUTTONS.items() if rl.IsMouseButtonDown(b)}
         held |= self.pad
         tapped, self.taps = self.taps, set()
-        return {"held": held | tapped, "tapped": tapped, "mouse": (rl.GetMouseX(), rl.GetMouseY())}
+        return {"held": held | tapped, "tapped": tapped, "mouse": self.pointer()}
+
+    def fit(self):
+        """Where the picture goes in the window: as large as it can, in the middle. (x, y, width, height)"""
+        w, h = self.game.window["width"], self.game.window["height"]
+        sw, sh = rl.GetScreenWidth(), rl.GetScreenHeight()
+        if sw * h < sh * w:
+            width, height = sw, h * sw // w
+        else:
+            width, height = w * sh // h, sh
+        return (sw - width) // 2, (sh - height) // 2, width, height
+
+    def pointer(self):
+        """The mouse, in the game's pixels."""
+        x, y, width, height = self.fit()
+        return ((rl.GetMouseX() - x) * self.game.window["width"] // max(width, 1),
+                (rl.GetMouseY() - y) * self.game.window["height"] // max(height, 1))
 
     # --- output
     def paint(self, status=""):
         """Draw the current frame, then any studio chrome on top."""
+        if rl.IsKeyPressed(F11):
+            rl.ToggleFullscreen()
         rl.BeginDrawing()
+        rl.ClearBackground((0, 0, 0, 255))
+        rl.BeginCanvas()
         try:
             rl.ClearBackground((0, 0, 0, 255))
             for cmd in self.frame:
                 self.ray.run(cmd)
         except StudioError as err:
             self.frame = []
-            self.stop("Error in Draw", str(err))
+            self.stop("Error in Draw", explain(str(err), None, sources(self.game.model.spec))[0])
+        rl.EndCanvas(*self.fit())
         w, h = rl.GetScreenWidth(), rl.GetScreenHeight()
         if self.debug:
             self.panel("State", show(self.state), (0, 0, 0, 190))

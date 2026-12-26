@@ -72,9 +72,20 @@ tstudio run examples/Tetris.tla
 | `tstudio sim Game.tla` | random play with no window, for CI |
 
 While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts,
-F6 gives a hint.
+F6 gives a hint, and F11 fills the screen. The window can be any size: the picture is
+scaled to fit.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.
+
+When something is wrong, the studio says where, whether the spec does not load
+or fails in the middle of a game, and with `--watch` goes on when you have fixed it:
+
+```
+G.tla, line 7: cannot apply Head to the empty sequence.
+
+  7 |     DrawCircle(k, Head(<<>>), 2, RED)
+                        ^^^^^^^^^^
+```
 
 ## Give it to someone
 

@@ -8,6 +8,7 @@ import engine
 import host
 
 from studio import cli, config
+from studio.errors import explain
 from studio.files import extends, keys_in, of_game
 from studio.game import KEYS, Dice, Game, RandomPlayer
 from studio.rules import RULES, SPECIAL, Nothing, Screen
@@ -213,8 +214,8 @@ def test_what_a_game_is_made_of():
 # --- mistakes are explained
 
 def test_mistakes():
-    for old, new, message in (("n + 1", "oops", "Unknown operator: `oops'"),
-                              ('"up", "down"', '"upp"', "a key that does not exist"),
+    for old, new, message in (("n + 1", "oops", "there is no operator called oops"),
+                              ('"up", "down"', '"upp"', 'there is no key called "upp"'),
                               ("Draw ==", "Paint ==", "does not define Draw")):
         fails(message, lambda: Game(write(COUNTER.replace(old, new))).tick())
     fails("no such file", Game, "nowhere.tla")
@@ -230,6 +231,27 @@ def test_drawing_mistakes():
                          (["DrawTexture", "x.png", 0, 0, "white"], "no such file")):
         fails(message, Screen(Nothing()).run, cmd)
     fails("not a frame", flatten, 42)
+
+
+def test_errors_show_the_place():
+    """As web/errors.js, which tests/errors.mjs holds to the same answers."""
+    data = engine.parse(host.read("tests/errors.json").decode())
+    for case in data["cases"]:
+        message, place = explain(case["report"], case["where"] and tuple(case["where"]), data["sources"], data["keys"])
+        assert message == case["message"] and (list(place) if place else None) == case["place"], message
+
+
+def test_errors_while_playing_show_the_place():
+    for old, new, message in (("n + 1", "Head(<<>>)", "line 6: cannot apply Head"), ("n + 1", 'n + "a"', "+ was given a string"),
+                              ('DrawText(n,', 'DrawText(Tail(<<>>),', "line 7: cannot apply Tail")):
+        try:
+            g = Game(write(COUNTER.replace(old, new)))
+            g.tick(held=["up"])
+            g.draw()
+        except StudioError as err:
+            assert message in str(err) and "^" in str(err), str(err)
+        else:
+            raise AssertionError(message)
 
 
 # --- rules
@@ -303,6 +325,7 @@ def test_new_and_build():
 def test_window():
     """Every command, on a real window."""
     import raylib
+    from studio import window
     from studio.window import Window
     g = Game(write(COUNTER))
     w = Window(g)
@@ -321,6 +344,15 @@ def test_window():
     w.paint()
     assert w.problem is None, w.problem
     w.ray.run(["PlayTone", 440, 10])
+    sizes = {(640, 480): (0, 0, 640, 480), (1280, 480): (320, 0, 640, 480), (320, 480): (0, 120, 320, 240)}
+    real = window.rl
+    try:
+        for (width, height), want in sizes.items():
+            window.rl = type("Size", (), {"GetScreenWidth": lambda s: width, "GetScreenHeight": lambda s: height,
+                                          "GetMouseX": lambda s: width // 2, "GetMouseY": lambda s: height // 2})()
+            assert w.fit() == want and w.pointer() == (320, 240)
+    finally:
+        window.rl = real
     raylib.CloseWindow()
 
 

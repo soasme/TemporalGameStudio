@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <raylib.h>
+#include <rlgl.h>
 
 typedef union { int i; float f; const char *s; Vector2 p; Color c; Rectangle r; Camera2D m; } Arg;
 
@@ -60,7 +61,34 @@ static int args(SPYContext *c, size_t argc, SPYValue *const *argv, SPYValue *kw,
 #define DOES(name, kinds, call) GIVES(name, kinds, ((call), spy_none(c)))
 
 /* the window */
-DOES(InitWindow, "iis", InitWindow(a[0].i, a[1].i, a[2].s))
+static RenderTexture2D canvas;   /* the game's picture, at its own size, which is scaled to the window */
+FUNCTION(rl_InitWindow) {
+    (void)closure;
+    Arg a[3];
+    if (args(c, argc, argv, kw, "iis", a)) return NULL;
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(a[0].i, a[1].i, a[2].s);
+    SetWindowMinSize(160, 120);
+    canvas = LoadRenderTexture(a[0].i, a[1].i);
+    return spy_none(c);
+}
+DOES(BeginCanvas, "", BeginTextureMode(canvas))
+FUNCTION(rl_EndCanvas) {   /* EndCanvas(x, y, width, height): show it in that part of the window */
+    (void)closure;
+    Arg a[4];
+    if (args(c, argc, argv, kw, "iiii", a)) return NULL;
+    EndTextureMode();
+    int w = canvas.texture.width, h = canvas.texture.height;
+    int whole = a[2].i % w == 0 && a[3].i % h == 0;   /* keep whole pixels sharp, and smooth the others */
+    SetTextureFilter(canvas.texture, whole ? TEXTURE_FILTER_POINT : TEXTURE_FILTER_BILINEAR);
+    rlSetBlendFactors(RL_ONE, RL_ZERO, RL_FUNC_ADD);   /* as it is, whatever its alpha */
+    BeginBlendMode(BLEND_CUSTOM);
+    DrawTexturePro(canvas.texture, (Rectangle){0, 0, (float)w, (float)-h},   /* a render texture is upside down */
+                   (Rectangle){(float)a[0].i, (float)a[1].i, (float)a[2].i, (float)a[3].i}, (Vector2){0, 0}, 0, WHITE);
+    EndBlendMode();
+    return spy_none(c);
+}
+DOES(ToggleFullscreen, "", ToggleBorderlessWindowed())
 DOES(CloseWindow, "", CloseWindow())
 GIVES(WindowShouldClose, "", spy_bool(c, WindowShouldClose()))
 DOES(SetTargetFPS, "i", SetTargetFPS(a[0].i))
@@ -182,7 +210,7 @@ DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i])
 
 #define F(name) {#name, rl_##name}
 static const Function functions[] = {
-    F(InitWindow), F(CloseWindow), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
+    F(InitWindow), F(CloseWindow), F(BeginCanvas), F(EndCanvas), F(ToggleFullscreen), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
     F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(IsKeyDown),
     F(IsKeyPressed), F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable),
     F(IsGamepadButtonDown), F(GetGamepadAxisMovement), F(GetMouseX), F(GetMouseY), F(ClearBackground), F(BeginMode2D),

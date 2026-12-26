@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} in TLA+ · Temporal Game Studio</title>
+<meta name="description" content="{{say}} A game written in TLA+: play it, change its spec, and check it.">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="play">
+<header class="top">
+  <div class="wide bar">
+    <a href="../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Other games">
+{{others}}
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The game">
+    <div class="title"><h1>{{name}}</h1><p>{{say}}</p></div>
+    <div class="stage{{drag}}" style="--shape: {{shape}}">
+      <canvas id="canvas" width="{{width}}" height="{{height}}" tabindex="0" aria-label="{{name}}"></canvas>
+      <button id="start" class="start" disabled>Loading…</button>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <div class="pad" aria-label="Touch controls">
+{{touch}}
+    </div>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+    <p class="keys">{{keys}}.</p>
+
+    <h2>Check it</h2>
+    <p>The checker plays a small {{name}} as every possible player at once, looking for one who can break a rule at the end of the spec.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+{{win_button}}
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+{{win_why}}
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The spec</h2>
+    <p>This is the program. Change it, and the game goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of {{name}}"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+    </div>
+    <p>It uses <a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/temporal_game_studio/tla/Studio.tla">Studio.tla</a> for the input, the drawing and the sound. <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/{{name}}.tla">{{name}}.tla on GitHub</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{{json}}</script>
+<script type="module" src="../play.js"></script>
+</body>
+</html>

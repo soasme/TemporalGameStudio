@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal Game Studio</title>
+<meta name="description" content="Make games by writing TLA+. Play the examples in your browser, read their specs, and check them.">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header class="hero">
+  <div class="wide">
+    <div class="bar">
+      <strong>Temporal Game Studio</strong>
+      <a href="https://github.com/soasme/TemporalGameStudio">GitHub</a>
+    </div>
+    <h1>Games written in TLA<sup>+</sup></h1>
+    <nav class="formula" aria-label="Play a game">
+      <span class="quantifier" aria-hidden="true">∃ <i>game</i> ∈ {</span>
+      <ul>
+{{menu}}
+      </ul>
+      <span class="quantifier" aria-hidden="true">} : <i>Play</i>(<i>game</i>)</span>
+    </nav>
+    <p class="lede">The state, the loop and the drawing of each game are one TLA⁺ spec. Pick one to play it here, change it while it runs, and check that no player can break it.</p>
+  </div>
+</header>
+
+<main>
+<section class="wide games" aria-label="The games">
+{{cards}}
+</section>
+
+<section class="wide split">
+  <div>
+    <h2>A whole game</h2>
+    <p><b>The player is a quantifier.</b> <code>Held(K)</code> is every subset of the keys <code>K</code>. A model checker tries them all. When you play, it holds just the keys you are holding.</p>
+    <p><b>What is left open is the dice.</b> <code>food' \in Free</code> puts the food somewhere at random when you play, and everywhere when you check.</p>
+    <p><b>A picture is a value.</b> <code>Draw</code> gives a sequence of commands, and a table of rules turns each into a call of raylib.</p>
+  </div>
+<pre class="listing" tabindex="0" aria-label="The spec of a small game">---- MODULE Hello ----
+EXTENDS Studio
+VARIABLE x
+
+Init == x = 300
+
+Next ==
+  \E keys \in Held({"left", "right"}) :
+    x' = Clamp(x
+           + (IF "right" \in keys THEN 4 ELSE 0)
+           - (IF "left"  \in keys THEN 4 ELSE 0),
+           0, 600)
+
+Draw == &lt;&lt;
+  Clear("raywhite"),
+  Rect(x, 220, 40, 40, "maroon") >>
+====</pre>
+</section>
+
+<section class="wide split">
+  <div>
+    <h2>Make your own</h2>
+    <p>You need Python 3.10 or later. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was.</p>
+    <p><a href="https://github.com/soasme/TemporalGameStudio#writing-a-game">How to write a game</a></p>
+  </div>
+<pre class="listing" tabindex="0" aria-label="Commands to install the studio">git clone https://github.com/soasme/TemporalGameStudio
+pip install -e TemporalGameStudio
+
+tstudio new mygame
+tstudio run --watch mygame/Mygame.tla
+tstudio check mygame/Mygame.tla</pre>
+</section>
+</main>
+
+<footer class="wide">
+  <p>The specs are run and checked by <a href="https://github.com/soasme/manyan">Manyan</a> and drawn by <a href="https://www.raylib.com">raylib</a>, both compiled to WebAssembly. <a href="notices.txt">Licences</a></p>
+</footer>
+</body>
+</html>

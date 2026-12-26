@@ -6,3 +6,5 @@ dist/
 states/
 *.trace
 uv.lock
+node_modules/
+site/

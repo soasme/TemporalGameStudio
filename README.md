@@ -5,12 +5,15 @@ all one spec. [Manyan](https://github.com/soasme/manyan) runs it,
 [raylib](https://www.raylib.com) shows it, and because it is a spec, the same
 file can be model checked.
 
+**[Play the examples in your browser](https://soasme.github.io/TemporalGameStudio/)**, change their specs while they
+run, and check them there.
+
 | | | |
 |:-:|:-:|:-:|
-| ![Pong](docs/img/Pong.gif) | ![Snake](docs/img/Snake.gif) | ![Breakout](docs/img/Breakout.gif) |
-| [Pong](examples/Pong.tla) | [Snake](examples/Snake.tla) | [Breakout](examples/Breakout.tla) |
-| ![Tetris](docs/img/Tetris.gif) | ![Life](docs/img/Life.gif) | ![Sokoban](docs/img/Sokoban.gif) |
-| [Tetris](examples/Tetris.tla) | [Life](examples/Life.tla) | [Sokoban](examples/Sokoban.tla), solved by the model checker |
+| [![Pong](docs/img/Pong.gif)](https://soasme.github.io/TemporalGameStudio/pong/) | [![Snake](docs/img/Snake.gif)](https://soasme.github.io/TemporalGameStudio/snake/) | [![Breakout](docs/img/Breakout.gif)](https://soasme.github.io/TemporalGameStudio/breakout/) |
+| [Play Pong](https://soasme.github.io/TemporalGameStudio/pong/) ([spec](examples/Pong.tla)) | [Play Snake](https://soasme.github.io/TemporalGameStudio/snake/) ([spec](examples/Snake.tla)) | [Play Breakout](https://soasme.github.io/TemporalGameStudio/breakout/) ([spec](examples/Breakout.tla)) |
+| [![Tetris](docs/img/Tetris.gif)](https://soasme.github.io/TemporalGameStudio/tetris/) | [![Life](docs/img/Life.gif)](https://soasme.github.io/TemporalGameStudio/life/) | [![Sokoban](docs/img/Sokoban.gif)](https://soasme.github.io/TemporalGameStudio/sokoban/) |
+| [Play Tetris](https://soasme.github.io/TemporalGameStudio/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://soasme.github.io/TemporalGameStudio/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://soasme.github.io/TemporalGameStudio/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
 
 ## The idea
 
@@ -152,3 +155,17 @@ pip install -e . pytest pillow
 pytest                      # add xvfb-run -a on Linux with no display
 python scripts/film.py      # films the examples again
 ```
+
+### The web site
+
+In the browser, Manyan and raylib both run as WebAssembly, so the games there
+are the files in `examples/`, not copies in JavaScript. `web/` has the pages,
+and `web/games.json` lists the games. The built site lives on the `gh-pages`
+branch:
+
+```sh
+(cd web && npm ci) && python scripts/site.py   # writes site/
+python -m http.server -d site                  # to look at it
+```
+
+Pictures (`Sprite`) and sound files (`Play`) work only on the desktop so far.

@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{name}} in TLA+ · Temporal Game Studio</title>
 <meta name="description" content="{{say}} A game written in TLA+: play it, change its spec, and check it.">
 <meta name="theme-color" content="#ffcb00">
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../pad.css">
 </head>
 <body class="play">
 <header class="top">
@@ -22,14 +23,15 @@
 <main class="wide table">
   <section class="cabinet" aria-label="The game">
     <div class="title"><h1>{{name}}</h1><p>{{say}}</p></div>
-    <div class="stage{{drag}}" style="--shape: {{shape}}">
-      <canvas id="canvas" width="{{width}}" height="{{height}}" tabindex="0" aria-label="{{name}}"></canvas>
-      <button id="start" class="start" disabled>Loading…</button>
+    <div class="arena" id="arena" style="--shape: {{shape}}">
+      <div class="stage{{drag}}">
+        <canvas id="canvas" width="{{width}}" height="{{height}}" tabindex="0" aria-label="{{name}}"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
     </div>
     <pre id="note" class="note" role="status" hidden></pre>
-    <div class="pad" aria-label="Touch controls">
-{{touch}}
-    </div>
     <div class="deck">
       <button id="pause">Pause</button>
       <button id="step">Step</button>
@@ -39,6 +41,7 @@
     </div>
     <pre id="state" class="listing" tabindex="0" hidden></pre>
     <p class="keys">{{keys}}.</p>
+    <p class="swipes">{{swipes}}</p>
 
     <h2>Check it</h2>
     <p>The checker plays a small {{name}} as every possible player at once, looking for one who can break a rule at the end of the spec.</p>

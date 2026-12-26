@@ -62,20 +62,21 @@ Draw == &lt;&lt;
 <section class="wide split">
   <div>
     <h2>Make your own</h2>
-    <p>You need Python 3.10 or later. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was.</p>
+    <p>You need a C compiler, on Linux or macOS. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was. <code>build</code> makes a program of your game, or one HTML5 page that plays on phones too.</p>
     <p><a href="https://github.com/soasme/TemporalGameStudio#writing-a-game">How to write a game</a></p>
   </div>
 <pre class="listing" tabindex="0" aria-label="Commands to install the studio">git clone https://github.com/soasme/TemporalGameStudio
-pip install -e TemporalGameStudio
+make -C TemporalGameStudio install
 
 tstudio new mygame
 tstudio run --watch mygame/Mygame.tla
-tstudio check mygame/Mygame.tla</pre>
+tstudio check mygame/Mygame.tla
+tstudio build --html mygame/Mygame.tla</pre>
 </section>
 </main>
 
 <footer class="wide">
-  <p>The specs are run and checked by <a href="https://github.com/soasme/manyan">Manyan</a> and drawn by <a href="https://www.raylib.com">raylib</a>, both compiled to WebAssembly. <a href="notices.txt">Licences</a></p>
+  <p>The specs are run and checked by <a href="https://github.com/soasme/manyan">Manyan</a> and drawn by <a href="https://www.raylib.com">raylib</a>, both compiled to WebAssembly. The studio itself runs on <a href="https://github.com/soasme/small-python">Small Python</a>. <a href="notices.txt">Licences</a></p>
 </footer>
 </body>
 </html>

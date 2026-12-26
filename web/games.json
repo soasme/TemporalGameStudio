@@ -1,24 +1,46 @@
 [
-  {"name": "Pong", "say": "You are the blue paddle. First to five.",
+  {
+   "name": "Pong",
+   "say": "You are the blue paddle. First to five.",
    "keys": "Up and down to move, space to serve",
-   "touch": [["up", "↑"], ["down", "↓"], ["space", "Serve"]]},
-  {"name": "Snake", "say": "Eat, grow, and stay off your own tail.",
+   "swipes": "Slide a finger up or down on the picture to move, and tap it to serve.",
+   "touch": [["up"], ["down"], ["space", "Serve"]]
+  },
+  {
+   "name": "Snake",
+   "say": "Eat, grow, and stay off your own tail.",
    "keys": "Arrow keys to steer, space to start again",
-   "touch": [["left", "←"], ["up", "↑"], ["down", "↓"], ["right", "→"], ["space", "Again"]],
-   "win": {"cfg": "Snake.win.cfg", "label": "Watch a perfect game",
-           "why": "The claim is that nobody can fill a 4×4 board. The checker's counterexample is the game that does."}},
-  {"name": "Breakout", "say": "Sixty bricks, three lives.",
+   "swipes": "Swipe on the picture to steer, and tap it to start again.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Again"]],
+   "win": {"cfg": "Snake.win.cfg", "label": "Watch a perfect game", "why": "The claim is that nobody can fill a 4×4 board. The checker's counterexample is the game that does."}
+  },
+  {
+   "name": "Breakout",
+   "say": "Sixty bricks, three lives.",
    "keys": "Left and right to move, space to launch",
-   "touch": [["left", "←"], ["right", "→"], ["space", "Launch"]]},
-  {"name": "Tetris", "say": "Seven pieces, fair dice.",
+   "swipes": "Slide a finger left or right on the picture to move, and tap it to launch.",
+   "touch": [["left"], ["right"], ["space", "Launch"]]
+  },
+  {
+   "name": "Tetris",
+   "say": "Seven pieces, fair dice.",
    "keys": "Left and right to move, up to turn, down to hurry, space to drop, enter to start again",
-   "touch": [["left", "←"], ["up", "↻"], ["down", "↓"], ["right", "→"], ["space", "Drop"], ["enter", "Again"]]},
-  {"name": "Life", "say": "Draw some cells and set them going.",
+   "swipes": "Swipe on the picture to move, turn and hurry, and tap it to drop.",
+   "touch": [["left"], ["up", "↻"], ["down"], ["right"], ["space", "Drop"], ["enter", "Again"]]
+  },
+  {
+   "name": "Life",
+   "say": "Draw some cells and set them going.",
    "keys": "Draw with the mouse, rub out with the right button, space to run, C to clear",
-   "touch": [["space", "Run / pause"], ["c", "Clear"]], "drag": true},
-  {"name": "Sokoban", "say": "Push every crate onto a red dot.",
+   "swipes": "Draw with a finger.",
+   "touch": [["space", "Run / pause"], ["c", "Clear"]]
+  },
+  {
+   "name": "Sokoban",
+   "say": "Push every crate onto a red dot.",
    "keys": "Arrow keys to push, R to start again",
-   "touch": [["left", "←"], ["up", "↑"], ["down", "↓"], ["right", "→"], ["r", "Again"]],
-   "win": {"cfg": "Sokoban.solve.cfg", "label": "Watch the shortest solution",
-           "why": "The claim is that the puzzle cannot be solved. The checker's counterexample is a shortest solution."}}
+   "swipes": "Swipe on the picture to push.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["r", "Again"]],
+   "win": {"cfg": "Sokoban.solve.cfg", "label": "Watch the shortest solution", "why": "The claim is that the puzzle cannot be solved. The checker's counterexample is a shortest solution."}
+  }
 ]

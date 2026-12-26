@@ -1,5 +1,5 @@
-// A Worker that holds a game's spec in manyan and steps it, as model.py and
-// game.py do for the desktop. The WebAssembly library cannot step a model made
+// A Worker that holds a game's spec in manyan and steps it, as studio/model.py
+// and studio/game.py do for the desktop. The WebAssembly library cannot step a model made
 // with the IR, so here the root module that joins the game to the real input is
 // written out as text.
 
@@ -8,9 +8,7 @@ import createManyan from "./vendor/manyan/manyan.mjs";
 const REGISTER = 7777777;
 const FORGET = 600, SLOW = 12, SOONEST = 8;   // see game.py
 
-const compiled = fetch(new URL("./vendor/manyan/manyan.wasm", import.meta.url))
-  .then((r) => { if (!r.ok) throw new Error(`manyan.wasm: ${r.status}`); return r.arrayBuffer(); })
-  .then((b) => WebAssembly.compile(b));
+let compiled;   // manyan.wasm, from `begin`
 
 let m, printed = [];
 
@@ -187,6 +185,14 @@ const windowOf = () => ({
 });
 
 const ops = {
+  begin({ wasm }) {
+    compiled = wasm ? WebAssembly.compile(wasm)
+      : fetch(new URL("./vendor/manyan/manyan.wasm", import.meta.url))
+        .then((r) => { if (!r.ok) throw new Error(`manyan.wasm: ${r.status}`); return r.arrayBuffer(); })
+        .then((b) => WebAssembly.compile(b));
+    compiled.catch(() => {});   // whoever needs it will hear of it
+  },
+
   /** Load a spec. With `keep`, go on from that state, for the variables the spec still has. */
   async load({ game: g, keep }) {
     if (!defines(g.files, "Draw")) throw new Error(`${g.name} does not define Draw`);

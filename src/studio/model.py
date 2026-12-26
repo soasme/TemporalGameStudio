@@ -1,0 +1,171 @@
+"""A game's spec, loaded into manyan and stepped one tick at a time.
+
+Nothing here evaluates TLA+: manyan does, the same engine that checks the
+game. What we add is a small root module, built in memory with manyan's IR,
+that extends the game and closes it off from the outside world:
+
+    ---- MODULE Play ----
+    EXTENDS Pong, TLC
+    VARIABLE studio                             \\* the last step's Sound
+    PlayHeld(K)    == {K \\cap TLCGet(R).held}
+    PlayTapped(K)  == {K \\cap TLCGet(R).tapped}
+    PlayMouse(w, h) == {<<Clamp(TLCGet(R).x, 0, w-1), Clamp(TLCGet(R).y, 0, h-1)>>}
+    PlayInit == Init /\\ studio = <<>>
+    PlayNext == Next /\\ studio' = Sound
+    ====
+    CONSTANTS Held <- PlayHeld  Tapped <- PlayTapped  Mouse <- PlayMouse
+
+Before each tick the real input goes into TLC's register R, so the sets that
+the player's \\E ranges over are singletons. Whatever nondeterminism is left
+belongs to the game, and `Game` rolls dice for it.
+
+manyan remembers every state it has found. To let go of them, and to rewind,
+reload or replay, we load the module again with other states as PlayInit.
+"""
+import engine as ir
+import host
+import library
+
+from .config import ModelValue
+from .files import absolute, base, defines, folder, sources, stem
+from .values import StudioError, items
+
+REGISTER = 7777777
+
+ir.provide("Studio", library.STUDIO)   # so that a spec anywhere can extend it
+
+
+def ask(f, *args):
+    """f(*args), or what is wrong with the spec."""
+    r = f(*args)
+    if type(r) is dict and list(r) == ["error"]:
+        raise StudioError(r["error"])
+    return r
+
+
+class Model:
+    def __init__(self, spec, cfg):
+        self.spec, self.cfg = absolute(spec), cfg
+        if not host.exists(self.spec):
+            raise StudioError(f"no such file: {spec}")
+        self.name = base(stem(self.spec))
+
+    def defines(self, op):
+        return defines(sources(self.spec).values(), op)
+
+    # --- building the root module
+    def build(self, starts):
+        ir.new()
+        name, op, call = ir.name, ir.op, ir.call
+
+        def read(field):
+            return ir.field(call("TLCGet", [ir.integer(REGISTER)]), field)
+
+        def studio(value, primed=False):
+            v = name("studio")
+            return op(ir.EQ, [op(ir.PRIME, [v]) if primed else v, value])
+
+        ir.module("Play")
+        ir.extends(self.name)
+        ir.extends("TLC")
+        ir.variable("studio")
+        for n, field in (("Held", "held"), ("Tapped", "tapped")):
+            known = op(ir.SUBSETEQ, [name("K"), read("keys")])
+            check = call("Assert", [known, ir.string(f"{n} asks for a key that does not exist")])
+            ir.define("Play" + n, ["K"], ir.if_(check, op(ir.SET_ENUM, [op(ir.CAP, [name("K"), read(field)])]),
+                                                op(ir.SET_ENUM, [])))
+
+        def within(field, size):
+            return call("Clamp", [read(field), ir.integer(0), call("-", [name(size), ir.integer(1)])])
+        ir.define("PlayMouse", ["w", "h"], op(ir.SET_ENUM, [op(ir.TUPLE, [within("x", "w"), within("y", "h")])]))
+
+        if starts is None:
+            init = op(ir.AND, [name(self.cfg["init"][0]), studio(op(ir.TUPLE, []))])
+        else:
+            init = op(ir.OR_LIST, [
+                op(ir.AND_LIST, [studio(ir.integer(i))] + [op(ir.EQ, [name(k), self.node(v)]) for k, v in state.items()])
+                for i, state in enumerate(starts)])
+        ir.define("PlayInit", [], init)
+        sound = name("Sound") if self.defines("Sound") else op(ir.TUPLE, [])
+        ir.define("PlayNext", [], op(ir.AND, [name(self.cfg["next"][0]), studio(sound, primed=True)]))
+
+        ir.model(ir.INIT, "PlayInit")
+        ir.model(ir.NEXT, "PlayNext")
+        for inv in self.cfg["invariants"]:
+            ir.model(ir.INVARIANT, inv)
+        for k, v in self.cfg["constants"].items():
+            ir.assign(k, self.constant(v))
+        for k, v in self.cfg["replace"].items():
+            ir.replace(k, v)
+        for k in ("Held", "Tapped", "Mouse"):
+            ir.replace(k, "Play" + k)
+
+    def constant(self, v):
+        if type(v) is frozenset:
+            return ir.op(ir.SET_ENUM, [self.constant(x) for x in v])
+        return ir.model_value(str(v)) if isinstance(v, ModelValue) else self.node(v)
+
+    def node(self, v):
+        """An IR expression for a value."""
+        if type(v) is bool:
+            return ir.boolean(v)
+        if type(v) is int:
+            return ir.integer(v)
+        if type(v) is str:
+            return ir.string(v)
+        seq = items(v)
+        if seq is not None:
+            return ir.op(ir.TUPLE, [self.node(x) for x in seq])
+        if "#set" in v:
+            return ir.op(ir.SET_ENUM, [self.node(x) for x in v["#set"]])
+        if "#map" in v:
+            def join(ps):  # k1 :> v1 @@ k2 :> v2 @@ ..., as a balanced tree
+                if len(ps) == 1:
+                    return ir.call(":>", [self.node(ps[0][0]), self.node(ps[0][1])])
+                return ir.call("@@", [join(ps[:len(ps) // 2]), join(ps[len(ps) // 2:])])
+            return join(v["#map"])
+        if "#tla" in v:  # a model value: the constant that was given it
+            for k, c in self.cfg["constants"].items():
+                if isinstance(c, ModelValue) and c == v["#tla"]:
+                    return ir.name(k)
+            raise StudioError(f"cannot write {v['#tla']} back into a spec")
+        return ir.record(list(v), [self.node(x) for x in v.values()])
+
+    # --- running it
+    def load(self, starts=None):
+        """Load the spec, to begin in any of `starts` (by default, in Init). Returns the steps."""
+        self.build(starts)
+        out = ir.explore(folder(self.spec))
+        if out:
+            raise StudioError(errors(out) or "manyan could not load the spec")
+        steps = [apart(s) for s in ask(ir.initial)]
+        if starts is not None:
+            steps.sort(key=lambda s: s["studio"])
+        return steps
+
+    def next(self, step, keys, held=(), tapped=(), mouse=(0, 0)):
+        """Every state the game can step to, given what the player is doing."""
+        def names(ks):
+            return "{" + ",".join([f'"{k}"' for k in sorted(ks)]) + "}"
+        self.eval(step, f"TLCSet({REGISTER}, [keys |-> {names(keys)}, held |-> {names(held)}, "
+                        f"tapped |-> {names(tapped)}, x |-> {int(mouse[0])}, y |-> {int(mouse[1])}])")
+        return [apart(s) for s in ask(ir.next, step["id"])]
+
+    def eval(self, step, expr):
+        return ask(ir.eval, step["id"], expr)
+
+
+def apart(step):
+    """Take our own variable out of a step's state."""
+    step["studio"] = step["state"].pop("studio")
+    return step
+
+
+NOISE = ("manyan version", "Parsing file", "Semantic ", "Starting", "Finished", "Computing", "*** ",
+         "Error: Parsing or semantic analysis failed")
+
+
+def errors(out):
+    """The useful part of a report on a model that does not load."""
+    lines = {x: 0 for x in out.split("\n") if x.strip() and not x.startswith(NOISE)}
+    return "\n".join(list(lines)[:12])

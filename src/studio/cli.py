@@ -1,0 +1,314 @@
+"""tstudio: make games by writing TLA+."""
+import sys
+
+import engine
+import host
+import library
+
+from . import config
+from .files import absolute, base, folder, of_game, stem, strings, text
+from .game import KEYS, Game, RandomPlayer
+from .rules import Nothing, Screen, for_browser
+from .values import StudioError, json, show
+
+VERSION = "0.2.0"
+
+TEMPLATE = r'''------------------------------ MODULE {name} ------------------------------
+EXTENDS Studio
+
+CONSTANTS W, H          \* set in {name}.play.cfg (to play) and {name}.cfg (to check)
+
+VARIABLES x, y
+
+Size   == 32
+Window == [title |-> "{name}", width |-> W, height |-> H]
+Arrows == {{"left", "right", "up", "down"}}
+
+Init ==
+    /\ x = (W - Size) \div 2
+    /\ y = (H - Size) \div 2
+
+Axis(keys, neg, pos) ==
+    (IF pos \in keys THEN 4 ELSE 0) - (IF neg \in keys THEN 4 ELSE 0)
+
+Tick(keys) ==
+    /\ x' = Clamp(x + Axis(keys, "left", "right"), 0, W - Size)
+    /\ y' = Clamp(y + Axis(keys, "up", "down"), 0, H - Size)
+
+Next == \E keys \in Held(Arrows) : Tick(keys)
+
+Draw == <<
+    Clear("raywhite"),
+    Rect(x, y, Size, Size, "maroon"),
+    Text("arrow keys to move", 10, 10, 20, "gray")
+  >>
+
+InBounds == x \in 0..(W - Size) /\ y \in 0..(H - Size)
+=============================================================================
+'''
+
+
+def new(a):
+    """start a new game"""
+    folder_ = a["path"].rstrip("/")
+    word = "".join([c for c in base(absolute(folder_)) if c.isalnum() or c == "_"])
+    name = word[:1].upper() + word[1:]
+    if not name[:1].isalpha():
+        raise StudioError("the game's name must start with a letter")
+    files = {f"{name}.tla": TEMPLATE.format(name=name),
+             f"{name}.cfg": "\\* A small world for the model checker: tstudio check\n"
+                            "CONSTANTS\n    W = 64\n    H = 48\nINIT Init\nNEXT Next\nINVARIANT InBounds\n",
+             f"{name}.play.cfg": "\\* The world you play in: tstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
+    for f in files:
+        if host.exists(f"{folder_}/{f}"):
+            raise StudioError(f"{folder_}/{f} already exists")
+    host.mkdir(folder_)
+    for f, source in files.items():
+        host.write(f"{folder_}/{f}", source)
+    spec = f"{folder_}/{name}.tla"
+    print(f"created {spec}\n\n  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio build {spec}")
+
+
+def run(a):
+    """play a game"""
+    from .window import Window
+    game = Game(a["game"], a["cfg"], a["seed"])
+    if a["tps"]:
+        game.window["tps"] = a["tps"]
+    states = [] if a["record"] else None
+    Window(game).play(watch=a["watch"], record=states)
+    if a["record"]:
+        save(a["record"], a["game"], a["cfg"], states)
+        print(f"recorded {len(states)} states; watch them with  tstudio replay {a['game']} {a['record']}")
+
+
+def sim(a):
+    """play randomly without a window, checking the invariants"""
+    # Draw is evaluated too, so its mistakes show up.
+    seed, ticks, runs = a["seed"] or 0, a["ticks"] or 1000, a["runs"] or 10
+    game, player, screen = Game(a["game"], a["cfg"], seed), RandomPlayer(seed), Screen(Nothing(), folder(a["game"]))
+    for n in range(runs):
+        if n:
+            game.start()
+        for i in range(ticks + 1):
+            for cmd in game.draw():
+                screen.run(cmd)
+            if game.violated:
+                print(f"Violated at tick {i} of run {n + 1}: {', '.join(game.violated)}\n{show(game.state)}")
+                return 1
+            if i < ticks and game.tick(**player()):
+                for cmd in game.sound():
+                    screen.run(cmd)
+    print(f"ok: {runs} run(s) of {ticks} ticks, invariants: {', '.join(game.model.cfg['invariants']) or 'none'}")
+
+
+def check(a):
+    """check every possible play"""
+    cfg = a["cfg"] or stem(a["game"]) + ".cfg"
+    for f in (a["game"], cfg):
+        if not host.exists(f):
+            raise StudioError(f"no such file: {f}")
+    status, states, _ = engine.check(a["game"], cfg, a["workers"] or host.cpus())
+    if states:
+        trace = stem(cfg) + ".trace"
+        save(trace, a["game"], cfg, states)
+        print(f"\nsaved these {len(states)} states; watch them with  tstudio replay {a['game']} {trace}")
+        if a["replay"]:
+            show_trace(a["game"], cfg, states, a["tps"])
+    return status
+
+
+def replay(a):
+    """watch a trace that check or run --record saved"""
+    trace = engine.parse(text(a["trace"]))
+    # Draw a trace with the constants it was made with.
+    cfg = trace["cfg"] and f"{folder(absolute(a['game']))}/{trace['cfg']}"
+    show_trace(a["game"], a["cfg"] or cfg, trace["states"], a["tps"])
+
+
+def show_trace(spec, cfg, states, tps):
+    from .window import Window
+    Window(Game(spec, cfg)).replay(states, tps or 8)
+
+
+def save(path, spec, cfg, states):
+    """Write a trace, noting which .cfg it was made with (None: the one for playing), relative to the spec."""
+    if cfg:
+        here, there = folder(absolute(spec)).split("/"), absolute(cfg).split("/")
+        while here and there[0] == here[0]:
+            here, there = here[1:], there[1:]
+        cfg = "/".join([".."] * len(here) + there)
+    host.write(path, json({"cfg": cfg, "states": states}))
+
+
+# --- building
+
+def build(a):
+    """make a program, or with --html one web page, that is the game"""
+    spec = a["game"]
+    game = Game(spec)   # a game that does not load is not worth building
+    name = game.model.name
+    out = a["output"] or (name + ".html" if a["html"] else name.lower())
+    if host.exists(out) and absolute(out) in (absolute(spec), folder(absolute(spec))):
+        raise StudioError(f"{out} is in the way; choose another name with -o")
+    if a["html"]:
+        host.write(out, page(game))
+        print(f"built {out}, a web page with nothing else to it: open it, or put it on any web site")
+    else:
+        host.pack(out, archive(of_game(absolute(spec)), name))
+        print(f"built {out}, a program with nothing else to it")
+
+
+def archive(files, name):
+    """The files in one bytes: a line with a name and a size, then the bytes, and so on."""
+    out = f"{name}\n".encode()
+    for f, data in files.items():
+        out += f"{f} {len(data)}\n".encode() + data
+    return out
+
+
+def unpack(data):
+    end = data.index(b"\n")
+    name, at, files = data[:end].decode(), end + 1, {}
+    while at < len(data):
+        end = data.index(b"\n", at)
+        f, _, size = data[at:end].decode().rpartition(" ")
+        files[f] = data[end + 1:end + 1 + int(size)]
+        at = end + 1 + int(size)
+    return name, files
+
+
+def play_packed(data):
+    """Play the game that is packed into this program."""
+    name, files = unpack(data)
+    here = host.tempdir()
+    try:
+        for f, content in files.items():
+            if "/" in f:
+                host.mkdir(folder(f"{here}/{f}"))
+            host.write(f"{here}/{f}", content)
+        from .window import Window
+        Window(Game(f"{here}/{name}.tla")).play()
+    finally:
+        for f in files:
+            host.remove(f"{here}/{f}")
+        for d in sorted({folder(f) for f in files if "/" in f}, reverse=True):
+            host.remove(f"{here}/{d}")
+        host.remove(here)
+
+
+def for_page(game, spec, window):
+    """What web/play.js and web/player.js need to know of a game."""
+    files, assets = {"Studio.tla": library.STUDIO}, {}
+    for f, data in of_game(spec).items():
+        if f.endswith((".tla", ".cfg")):
+            files[f] = data.decode()
+        else:
+            assets[f] = base64(data)
+    return {"name": game.model.name, "files": files, "assets": assets, "window": window, "keyNames": KEYS,
+            "model": config.for_browser(game.model.cfg)}
+
+
+def page(game):
+    import player   # a large module, so only now
+    data = for_page(game, game.model.spec, game.window)
+    data["screen"] = for_browser()
+    used = set().union(*[strings(t) for f, t in data["files"].items() if f != "Studio.tla"])
+    # The keys it names become buttons on a touch screen: words before letters.
+    names = [k for k in KEYS if k in used]
+    data["pointer"] = any(k.startswith("mouse") for k in names)
+    data["touch"] = [k for k in names if len(k) > 1 and not k.startswith("mouse")] + [k for k in names if len(k) == 1]
+    title = str(game.window["title"]).replace("&", "&amp;").replace("<", "&lt;")
+    return player.PAGE.replace("{{title}}", title, 1).replace("{{game}}", json(data).replace("</", "<\\/"), 1)
+
+
+def base64(data):
+    digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    out = []
+    for i in range(0, len(data), 3):
+        three = data[i:i + 3]
+        n = int.from_bytes(three + bytes(3 - len(three)), "big")
+        out.append((digits[n >> 18] + digits[n >> 12 & 63] + digits[n >> 6 & 63] + digits[n & 63])[:len(three) + 1])
+    return "".join(out) + "=" * (-len(data) % 3)
+
+
+# --- the command line
+
+OPTIONS = {   # name -> (kind, help)
+    "--cfg": ("FILE", "use this .cfg file"), "--watch": ("", "reload when the spec changes, keeping the state"),
+    "--record": ("FILE", "save every state as a trace"), "--seed": ("N", "make the dice repeatable"),
+    "--tps": ("N", "ticks per second"), "--ticks": ("N", "ticks in a run (1000)"), "--runs": ("N", "runs (10)"),
+    "--workers": ("N", "processes that check (one per core)"),
+    "--replay": ("", "if there is a counterexample, play it"), "--html": ("", "one HTML5 page, not a program"),
+    "-o": ("FILE", "the file to write"),
+}
+COMMANDS = {   # name -> (function, arguments, options)
+    "new": (new, ["path"], []),
+    "run": (run, ["game"], ["--watch", "--record", "--seed", "--tps", "--cfg"]),
+    "check": (check, ["game"], ["--replay", "--tps", "--workers", "--cfg"]),
+    "build": (build, ["game"], ["--html", "-o"]),
+    "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
+    "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),
+}
+
+
+def usage(name=None):
+    if name is None:
+        rows = [f"  {n:8}{f.__doc__}" for n, (f, _, _) in COMMANDS.items()]
+        return "usage: tstudio command ...\n\n" + "\n".join(rows) + "\n\ntstudio command --help says more. A game is a .tla file."
+    f, args, options = COMMANDS[name]
+    rows = [f"  {o + ' ' + OPTIONS[o][0]:16}{OPTIONS[o][1]}" for o in options]
+    return "\n".join([f"usage: tstudio {name} [options] {' '.join(args)}", "", f"  {f.__doc__}", "", *rows]).rstrip()
+
+
+def parse(argv):
+    """The function a command line names, and its arguments; or None and a message to print."""
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        return None, usage()
+    if argv[0] == "--version":
+        return None, VERSION
+    if argv[0] not in COMMANDS:
+        raise StudioError(f"there is no command {argv[0]}\n{usage()}")
+    f, names, options = COMMANDS[argv[0]]
+    a, given, rest = {o.strip("-") if o != "-o" else "output": None for o in options}, [], argv[1:]
+    while rest:
+        word, rest = rest[0], rest[1:]
+        if word in ("-h", "--help"):
+            return None, usage(argv[0])
+        if not word.startswith("-") or word == "-":
+            given.append(word)
+            continue
+        o, equals, value = word.partition("=")
+        if o not in options:
+            raise StudioError(f"tstudio {argv[0]} has no option {o}\n{usage(argv[0])}")
+        kind = OPTIONS[o][0]
+        if not kind:
+            value = True
+        elif not equals:
+            if not rest:
+                raise StudioError(f"{o} needs a value")
+            value, rest = rest[0], rest[1:]
+        if kind == "N":
+            if not value.isdigit():
+                raise StudioError(f"{o} needs a number, not {value}")
+            value = int(value)
+        a[o.strip("-") if o != "-o" else "output"] = value
+    if len(given) != len(names):
+        raise StudioError(usage(argv[0]))
+    a.update(zip(names, given))
+    return f, a
+
+
+def main(argv):
+    try:
+        packed = host.payload()
+        if packed:
+            return play_packed(packed)
+        f, a = parse(argv)
+        if f is None:
+            print(a)
+            return 0
+        return f(a) or 0
+    except (StudioError, OSError) as err:
+        print(f"tstudio: {err}", file=sys.stderr)
+        return 1

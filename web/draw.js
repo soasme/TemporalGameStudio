@@ -1,11 +1,11 @@
 // rules.py for the browser: commands from the spec become calls of raylib,
-// compiled to WebAssembly. rules.json is written from rules.py by site.py.
+// compiled to WebAssembly. The table of rules comes with the game.
 
 import raylib_run from "./vendor/raylib/raylib.js";
 
-export async function makeScreen(canvas) {
-  const { rules, colors } = await fetch(new URL("./rules.json", import.meta.url)).then((r) => r.json());
-  const rl = await raylib_run(canvas);
+/** `rules` and `colors` are studio/rules.py's; `assets` holds pictures and sounds by name, in base64. */
+export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
+  const rl = await raylib_run(canvas, null, null, wasm);
   rl.SetTraceLogLevel(4);
 
   const made = new Map();
@@ -30,6 +30,7 @@ export async function makeScreen(canvas) {
   };
   const convert = { i: integer, c: color, p: point, s: (v) => (typeof v === "string" ? v : JSON.stringify(v)) };
 
+  const textures = new Map();
   const special = {
     DrawRectangleRounded: (x, y, w, h, percent, c) =>
       rl.DrawRectangleRounded(set(rect, { x, y, width: w, height: h }), percent / 100, 8, color(c)),
@@ -48,7 +49,19 @@ export async function makeScreen(canvas) {
       camera.zoom = percent / 100;
       rl.BeginMode2D(camera);
     },
-    DrawTexture: () => { throw new Error("pictures are not supported in the browser yet"); },
+    DrawTexture: (file, x, y, percent) => {
+      if (!textures.has(file)) {
+        if (!(file in assets)) throw new Error(`no such file: ${file}`);
+        const path = `/${textures.size}.${file.split(".").pop()}`;
+        rl.mod.FS.writeFile(path, decode(assets[file]));
+        // Not rl.LoadTexture, which looks for it on the web, nor rl.Texture2D, which writes to wrong addresses.
+        const texture = { _address: rl.mod._malloc(20) };
+        rl.mod.cwrap("LoadTexture", "void", ["pointer", "string"])(texture._address, path);
+        if (!rl.mod.getValue(texture._address, "i32")) throw new Error(`${file} is not a picture that raylib can load`);
+        textures.set(file, texture);
+      }
+      rl.DrawTextureEx(textures.get(file), point([x, y]), 0, percent / 100, color([255, 255, 255, 255]));
+    },
   };
 
   function run([name, ...args]) {
@@ -81,13 +94,26 @@ export async function makeScreen(canvas) {
 
 // --- sound: the same fading square-ish tones as rules.py, by the browser's synthesizer
 
+const decode = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+
 let audio;
 export const unlockSound = () => { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); };
 
-export function playSounds(cmds) {
+const sounds = new Map();
+async function playFile(file, assets) {
+  if (!(file in assets)) throw new Error(`no such file: ${file}`);
+  if (!sounds.has(file)) sounds.set(file, audio.decodeAudioData(decode(assets[file]).buffer));
+  const source = audio.createBufferSource();
+  source.buffer = await sounds.get(file);
+  source.connect(audio.destination);
+  source.start();
+}
+
+export function playSounds(cmds, assets = {}) {
   if (audio?.state !== "running") return;
   for (const [name, hz, ms] of cmds) {
-    if (name !== "PlayTone") throw new Error(`${name} is not supported in the browser yet`);
+    if (name === "PlaySound") { playFile(hz, assets); continue; }
+    if (name !== "PlayTone") throw new Error(`there is no rule for ${name}`);
     const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime;
     osc.type = "square";
     osc.frequency.value = hz;

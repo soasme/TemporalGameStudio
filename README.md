@@ -3,17 +3,18 @@
 Make games by writing TLA⁺. The game state, the game loop and the drawing are
 all one spec. [Manyan](https://github.com/soasme/manyan) runs it,
 [raylib](https://www.raylib.com) shows it, and because it is a spec, the same
-file can be model checked.
+file can be model checked. One command builds it into a program, or into an
+HTML5 page that works on phones too.
 
-**[Play the examples in your browser](https://soasme.github.io/TemporalGameStudio/)**, change their specs while they
-run, and check them there.
+**[Play the examples in your browser](https://temporalgamestudio.julin.ai/)**, change their
+specs while they run, and check them there.
 
 | | | |
 |:-:|:-:|:-:|
-| [![Pong](docs/img/Pong.gif)](https://soasme.github.io/TemporalGameStudio/pong/) | [![Snake](docs/img/Snake.gif)](https://soasme.github.io/TemporalGameStudio/snake/) | [![Breakout](docs/img/Breakout.gif)](https://soasme.github.io/TemporalGameStudio/breakout/) |
-| [Play Pong](https://soasme.github.io/TemporalGameStudio/pong/) ([spec](examples/Pong.tla)) | [Play Snake](https://soasme.github.io/TemporalGameStudio/snake/) ([spec](examples/Snake.tla)) | [Play Breakout](https://soasme.github.io/TemporalGameStudio/breakout/) ([spec](examples/Breakout.tla)) |
-| [![Tetris](docs/img/Tetris.gif)](https://soasme.github.io/TemporalGameStudio/tetris/) | [![Life](docs/img/Life.gif)](https://soasme.github.io/TemporalGameStudio/life/) | [![Sokoban](docs/img/Sokoban.gif)](https://soasme.github.io/TemporalGameStudio/sokoban/) |
-| [Play Tetris](https://soasme.github.io/TemporalGameStudio/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://soasme.github.io/TemporalGameStudio/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://soasme.github.io/TemporalGameStudio/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
+| [![Pong](docs/img/Pong.gif)](https://temporalgamestudio.julin.ai/pong/) | [![Snake](docs/img/Snake.gif)](https://temporalgamestudio.julin.ai/snake/) | [![Breakout](docs/img/Breakout.gif)](https://temporalgamestudio.julin.ai/breakout/) |
+| [Play Pong](https://temporalgamestudio.julin.ai/pong/) ([spec](examples/Pong.tla)) | [Play Snake](https://temporalgamestudio.julin.ai/snake/) ([spec](examples/Snake.tla)) | [Play Breakout](https://temporalgamestudio.julin.ai/breakout/) ([spec](examples/Breakout.tla)) |
+| [![Tetris](docs/img/Tetris.gif)](https://temporalgamestudio.julin.ai/tetris/) | [![Life](docs/img/Life.gif)](https://temporalgamestudio.julin.ai/life/) | [![Sokoban](docs/img/Sokoban.gif)](https://temporalgamestudio.julin.ai/sokoban/) |
+| [Play Tetris](https://temporalgamestudio.julin.ai/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://temporalgamestudio.julin.ai/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://temporalgamestudio.julin.ai/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
 
 ## The idea
 
@@ -44,12 +45,15 @@ of commands that a table of rules turns into raylib calls.
 
 ## Start
 
-Needs Python 3.10 or later. No JVM.
+You need a C compiler, `make`, `curl` and `tar`, on Linux (x86-64) or macOS.
+The first build fetches and compiles what the studio is made of, which takes a
+few minutes.
 
 ```sh
 git clone https://github.com/soasme/TemporalGameStudio
 cd TemporalGameStudio
-pip install -e .
+make                  # builds bin/tstudio, one executable
+make install          # copies it to /usr/local/bin
 
 tstudio run examples/Tetris.tla
 ```
@@ -59,12 +63,34 @@ tstudio run examples/Tetris.tla
 | `tstudio new mygame` | start a game: a spec, a small model to check and a big one to play |
 | `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
+| `tstudio build Game.tla` | make a program that is the game |
+| `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
 | `tstudio sim Game.tla` | random play with no window, for CI |
 
 While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.
+
+## Give it to someone
+
+```sh
+tstudio build Game.tla          # ./game, about 20 MB
+tstudio build --html Game.tla   # Game.html, about 5.5 MB
+```
+
+Neither needs a compiler or anything else, there or here. The program is
+`tstudio` itself with your game inside, so it runs on the system you built it
+on. The page holds everything it needs, so it opens from a disk, and works on
+any web site, itch.io included.
+
+On a phone, the page shows a button for each key that the spec names: arrows
+under the left thumb and the rest under the right, beside the picture when the
+phone is on its side. Swipes on the picture are arrows too, and a tap is the
+first other key. If the game uses the pointer, a finger is the mouse instead.
+
+The pictures and sounds that the spec names go in as well (`Sprite("cat.png",
+...)`, `Play("purr.wav")`), from the spec's folder.
 
 ## Let the checker play
 
@@ -101,7 +127,7 @@ Keys are `"a"` to `"z"`, `"0"` to `"9"`, `"left"`, `"right"`, `"up"`, `"down"`,
 
 **Frames.** A frame is a command, a sequence of frames (drawn in order), or a
 set of frames (in any order). So `{Rect(b[1], b[2], 30, 10, "gold") : b \in bricks}`
-is already a frame. [`Studio.tla`](src/temporal_game_studio/tla/Studio.tla) has
+is already a frame. [`Studio.tla`](src/Studio.tla) has
 the shorthands: `Clear`, `Rect`, `Box`, `Pill`, `Circle`, `Ring`, `Line`,
 `Triangle`, `Text`, `Label`, `Sprite`, `Camera`, `Beep` and `Play`. Each is a
 tuple named after a raylib function:
@@ -110,11 +136,12 @@ tuple named after a raylib function:
 Rect(x, y, w, h, color) == <<"DrawRectangle", x, y, w, h, color>>
 ```
 
-and each name has a rule in [`rules.py`](src/temporal_game_studio/rules.py),
-which is where to add more of raylib:
+and each name has a rule in [`rules.py`](src/studio/rules.py),
+which is where to add more of raylib, with a line for the function itself in
+[`raylib.c`](src/raylib.c):
 
 ```python
-"DrawRectangle": ("draw_rectangle", "iiiic"),   # four integers and a colour
+"DrawRectangle": "iiiic",   # four integers and a colour
 ```
 
 **Two sizes.** A 640×360 Pong has far too many states to check. Make the sizes
@@ -134,38 +161,41 @@ the invariants are watched in the big one.
 
 ## How it works
 
-1. [`model.py`](src/temporal_game_studio/model.py) builds a small root module
+1. [`model.py`](src/studio/model.py) builds a small root module
    with Manyan's [IR](https://github.com/soasme/manyan/blob/main/docs/frontend.md).
    It extends your game and replaces `Held`, `Tapped` and `Mouse` with
    operators that read the real input. Your spec is not changed or translated.
 2. Every tick, Manyan lists the successors of the current state, and
-   [`game.py`](src/temporal_game_studio/game.py) rolls the dice for one.
-   A tick and its drawing take about half a millisecond in the examples.
+   [`game.py`](src/studio/game.py) rolls the dice for one.
+   A tick and its drawing take about a millisecond in the examples.
 3. Manyan evaluates `Draw`, and `rules.py` makes the raylib calls.
 
 So the game you play and the game you check run on one evaluator.
 
-The files are ordinary TLA⁺, so TLC reads them too, with
-`src/temporal_game_studio/tla` as its `TLA-Library`.
+The files are ordinary TLA⁺, so TLC reads them too, with `src/` as its
+`TLA-Library`.
+
+The studio is written in Python and runs on
+[Small Python](https://github.com/soasme/small-python), whose `spyc` compiles
+it, Manyan, raylib and three small C modules into the one executable. There is
+no other Python in it, or needed for it.
 
 ## Development
 
 ```sh
-pip install -e . pytest pillow
-pytest                      # add xvfb-run -a on Linux with no display
-python scripts/film.py      # films the examples again
+make test        # add xvfb-run -a on Linux with no display
+make site        # builds the web site into site/
+make deploy      # publishes it as the gh-pages branch
+make film        # films the examples again, with ffmpeg
 ```
 
-### The web site
+| | |
+|---|---|
+| `src/studio/` | the studio, in Python |
+| `src/*.c` | what it calls: files (`host`), Manyan (`engine`), raylib (`raylib`) |
+| `src/Studio.tla` | the library that games extend |
+| `web/` | the page that `build --html` fills in, and the web site |
+| `tools/` | what the Makefile runs, on Small Python too |
 
-In the browser, Manyan and raylib both run as WebAssembly, so the games there
-are the files in `examples/`, not copies in JavaScript. `web/` has the pages,
-and `web/games.json` lists the games. The built site lives on the `gh-pages`
-branch:
-
-```sh
-(cd web && npm ci) && python scripts/site.py   # writes site/
-python -m http.server -d site                  # to look at it
-```
-
-Pictures (`Sprite`) and sound files (`Play`) work only on the desktop so far.
+In the browser, Manyan and raylib run as WebAssembly, so the games on the site
+are the files in `examples/`, not copies in JavaScript.

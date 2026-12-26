@@ -1,7 +1,5 @@
 """A running game: the current state, and the ways it changes."""
-import os
-import random
-import time
+import host
 
 from . import config
 from .model import Model
@@ -12,20 +10,40 @@ KEYS = [*"abcdefghijklmnopqrstuvwxyz0123456789", "left", "right", "up", "down", 
         "backspace", "shift", "ctrl", "alt", "mouse_left", "mouse_right", "mouse_middle"]
 
 
+class Dice:
+    """Random numbers (xorshift64*), which a seed repeats."""
+
+    def __init__(self, seed=None):
+        if seed is None:
+            seed = int(host.clock() * 1e9)
+        self.s = (seed * 0x9E3779B97F4A7C15 + 0x2545F4914F6CDD1D) % 2 ** 64 or 1
+
+    def below(self, n):
+        s = self.s
+        s ^= s >> 12
+        s ^= s << 25 & 0xFFFFFFFFFFFFFFFF
+        s ^= s >> 27
+        self.s = s
+        return ((s * 0x2545F4914F6CDD1D & 0xFFFFFFFFFFFFFFFF) >> 32) * n >> 32
+
+    def choice(self, xs):
+        return xs[self.below(len(xs))]
+
+
 class RandomPlayer:
     """A toddler: leans on random keys, changing its mind now and then."""
 
     def __init__(self, seed=None):
-        self.r = random.Random(seed)
+        self.dice = Dice(seed)
         self.down = {k: False for k in KEYS}
 
     def __call__(self):
+        chance = self.dice.below
         for k in KEYS:
-            if self.r.random() < 0.1:
-                self.down[k] = self.r.random() < 0.3
-        return {"held": [k for k in KEYS if self.down[k]],
-                "tapped": [k for k in KEYS if self.r.random() < 0.1],
-                "mouse": (self.r.randrange(4000), self.r.randrange(4000))}
+            if chance(10) == 0:
+                self.down[k] = chance(10) < 3
+        return {"held": [k for k in KEYS if self.down[k]], "tapped": [k for k in KEYS if chance(10) == 0],
+                "mouse": (chance(4000), chance(4000))}
 
 
 class Game:
@@ -37,12 +55,12 @@ class Game:
     FORGET, SLOW, SOONEST = 600, 0.004, 8
 
     def __init__(self, spec, cfg=None, seed=None):
-        self.model = Model(spec, config.read(cfg) if cfg else config.for_play(spec))
-        if cfg and not os.path.exists(cfg):
+        if cfg and not host.exists(cfg):
             raise StudioError(f"no such file: {cfg}")
+        self.model = Model(spec, config.read(cfg) if cfg else config.for_play(spec))
         if not self.model.defines("Draw"):
             raise StudioError(f"{spec} does not define Draw")
-        self.dice = random.Random(seed)
+        self.dice = Dice(seed)
         self.step = None
         self.start()
         self.window = {"title": self.model.name, "width": 640, "height": 480, "fps": 60}
@@ -75,9 +93,9 @@ class Game:
         if self.age >= self.FORGET:
             self.jump(self.state)
         self.age += 1
-        clock = time.perf_counter()
+        clock = host.clock()
         steps = self.model.next(self.step, KEYS, held, tapped, mouse)
-        if time.perf_counter() - clock > self.SLOW and self.age >= self.SOONEST:
+        if host.clock() - clock > self.SLOW and self.age >= self.SOONEST:
             self.age = self.FORGET
         if not steps:
             return False
@@ -85,11 +103,11 @@ class Game:
         return True
 
     def draw(self):
-        return list(flatten(self.model.eval(self.step, "Draw")))
+        return flatten(self.model.eval(self.step, "Draw"))
 
     def sound(self):
         """The sounds of the step just taken."""
-        return list(flatten(self.step["studio"]))
+        return flatten(self.step["studio"])
 
     def reload(self, state):
         """Pick up an edited spec, keeping the values of the variables it still has."""
@@ -100,4 +118,4 @@ class Game:
         """What Draw says of each state of a trace."""
         for i in range(0, len(states), chunk):
             for step in self.model.load(states[i:i + chunk]):
-                yield list(flatten(self.model.eval(step, "Draw")))
+                yield flatten(self.model.eval(step, "Draw"))

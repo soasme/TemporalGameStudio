@@ -1,93 +1,22 @@
 // The page of one game: input, the loop, the spec beside it, and the checker.
 
 import { makeScreen, playSounds, unlockSound } from "./draw.js";
+import { Input, Spec } from "./runtime.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
 const canvas = $("canvas"), spec = $("spec"), note = $("note");
 
-// --- the spec, in a Worker
-
-class Spec {
-  constructor() {
-    this.worker = new Worker(new URL("./spec.js", import.meta.url), { type: "module" });
-    this.waiting = new Map();
-    this.n = 0;
-    this.worker.onmessage = ({ data: { id, ok, error } }) => {
-      const { resolve, reject } = this.waiting.get(id);
-      this.waiting.delete(id);
-      error === undefined ? resolve(ok) : reject(new Error(error));
-    };
-    this.worker.onerror = (e) => {
-      for (const { reject } of this.waiting.values()) reject(new Error(e.message || "the spec could not be loaded"));
-      this.waiting.clear();
-    };
-  }
-
-  ask(op, args = {}) {
-    return new Promise((resolve, reject) => {
-      this.waiting.set(++this.n, { resolve, reject });
-      this.worker.postMessage({ id: this.n, op, ...args });
-    });
-  }
-
-  end() { this.worker.terminate(); }
-}
-
+const newSpec = () => new Spec(new URL("./spec.js", import.meta.url));
 const files = () => ({ ...info.files, [`${info.name}.tla`]: spec.value });
 const game = (model = info.model) => ({ name: info.name, files: files(), model });
 
-// --- input
-
-const NAMES = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Space: "space",
-  Enter: "enter", Backspace: "backspace", ShiftLeft: "shift", ShiftRight: "shift", ControlLeft: "ctrl",
-  ControlRight: "ctrl", AltLeft: "alt", AltRight: "alt" };
-const nameOf = (code) => NAMES[code] ?? /^(?:Key|Digit)(.)$/.exec(code)?.[1].toLowerCase();
-const down = new Set();
-let taps = new Set(), mouse = [0, 0];
-
-const press = (k) => { if (!down.has(k)) taps.add(k); down.add(k); };
-const release = (k) => down.delete(k);
-// Typing in the spec is not playing, and a focused button keeps the keys that press it.
-const elsewhere = (e) => e.metaKey || e.ctrlKey || e.target.closest?.("textarea") ||
-  (["Enter", "Space"].includes(e.code) && e.target.closest?.("button, a, summary"));
-
-addEventListener("keydown", (e) => {
-  const k = nameOf(e.code);
-  if (!k || elsewhere(e)) return;
-  if (["left", "right", "up", "down", "space"].includes(k)) e.preventDefault();
-  if (!playing && k === "space" && !$("start").hidden) return begin();
-  if (!e.repeat) press(k);
-});
-addEventListener("keyup", (e) => { const k = nameOf(e.code); if (k) release(k); });
-addEventListener("blur", () => down.clear());
-
-const point = (e) => {
-  const r = canvas.getBoundingClientRect();
-  mouse = [Math.round((e.clientX - r.left) * canvas.width / r.width), Math.round((e.clientY - r.top) * canvas.height / r.height)];
-};
-const BUTTONS = ["mouse_left", "mouse_middle", "mouse_right"];
-canvas.addEventListener("pointermove", point);
-canvas.addEventListener("pointerdown", (e) => {
-  point(e);
-  press(BUTTONS[e.button] ?? "mouse_left");
-  if (info.drag) canvas.setPointerCapture(e.pointerId);
-});
-for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => BUTTONS.forEach(release));
-canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-
-for (const b of document.querySelectorAll("[data-key]")) {
-  const k = b.dataset.key;
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(k); });
-  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, () => release(k));
-  b.addEventListener("contextmenu", (e) => e.preventDefault());
-  b.addEventListener("keydown", (e) => { if (["Enter", "Space"].includes(e.code) && !e.repeat) { e.preventDefault(); press(k); } });
-  b.addEventListener("keyup", () => release(k));
-}
+const input = new Input(canvas, info.keyNames, {
+  drag: info.pointer, pad: info.touch, onKey: (k) => k === "space" && !playing && !$("start").hidden && !$("start").disabled && (begin(), true) });
 
 // --- the loop
 
-let screen, live = new Spec(), view, playing = false, busy = false, tps = 60;
+let screen, live = newSpec(), view, playing = false, busy = false, tps = 60;
 let past = [], rewinding = false, rewound = false, owed = 0, last = 0;
 let film = null;   // {views, at}: a trace being shown instead of the game
 
@@ -123,15 +52,13 @@ async function tick() {
   const from = live, before = view;
   try {
     if (rewound) { rewound = false; await live.ask("jump", { state: view.state }); }
-    const tapped = [...taps], held = [...new Set([...down, ...tapped])];
-    taps = new Set();
-    const v = await live.ask("tick", { keys: info.keyNames, held, tapped, mouse });
+    const v = await live.ask("tick", input.take());
     if (from !== live || film || rewinding) return;
     if (v.still) return;
     past.push(before);
     if (past.length > 60 * tps) past.shift();
     show(v);
-    playSounds(v.sound);
+    playSounds(v.sound, info.assets);
     if (v.violated.length) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
   } catch (e) {
     if (from === live) fault(e);
@@ -161,10 +88,11 @@ function loop(now) {
 function begin() {
   unlockSound();
   $("start").hidden = true;
-  taps = new Set();
+  input.taps.clear();
   playing = true;
   buttons();
   canvas.focus({ preventScroll: true });
+  if (matchMedia("(pointer: coarse)").matches) $("arena").scrollIntoView({ block: "start" });   // all of it, under both thumbs
 }
 
 // --- the buttons under the screen
@@ -245,7 +173,7 @@ async function check(button, { cfg, model, title }) {
     return;
   }
   const label = button.textContent, clock = performance.now();
-  const worker = checking = new Spec();
+  const worker = checking = newSpec();
   const stopped = new Promise((_, reject) => { worker.end = () => { worker.worker.terminate(); reject(null); }; });
   button.textContent = "Stop checking";
   $("report").hidden = false;
@@ -281,7 +209,7 @@ if (info.win) $("win").onclick = () => check($("win"), { cfg: info.win.cfg, mode
 
 spec.value = info.files[`${info.name}.tla`];
 try {
-  screen = await makeScreen(canvas);
+  screen = await makeScreen(canvas, { ...info.screen, assets: info.assets });
   const v = await live.ask("load", { game: game() });
   fit(v.window);
   show(v);

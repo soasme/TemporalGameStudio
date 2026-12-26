@@ -10,6 +10,21 @@ CODES = {**{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
          "backspace": 259, "shift": 340, "ctrl": 341, "alt": 342}
 BUTTONS = {"mouse_left": 0, "mouse_right": 1, "mouse_middle": 2}
 
+# A gamepad is a keyboard with fewer keys: raylib's numbers for its buttons.
+PAD = {1: "up", 2: "right", 3: "down", 4: "left", 7: "space", 6: "x", 8: "z", 5: "c", 15: "enter"}
+
+
+def gamepad():
+    """The keys that the gamepads hold down."""
+    down = set()
+    for i in range(4):
+        if rl.IsGamepadAvailable(i):
+            down |= {k for b, k in PAD.items() if rl.IsGamepadButtonDown(i, b)}
+            x, y = rl.GetGamepadAxisMovement(i, 0), rl.GetGamepadAxisMovement(i, 1)
+            down |= {k for k, on in (("left", x < -0.5), ("right", x > 0.5), ("up", y < -0.5), ("down", y > 0.5)) if on}
+    return down
+
+
 HELP = "F1 state   F2 pause   F3 step   F4 rewind   F5 restart"
 F1, F2, F3, F4, F5 = 290, 291, 292, 293, 294
 
@@ -33,7 +48,7 @@ class Window:
         rl.SetTargetFPS(w["fps"])
         rl.InitAudioDevice()
         self.ray = Screen(rl, folder(game.model.spec))
-        self.taps = set()
+        self.taps, self.pad = set(), set()
         self.state, self.frame = game.state, []
         self.debug = self.paused = False
         self.problem = None  # (heading, details), shown over a stopped game
@@ -61,10 +76,13 @@ class Window:
         """Called every frame, so that a quick tap between two ticks is not lost."""
         self.taps |= {k for k, code in CODES.items() if rl.IsKeyPressed(code)}
         self.taps |= {k for k, b in BUTTONS.items() if rl.IsMouseButtonPressed(b)}
+        before, self.pad = self.pad, gamepad()
+        self.taps |= self.pad - before
 
     def input(self):
         held = {k for k, code in CODES.items() if rl.IsKeyDown(code)}
         held |= {k for k, b in BUTTONS.items() if rl.IsMouseButtonDown(b)}
+        held |= self.pad
         tapped, self.taps = self.taps, set()
         return {"held": held | tapped, "tapped": tapped, "mouse": (rl.GetMouseX(), rl.GetMouseY())}
 

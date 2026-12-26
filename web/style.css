@@ -56,7 +56,7 @@ canvas:focus-visible { outline: none; }
 .games a:hover b { color: var(--red); }
 .games span { display: block; }
 
-.split { display: grid; gap: 1.5rem 3rem; padding-block: 2rem clamp(2.5rem, 6vw, 4.5rem); align-items: start; }
+.split { display: grid; gap: 1.5rem 3rem; padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2.5rem, 6vw, 4.5rem); align-items: start; }
 .split > * { min-width: 0; }
 .split p { margin-top: .9rem; }
 footer { border-top: 1px solid var(--line); padding-block: 1.5rem 3rem; }
@@ -93,6 +93,10 @@ button:disabled { background: #fff; cursor: progress; }
 .cabinet h2 + p, .source h2 + p { margin-top: .4rem; }
 .cabinet .why { margin-top: .75rem; }
 textarea { display: block; width: 100%; height: min(38rem, 70vh); margin-top: .9rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font-size: .8125rem; line-height: 1.55; tab-size: 4; resize: vertical; }
+#cfg { height: 8rem; min-height: 0; }
+#cfg + p { margin-top: .9rem; }
+.source h2 ~ h2 { margin-top: 2rem; }
+.make { font-size: 1.25rem; }
 .source .deck + p { margin-top: .9rem; }
 
 @media (pointer: coarse) {

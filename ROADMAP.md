@@ -1,0 +1,57 @@
+# Roadmap
+
+Other engines are better at drawing a lot of things quickly, and will stay so.
+What none of them can do is answer questions about a game: can it be won, can
+it be broken, is this level fair, what is the shortest way through? The aim is
+to be the best engine there is for small games that are *right*, and to make
+writing one feel light.
+
+That gives the order: make what is here a pleasure to use, then make the
+checker a design tool, then grow what games can be made of.
+
+A box is ticked when the thing works on the desktop and in the browser (where
+both apply), has a test, and is in the README.
+
+## 1. A pleasure to use
+
+- [x] One executable; games built into a program or an HTML5 page
+- [x] Hot reload, rewind, invariants watched while you play
+- [x] Touch controls
+- [x] **Playground**: write a game in the browser and share it as a link
+- [x] **Gamepads**, as the arrows, space and enter
+- [ ] Fullscreen, and a window that can be resized
+- [ ] Error messages that quote the line of the spec and point at the word
+- [ ] A tutorial: from an empty file to a checked game in a quarter of an hour
+- [ ] A reference for `Studio.tla`, with a picture for every command
+- [ ] Releases with ready-made executables, for Windows as well
+
+## 2. The checker as a design tool
+
+- [ ] `tstudio solve`: say what winning is, and get the shortest way to do it
+- [ ] **Hints**: ask for the next good move while playing
+- [ ] `tstudio explore`: how many states, how deep, which actions never happen,
+      where players can get stuck
+- [ ] Level checks: every level in a set can be won, and in how many moves
+- [ ] Level making: search for levels whose shortest solution has a given length
+- [ ] Traces as tests: a recorded play that must stay possible
+
+## 3. What games can be made of
+
+- [ ] `Grid`, `Timer`, `Tween` and `Physics` modules, written in TLA+
+- [ ] Sprite sheets, animation, and tile maps
+- [ ] Effects (particles, screen shake, easing between ticks) that are drawn but
+      are no part of the state, so that they cost the checker nothing
+- [ ] Music, volume, and tones with a shape
+- [ ] Scenes, and saving between sessions
+- [ ] Examples that need these: a platformer, a roguelike, a tower defence
+
+## 4. Speed
+
+- [ ] Benchmarks for a tick and a frame, kept in CI
+- [ ] Draw only what changed
+- [ ] A game with a thousand moving things at 60 frames a second
+
+## Not planned
+
+3D, a visual editor, and networking for twitch games. Each is a project of its
+own, and none is helped by a model checker as much as it would cost here.

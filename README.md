@@ -7,7 +7,9 @@ file can be model checked. One command builds it into a program, or into an
 HTML5 page that works on phones too.
 
 **[Play the examples in your browser](https://temporalgamestudio.julin.ai/)**, change their
-specs while they run, and check them there.
+specs while they run, and check them there. Or
+**[write your own](https://temporalgamestudio.julin.ai/new/)** and share it as a
+link, with nothing to install.
 
 | | | |
 |:-:|:-:|:-:|
@@ -123,7 +125,9 @@ A game is a module that `EXTENDS Studio` and defines:
 
 Keys are `"a"` to `"z"`, `"0"` to `"9"`, `"left"`, `"right"`, `"up"`, `"down"`,
 `"space"`, `"enter"`, `"tab"`, `"backspace"`, `"shift"`, `"ctrl"`, `"alt"`,
-`"mouse_left"`, `"mouse_right"` and `"mouse_middle"`.
+`"mouse_left"`, `"mouse_right"` and `"mouse_middle"`. A gamepad plays the arrows,
+`"space"` (its lower button), `"x"`, `"z"` and `"c"` (right, left and upper) and
+`"enter"` (start).
 
 **Frames.** A frame is a command, a sequence of frames (drawn in order), or a
 set of frames (in any order). So `{Rect(b[1], b[2], 30, 10, "gold") : b \in bricks}`
@@ -179,6 +183,11 @@ The studio is written in Python and runs on
 [Small Python](https://github.com/soasme/small-python), whose `spyc` compiles
 it, Manyan, raylib and three small C modules into the one executable. There is
 no other Python in it, or needed for it.
+
+## What is next
+
+The [roadmap](ROADMAP.md): a pleasure to use, then the checker as a tool for
+designing games, then more to make games of.
 
 ## Development
 

@@ -33,12 +33,26 @@ const NAMES = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown
 const DIRECTIONS = { left: "←", right: "→", up: "↑", down: "↓" };
 const BUTTONS = ["mouse_left", "mouse_middle", "mouse_right"];
 
+// A gamepad is a keyboard with fewer keys, as in studio/window.py.
+const PAD = { 12: "up", 15: "right", 13: "down", 14: "left", 0: "space", 1: "x", 2: "z", 3: "c", 9: "enter" };
+
+function gamepad() {
+  const down = new Set();
+  for (const g of navigator.getGamepads?.() ?? []) {
+    if (!g?.connected) continue;
+    for (const [b, k] of Object.entries(PAD)) if (g.buttons[b]?.pressed) down.add(k);
+    const [x = 0, y = 0] = g.axes;
+    for (const [k, on] of [["left", x < -0.5], ["right", x > 0.5], ["up", y < -0.5], ["down", y > 0.5]]) if (on) down.add(k);
+  }
+  return down;
+}
+
 /** What the player is doing, as the spec's Held, Tapped and Mouse see it.
     `pad` lists the touch buttons, [key, label], for the boxes #arrows and
     #actions; with `drag`, the game reads the pointer, so no swipes. */
 export class Input {
   constructor(canvas, keyNames, { onKey = () => false, drag = false, pad = [] } = {}) {
-    Object.assign(this, { keyNames, down: new Set(), taps: new Set(), mouse: [0, 0] });
+    Object.assign(this, { keyNames, down: new Set(), taps: new Set(), mouse: [0, 0], stick: new Set() });
     const nameOf = (code) => NAMES[code] ?? /^(?:Key|Digit)(.)$/.exec(code)?.[1].toLowerCase();
     // Typing in the spec is not playing, and a focused button keeps the keys that press it.
     const elsewhere = (e) => e.metaKey || e.ctrlKey || e.code === "Tab" || e.target.closest?.("textarea") ||
@@ -67,13 +81,15 @@ export class Input {
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     this.pad(pad);
-    if (!drag) this.gestures(canvas, pad.map(([k]) => k));
+    if (!drag) this.gestures(canvas);
   }
 
   /** The buttons on a touch screen: arrows under the left thumb, the rest under the right. */
   pad(buttons) {
+    this.touchKeys = buttons.map(([k]) => k);
     for (const [side, wanted] of [["arrows", true], ["actions", false]]) {
-      const box = document.getElementById(side), at = new Map();
+      const old = document.getElementById(side), box = old.cloneNode(false), at = new Map();   // a clone, to be rid of listeners
+      old.replaceWith(box);
       const mine = buttons.filter(([k]) => k in DIRECTIONS === wanted);
       const both = mine.some(([k]) => k === "left" || k === "right") && mine.some(([k]) => k === "up" || k === "down");
       box.classList.toggle("cross", wanted && both);
@@ -113,9 +129,8 @@ export class Input {
   }
 
   /** On the picture itself, a swipe is an arrow, held until the finger lifts or turns, and a tap is the first other button. */
-  gestures(canvas, keys) {
+  gestures(canvas) {
     const FAR = 26, touches = new Map();
-    const action = keys.find((k) => !(k in DIRECTIONS));
     canvas.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "touch") return;
       canvas.setPointerCapture(e.pointerId);
@@ -124,6 +139,7 @@ export class Input {
     canvas.addEventListener("pointermove", (e) => {
       const t = touches.get(e.pointerId);
       if (!t) return;
+      const keys = this.touchKeys;
       const dx = e.clientX - t.x, dy = e.clientY - t.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < FAR) return;
       const across = dx < 0 ? "left" : "right", along = dy < 0 ? "up" : "down";
@@ -138,7 +154,8 @@ export class Input {
       const t = touches.get(e.pointerId);
       touches.delete(e.pointerId);
       if (t?.key) this.release(t.key);
-      else if (t && type === "pointerup" && action) this.taps.add(action);
+      const action = this.touchKeys.find((k) => !(k in DIRECTIONS));
+      if (t && !t.key && type === "pointerup" && action) this.taps.add(action);
     });
   }
 
@@ -147,8 +164,18 @@ export class Input {
 
   /** The input of one tick. What was tapped since the last one is told once. */
   take() {
+    const stick = gamepad();
+    for (const k of stick) if (!this.stick.has(k)) this.taps.add(k);
+    this.stick = stick;
     const tapped = [...this.taps];
     this.taps.clear();
-    return { keys: this.keyNames, held: [...new Set([...this.down, ...tapped])], tapped, mouse: this.mouse };
+    return { keys: this.keyNames, held: [...new Set([...this.down, ...stick, ...tapped])], tapped, mouse: this.mouse };
   }
+}
+
+/** The touch buttons for a spec: each key that it names in a string, words before letters. As in studio/cli.py. */
+export function keysOf(spec, keyNames) {
+  const used = new Set([...spec.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]));
+  const keys = keyNames.filter((k) => used.has(k) && !k.startsWith("mouse"));
+  return [...keys.filter((k) => k.length > 1), ...keys.filter((k) => k.length === 1)].map((k) => [k]);
 }

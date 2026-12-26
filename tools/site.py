@@ -43,6 +43,38 @@ def button(id, label):
     return f'      <button id="{id}">{label}</button>'
 
 
+OWN = '      <a href="../new/">Your own</a>'
+CHECKS = ("The checker plays a small {{name}} as every possible player at once, looking for one who can break "
+          "a rule at the end of the spec.")
+RULES_BOX = """    <h2>What to check</h2>
+    <p>A configuration, as TLC has them: the rules that must always hold, and the values of any constants.</p>
+    <textarea id="cfg" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The configuration"></textarea>"""
+
+
+def playground():
+    """A page to write a game on, which starts from web/Start.tla."""
+    folder, name = "build/playground", "Mygame"
+    host.mkdir(folder)
+    host.write(f"{folder}/{name}.tla", host.read("web/Start.tla"))
+    host.write(f"{folder}/{name}.cfg", "INIT Init\nNEXT Next\nINVARIANT Sensible\n")
+    game = Game(f"{folder}/{name}.tla")
+    window = game.window
+    data = for_page(game, game.model.spec, window)
+    data.update({"screen": for_browser(), "touch": [], "pointer": False, "small": data["model"]})
+    others = ['      <a href="../new/" aria-current=page>Your own</a>'] + [
+        f'      <a href="../{o["name"].lower()}/">{o["name"]}</a>' for o in engine.parse(text("web/games.json"))]
+    write("new/index.html", fill(
+        text("web/play.html"), title="Write a game in TLA+ · Temporal Game Studio", heading="Your own game",
+        say="Write a game here, and share it as a link.", keys="Whatever your spec asks for",
+        swipes="Swipes on the picture are arrows, and a tap is the first other key.",
+        checks="The checker plays your game as every possible player at once, looking for one who can break a rule.",
+        drag="", width=str(window["width"]), height=str(window["height"]), shape=str(window["width"] / window["height"])[:6],
+        others="\n".join(others), win_button="", win_why="", undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
+        intro="This is a whole game. Change anything, and it goes on from where it is.",
+        more='<a href="https://github.com/soasme/TemporalGameStudio#writing-a-game">How to write a game</a>',
+        name=name, json=json(data).replace("</", "<\\/")))
+
+
 def main():
     for name, path in COPIES.items():
         write(name, host.read(path))
@@ -50,6 +82,7 @@ def main():
     write("CNAME", DOMAIN + "\n")
     write(".nojekyll", "")
 
+    playground()
     games, menu, cards = engine.parse(text("web/games.json")), [], []
     for g in games:
         name, slug, spec, win = g["name"], g["name"].lower(), f"examples/{g['name']}.tla", g.get("win")
@@ -63,13 +96,16 @@ def main():
         if win:
             data["files"][win["cfg"]] = text(f"examples/{win['cfg']}")
             data["win"] = {"cfg": win["cfg"], "model": config.for_browser(config.read(f"examples/{win['cfg']}"))}
-        others = [f'      <a href="../{o["name"].lower()}/"{" aria-current=page" if o is g else ""}>{o["name"]}</a>' for o in games]
+        others = [OWN] + [f'      <a href="../{o["name"].lower()}/"{" aria-current=page" if o is g else ""}>{o["name"]}</a>' for o in games]
         write(f"{slug}/index.html", fill(
             text("web/play.html"), say=g["say"], keys=g["keys"], swipes=g["swipes"],
             drag=" drag" if data["pointer"] else "", width=str(window["width"]), height=str(window["height"]),
             shape=str(window["width"] / window["height"])[:6], others="\n".join(others),
             win_button=button("win", win["label"]) if win else "",
             win_why=f'    <p class="why">{win["why"]}</p>' if win else "",
+            title=f"{name} in TLA+ · Temporal Game Studio", heading=name, checks=CHECKS, share="", cfg="", undo="Undo them all",
+            intro="This is the program. Change it, and the game goes on from where it is.",
+            more=f'<a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/{name}.tla">{name}.tla on GitHub</a>',
             name=name, json=json(data).replace("</", "<\\/")))
         write(f"img/{slug}.gif", host.read(f"docs/img/{name}.gif"))
         menu.append(f'        <li><a href="{slug}/">{name}</a></li>')

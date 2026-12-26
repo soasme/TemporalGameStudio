@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{name}} in TLA+ · Temporal Game Studio</title>
+<title>{{title}}</title>
 <meta name="description" content="{{say}} A game written in TLA+: play it, change its spec, and check it.">
 <meta name="theme-color" content="#ffcb00">
 <link rel="icon" href="../icon.svg">
@@ -22,7 +22,7 @@
 
 <main class="wide table">
   <section class="cabinet" aria-label="The game">
-    <div class="title"><h1>{{name}}</h1><p>{{say}}</p></div>
+    <div class="title"><h1>{{heading}}</h1><p>{{say}}</p></div>
     <div class="arena" id="arena" style="--shape: {{shape}}">
       <div class="stage{{drag}}">
         <canvas id="canvas" width="{{width}}" height="{{height}}" tabindex="0" aria-label="{{name}}"></canvas>
@@ -44,7 +44,7 @@
     <p class="swipes">{{swipes}}</p>
 
     <h2>Check it</h2>
-    <p>The checker plays a small {{name}} as every possible player at once, looking for one who can break a rule at the end of the spec.</p>
+    <p>{{checks}}</p>
     <div class="deck">
       <button id="check" class="main">Check every play</button>
 {{win_button}}
@@ -55,13 +55,15 @@
 
   <section class="source" aria-label="The spec">
     <h2>The spec</h2>
-    <p>This is the program. Change it, and the game goes on from where it is.</p>
+    <p>{{intro}}</p>
     <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of {{name}}"></textarea>
     <div class="deck">
       <button id="apply" class="main">Run my changes</button>
-      <button id="undo">Undo them all</button>
+      <button id="undo">{{undo}}</button>
+{{share}}
     </div>
-    <p>It uses <a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/Studio.tla">Studio.tla</a> for the input, the drawing and the sound. <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/{{name}}.tla">{{name}}.tla on GitHub</a></p>
+{{cfg}}
+    <p>It uses <a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/Studio.tla">Studio.tla</a> for the input, the drawing and the sound. {{more}}</p>
   </section>
 </main>
 <script type="application/json" id="game">{{json}}</script>

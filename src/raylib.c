@@ -72,6 +72,10 @@ GIVES(IsMouseButtonPressed, "i", spy_bool(c, IsMouseButtonPressed(a[0].i)))
 GIVES(GetMouseX, "", spy_int(c, GetMouseX()))
 GIVES(GetMouseY, "", spy_int(c, GetMouseY()))
 
+GIVES(IsGamepadAvailable, "i", spy_bool(c, IsGamepadAvailable(a[0].i)))
+GIVES(IsGamepadButtonDown, "ii", spy_bool(c, IsGamepadButtonDown(a[0].i, a[1].i)))
+GIVES(GetGamepadAxisMovement, "ii", spy_float(c, GetGamepadAxisMovement(a[0].i, a[1].i)))
+
 /* drawing */
 DOES(ClearBackground, "c", ClearBackground(a[0].c))
 DOES(DrawPixel, "iic", DrawPixel(a[0].i, a[1].i, a[2].c))
@@ -148,7 +152,8 @@ DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i])
 static const Function functions[] = {
     F(InitWindow), F(CloseWindow), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
     F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(IsKeyDown), F(IsKeyPressed),
-    F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(GetMouseX), F(GetMouseY), F(ClearBackground),
+    F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable), F(IsGamepadButtonDown), F(GetGamepadAxisMovement),
+    F(GetMouseX), F(GetMouseY), F(ClearBackground),
     F(DrawPixel), F(DrawLine), F(DrawLineEx), F(DrawRectangle), F(DrawRectangleLines), F(DrawRectangleGradientV),
     F(DrawRectangleGradientH), F(DrawRectangleRounded), F(DrawCircle), F(DrawCircleLines), F(DrawEllipse), F(DrawRing),
     F(DrawTriangle), F(DrawPoly), F(DrawText), F(MeasureText), F(DrawFPS), F(BeginMode2D), F(EndMode2D), F(LoadTexture),

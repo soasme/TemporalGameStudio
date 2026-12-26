@@ -276,6 +276,33 @@ def test_window():
     raylib.CloseWindow()
 
 
+def test_gamepad():
+    from studio import window
+
+    class Pad:
+        def IsGamepadAvailable(self, i):
+            return i == 1
+
+        def IsGamepadButtonDown(self, i, b):
+            return b == 7
+
+        def GetGamepadAxisMovement(self, i, axis):
+            return -0.9 if axis == 0 else 0.2
+    real, window.rl = window.rl, Pad()
+    try:
+        assert window.gamepad() == {"space", "left"}
+    finally:
+        window.rl = real
+
+
+def test_the_playground_starts_with_a_good_game():
+    here = f"{TMP}/start"
+    host.mkdir(here)
+    host.write(f"{here}/Mygame.tla", host.read("web/Start.tla"))
+    host.write(f"{here}/Mygame.cfg", "INIT Init\nNEXT Next\nINVARIANT Sensible")
+    assert cli.main(["sim", f"{here}/Mygame.tla"]) == 0 and cli.main(["check", f"{here}/Mygame.tla"]) == 0
+
+
 # --- run them
 
 def remove(path):

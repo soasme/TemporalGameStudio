@@ -35,12 +35,12 @@ Tick(keys) ==
     /\ x' = Clamp(x + Axis(keys, "left", "right"), 0, W - Size)
     /\ y' = Clamp(y + Axis(keys, "up", "down"), 0, H - Size)
 
-Next == \E keys \in Held(Arrows) : Tick(keys)
+Next == \E keys \in KeysDown(Arrows) : Tick(keys)
 
 Draw == <<
-    Clear("raywhite"),
-    Rect(x, y, Size, Size, "maroon"),
-    Text("arrow keys to move", 10, 10, 20, "gray")
+    ClearBackground(RAYWHITE),
+    DrawRectangle(x, y, Size, Size, MAROON),
+    DrawText("arrow keys to move", 10, 10, 20, GRAY)
   >>
 
 InBounds == x \in 0..(W - Size) /\ y \in 0..(H - Size)

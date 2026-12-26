@@ -26,8 +26,9 @@ Init ==
     /\ phase = "ready"
 
 -----------------------------------------------------------------------------
+Brick(b)  == Rectangle(b[1] * BrickW, Top + b[2] * BrickH, BrickW, BrickH)
 Hit(x, y) == {b \in bricks :
-    Overlap(x, y, Ball, Ball, b[1] * BrickW, Top + b[2] * BrickH, BrickW, BrickH)}
+    CheckCollisionRecs(Rectangle(x, y, Ball, Ball), Brick(b))}
 
 Steer(keys) ==
     pad' = Clamp(pad + (IF "right" \in keys THEN Speed + 2 ELSE 0)
@@ -49,7 +50,8 @@ Fly ==
     /\ phase = "fly"
     /\ LET x     == Clamp(ball.x + ball.dx, 0, W - Ball)
            y     == Max(ball.y + ball.dy, 0)
-           onPad == ball.dy > 0 /\ Overlap(x, y, Ball, Ball, pad', PadY, PadW, Ball)
+           onPad == ball.dy > 0 /\ CheckCollisionRecs(Rectangle(x, y, Ball, Ball),
+                                                      Rectangle(pad', PadY, PadW, Ball))
            hit   == Hit(x, y)
            \* Would we have hit without moving sideways? Then it was the top or bottom.
            flat  == hit # {} /\ Hit(ball.x, y) # {}
@@ -75,14 +77,17 @@ Over(taps) ==
        ELSE UNCHANGED <<bricks, lives, phase, ball>>
 
 Next ==
-    \E keys \in Held({"left", "right"}), taps \in Tapped({"space"}) :
+    \E keys \in KeysDown({"left", "right"}), taps \in KeysPressed({"space"}) :
         /\ Steer(keys)
         /\ Ready(taps) \/ Fly \/ Over(taps)
 
 Spec == Init /\ [][Next]_vars
 
 -----------------------------------------------------------------------------
-Palette == <<"red", "orange", "gold", "lime", "skyblue", "violet">>
+\* A rectangle, smaller by d on every side.
+Inside(r, d) == Rectangle(r.x + d, r.y + d, r.width - 2 * d, r.height - 2 * d)
+
+Palette == <<RED, ORANGE, GOLD, LIME, SKYBLUE, VIOLET>>
 
 Message ==
     CASE phase = "ready" -> "space to launch"
@@ -91,19 +96,18 @@ Message ==
       [] OTHER           -> ""
 
 Draw == <<
-    Clear(<<20, 18, 34>>),
-    {Pill(b[1] * BrickW + 2, Top + b[2] * BrickH + 2, BrickW - 4, BrickH - 4, 30,
-          Palette[(b[2] % Len(Palette)) + 1]) : b \in bricks},
-    Pill(pad, PadY, PadW, Ball, 100, "raywhite"),
-    Circle(ball.x + Ball \div 2, ball.y + Ball \div 2, Ball \div 2, "yellow"),
-    {Circle(16 + 18 * i, 16, 5, "red") : i \in 0..(lives - 1)},
-    Label(Message, W \div 2, H \div 2 + 20, 20, "lightgray")
+    ClearBackground(<<20, 18, 34>>),
+    {DrawRectangleRounded(Inside(Brick(b), 2), 30, 8, Palette[(b[2] % Len(Palette)) + 1]) : b \in bricks},
+    DrawRectangleRounded(Rectangle(pad, PadY, PadW, Ball), 100, 8, RAYWHITE),
+    DrawCircle(ball.x + Ball \div 2, ball.y + Ball \div 2, Ball \div 2, YELLOW),
+    {DrawCircle(16 + 18 * i, 16, 5, RED) : i \in 0..(lives - 1)},
+    DrawTextCentered(Message, W \div 2, H \div 2 + 20, 20, LIGHTGRAY)
   >>
 
 Sound ==
-    IF bricks' # bricks THEN Beep(500 + 12 * Cardinality(Wall \ bricks), 60)
-    ELSE IF lives' < lives THEN Beep(130, 400)
-    ELSE IF phase = "fly" /\ ball'.dy # ball.dy THEN Beep(300, 40)
+    IF bricks' # bricks THEN PlayTone(500 + 12 * Cardinality(Wall \ bricks), 60)
+    ELSE IF lives' < lives THEN PlayTone(130, 400)
+    ELSE IF phase = "fly" /\ ball'.dy # ball.dy THEN PlayTone(300, 40)
     ELSE <<>>
 
 -----------------------------------------------------------------------------

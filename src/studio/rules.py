@@ -1,15 +1,17 @@
 """The rules that turn TLA+ values into raylib calls.
 
-`Draw` evaluates to commands such as <<"DrawCircle", 10, 20, 5, "red">>. Each
-rule is named after a raylib function and says how to convert its arguments,
-one letter per argument:
+`Draw` evaluates to commands such as <<"DrawCircle", 10, 20, 5, "red">>: the
+name of a raylib function and its arguments, in raylib's order. Each rule says
+what the arguments are, one letter for each:
 
-    i  integer        c  colour, a name or <<r, g, b>> or <<r, g, b, a>>
-    p  point <<x, y>> s  any value, shown as text
+    i  int      f  float, given as an integer    %  float, given in percent
+    c  Color, a name or <<r, g, b>> or <<r, g, b, a>>
+    p  Vector2, <<x, y>>        r  Rectangle, [x, y, width, height]
+    s  text, any value          t  Texture2D, the name of a picture's file
+    m  Camera2D, [offset, target, rotation, zoom], the zoom in percent
 
-Commands that need more than that are methods of `Screen`. To teach the studio
-a new command, add a line here and the function to raylib.c. The browser reads
-the same table.
+To teach the studio a new command, add a line here, one to raylib.c, and its
+operator to Studio.tla. The browser reads the same table.
 """
 import host
 
@@ -17,20 +19,23 @@ from .values import StudioError, fmt
 
 RULES = {
     "ClearBackground": "c",
-    "DrawPixel": "iic",
-    "DrawLine": "iiiic",
-    "DrawLineEx": "ppic",
-    "DrawRectangle": "iiiic",
-    "DrawRectangleLines": "iiiic",
-    "DrawRectangleGradientV": "iiiicc",
-    "DrawRectangleGradientH": "iiiicc",
-    "DrawCircle": "iiic",
-    "DrawCircleLines": "iiic",
-    "DrawEllipse": "iiiic",
-    "DrawPoly": "piiic",
-    "DrawText": "siiic",
-    "DrawFPS": "ii",
-    "EndMode2D": "",
+    "BeginMode2D": "m", "EndMode2D": "", "BeginScissorMode": "iiii",
+    "EndScissorMode": "",
+    "DrawPixel": "iic", "DrawLine": "iiiic", "DrawLineEx": "ppfc",
+    "DrawLineBezier": "ppfc",
+    "DrawCircle": "iifc", "DrawCircleV": "pfc", "DrawCircleSector": "pfffic",
+    "DrawCircleGradient": "iifcc", "DrawCircleLines": "iifc", "DrawEllipse": "iiffc",
+    "DrawEllipseLines": "iiffc", "DrawRing": "pffffic", "DrawRingLines": "pffffic",
+    "DrawRectangle": "iiiic", "DrawRectangleV": "ppc", "DrawRectangleRec": "rc",
+    "DrawRectanglePro": "rpfc", "DrawRectangleGradientV": "iiiicc", "DrawRectangleGradientH": "iiiicc",
+    "DrawRectangleLines": "iiiic", "DrawRectangleLinesEx": "rfc", "DrawRectangleRounded": "r%ic",
+    "DrawRectangleRoundedLines": "r%ic",
+    "DrawTriangle": "pppc", "DrawTriangleLines": "pppc", "DrawPoly": "piffc",
+    "DrawPolyLines": "piffc", "DrawPolyLinesEx": "pifffc",
+    "DrawText": "siiic", "DrawFPS": "ii",
+    "DrawTexture": "tiic", "DrawTextureV": "tpc", "DrawTextureEx": "tpf%c",
+    "DrawTextureRec": "trpc", "DrawTexturePro": "trrpfc",
+    "DrawTextCentered": "siiic", "PlayTone": "ii", "PlaySound": "s",   # not of raylib: see Screen
 }
 
 COLORS = ("LIGHTGRAY GRAY DARKGRAY YELLOW GOLD ORANGE PINK RED MAROON GREEN LIME DARKGREEN SKYBLUE "
@@ -70,7 +75,23 @@ PALETTE = dict(zip(COLORS, [
     (76, 63, 47, 255), (255, 255, 255, 255), (0, 0, 0, 255), (0, 0, 0, 0), (255, 0, 255, 255),
     (245, 245, 245, 255)]))
 
-CONVERT = {"i": integer, "c": color, "p": point, "s": text}
+def fields(v, names, kind):
+    if type(v) is not dict or set(v) != set(names):
+        raise StudioError(f"expected a {kind} with {', '.join(names)}, got {fmt(v)}")
+    return [v[n] for n in names]
+
+
+def rectangle(v):
+    return [integer(x) for x in fields(v, ("x", "y", "width", "height"), "Rectangle")]
+
+
+def camera(v):
+    offset, target, rotation, zoom = fields(v, ("offset", "target", "rotation", "zoom"), "Camera2D")
+    return (*point(offset), *point(target), integer(rotation), integer(zoom) / 100)
+
+
+CONVERT = {"i": integer, "f": integer, "%": lambda v: integer(v) / 100, "c": color, "p": point, "r": rectangle,
+           "s": text, "m": camera}
 
 
 class Screen:
@@ -82,19 +103,21 @@ class Screen:
     def run(self, cmd):
         name, args = cmd[0], cmd[1:]
         try:
-            if name in RULES:
-                spec = RULES[name]
-                if len(args) != len(spec):
-                    raise StudioError(f"takes {len(spec)} arguments, given {len(args)}")
-                getattr(self.rl, name)(*[CONVERT[k](a) for k, a in zip(spec, args)])
-            elif name in SPECIAL:
-                SPECIAL[name](self, *args)
-            else:
+            kinds = RULES.get(name)
+            if kinds is None:
                 raise StudioError("there is no rule for this command")
-        except (TypeError, ValueError) as err:
-            raise StudioError(f"{fmt(cmd)}: wrong arguments ({err})") from None
+            if len(args) != len(kinds):
+                raise StudioError(f"takes {len(kinds)} arguments, given {len(args)}")
+            args = [self.load(a, self.rl.LoadTexture) if k == "t" else CONVERT[k](a) for k, a in zip(kinds, args)]
+            special = SPECIAL.get(name)
+            if special:
+                special(self, *args)
+            else:
+                getattr(self.rl, name)(*args)
         except StudioError as err:
             raise StudioError(f"{fmt(cmd)}: {err}") from None
+        except (TypeError, ValueError) as err:
+            raise StudioError(f"{fmt(cmd)}: wrong arguments ({err})") from None
 
     def load(self, file, loader):
         if file not in self.loaded:
@@ -104,33 +127,19 @@ class Screen:
             self.loaded[file] = loader(path)
         return self.loaded[file]
 
-    def rounded(self, x, y, w, h, percent, c):
-        self.rl.DrawRectangleRounded(x, y, w, h, integer(percent) / 100, color(c))
-
-    def ring(self, x, y, inner, outer, c):
-        self.rl.DrawRing((integer(x), integer(y)), inner, outer, color(c))
-
-    def triangle(self, p, q, r, c):
-        p, q, r = point(p), point(q), point(r)
-        if (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0:
-            q, r = r, q  # raylib only shows counter-clockwise triangles
-        self.rl.DrawTriangle(p, q, r, color(c))
+    def triangle(self, v1, v2, v3, c):
+        if (v2[0] - v1[0]) * (v3[1] - v1[1]) - (v2[1] - v1[1]) * (v3[0] - v1[0]) > 0:
+            v2, v3 = v3, v2  # raylib only shows counter-clockwise triangles
+        self.rl.DrawTriangle(v1, v2, v3, c)
 
     def centered(self, s, x, y, size, c):
-        s = text(s)
-        self.rl.DrawText(s, integer(x) - self.rl.MeasureText(s, size) // 2, y, size, color(c))
+        self.rl.DrawText(s, x - self.rl.MeasureText(s, size) // 2, y, size, c)
 
-    def texture(self, file, x, y, percent):
-        self.rl.DrawTextureEx(self.load(file, self.rl.LoadTexture), (integer(x), integer(y)), integer(percent) / 100)
-
-    def camera(self, x, y, percent):
-        self.rl.BeginMode2D((integer(x), integer(y)), integer(percent) / 100)
-
-    def tone(self, hz, ms):
-        key = (integer(hz), integer(ms))
+    def tone(self, frequency, ms):
         if self.rl.IsAudioDeviceReady():
+            key = frequency, ms
             if key not in self.loaded:
-                self.loaded[key] = self.rl.LoadTone(hz, ms)
+                self.loaded[key] = self.rl.LoadTone(frequency, ms)
             self.rl.PlaySound(self.loaded[key])
 
     def sound(self, file):
@@ -138,9 +147,8 @@ class Screen:
             self.rl.PlaySound(self.load(file, self.rl.LoadSound))
 
 
-SPECIAL = {"DrawRectangleRounded": Screen.rounded, "DrawRing": Screen.ring, "DrawTriangle": Screen.triangle,
-           "DrawTextCentered": Screen.centered, "DrawTexture": Screen.texture, "BeginMode2D": Screen.camera,
-           "PlayTone": Screen.tone, "PlaySound": Screen.sound}
+SPECIAL = {"DrawTriangle": Screen.triangle, "DrawTextCentered": Screen.centered, "PlayTone": Screen.tone,
+           "PlaySound": Screen.sound}
 
 
 class Nothing:

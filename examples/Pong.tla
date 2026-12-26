@@ -49,7 +49,7 @@ Serve(taps) ==
     /\ UNCHANGED score
 
 Touches(paddleX, paddleY, x, y) ==
-    Overlap(paddleX, paddleY, Thick, PaddleH, x, y, Ball, Ball)
+    CheckCollisionRecs(Rectangle(paddleX, paddleY, Thick, PaddleH), Rectangle(x, y, Ball, Ball))
 
 Rally ==
     /\ phase = "rally"
@@ -76,7 +76,7 @@ Restart(taps) ==
     /\ UNCHANGED ball
 
 Next ==
-    \E keys \in Held(Keys), taps \in Tapped({"space"}) :
+    \E keys \in KeysDown(Keys), taps \in KeysPressed({"space"}) :
         /\ Paddles(keys)
         /\ Serve(taps) \/ Rally \/ Restart(taps)
 
@@ -89,20 +89,20 @@ Message ==
       [] OTHER           -> ""
 
 Draw == <<
-    Clear(<<18, 20, 28>>),
-    {Rect(W \div 2 - 1, y * 24, 2, 12, <<60, 64, 80>>) : y \in 0..(H \div 24)},
-    Label(score[1], W \div 4, 20, 40, <<110, 116, 140>>),
-    Label(score[2], (3 * W) \div 4, 20, 40, <<110, 116, 140>>),
-    Rect(0, left, Thick, PaddleH, "skyblue"),
-    Rect(W - Thick, right, Thick, PaddleH, "orange"),
-    Rect(ball.x, ball.y, Ball, Ball, "raywhite"),
-    Label(Message, W \div 2, H - 60, 20, "raywhite")
+    ClearBackground(<<18, 20, 28>>),
+    {DrawRectangle(W \div 2 - 1, y * 24, 2, 12, <<60, 64, 80>>) : y \in 0..(H \div 24)},
+    DrawTextCentered(score[1], W \div 4, 20, 40, <<110, 116, 140>>),
+    DrawTextCentered(score[2], (3 * W) \div 4, 20, 40, <<110, 116, 140>>),
+    DrawRectangle(0, left, Thick, PaddleH, SKYBLUE),
+    DrawRectangle(W - Thick, right, Thick, PaddleH, ORANGE),
+    DrawRectangle(ball.x, ball.y, Ball, Ball, RAYWHITE),
+    DrawTextCentered(Message, W \div 2, H - 60, 20, RAYWHITE)
   >>
 
 Sound ==
-    IF score' # score THEN Beep(160, 300)
-    ELSE IF phase = "rally" /\ ball'.dx # ball.dx THEN Beep(520, 60)
-    ELSE IF phase = "rally" /\ ball'.dy # ball.dy THEN Beep(390, 40)
+    IF score' # score THEN PlayTone(160, 300)
+    ELSE IF phase = "rally" /\ ball'.dx # ball.dx THEN PlayTone(520, 60)
+    ELSE IF phase = "rally" /\ ball'.dy # ball.dy THEN PlayTone(390, 40)
     ELSE <<>>
 
 -----------------------------------------------------------------------------

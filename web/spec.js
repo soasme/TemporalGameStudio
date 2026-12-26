@@ -88,10 +88,21 @@ function fmt(v) {
 
 const show = (state) => Object.entries(state).map(([k, v]) => `/\\ ${k} = ${fmt(v)}`).join("\n");
 
+/** A command as draw.js wants it: sequences as arrays, records as objects, and what is written as text as text. */
+function command([name, ...args]) {
+  const plain = (v) => {
+    const seq = items(v);
+    if (seq) return seq.map(plain);
+    return v && typeof v === "object" && ("#set" in v || "#map" in v || "#tla" in v) ? fmt(v) : v;
+  };
+  const written = name === "DrawText" || name === "DrawTextCentered";
+  return [name, ...args.map((a, i) => (written && i === 0 && typeof a !== "string" ? fmt(a) : plain(a)))];
+}
+
 function flatten(frame, out = []) {
   const seq = items(frame);
   if (seq) {
-    if (typeof seq[0] === "string") out.push(seq.map((x) => (x && typeof x === "object" && !Array.isArray(x) ? fmt(x) : x)));
+    if (typeof seq[0] === "string") out.push(command(seq));
     else for (const x of seq) flatten(x, out);
   } else if (frame && typeof frame === "object" && "#set" in frame) for (const x of frame["#set"]) flatten(x, out);
   else throw new Error(`not a frame: ${fmt(frame)}`);
@@ -112,9 +123,9 @@ function rootModule({ name, files, model }, starts) {
   return `---- MODULE Play ----
 EXTENDS ${name}, TLC
 VARIABLE studio
-${only("Held", "held")}
-${only("Tapped", "tapped")}
-PlayMouse(w, h) == {<<Clamp(${read("x")}, 0, w - 1), Clamp(${read("y")}, 0, h - 1)>>}
+${only("KeysDown", "held")}
+${only("KeysPressed", "tapped")}
+PlayMousePosition(w, h) == {<<Clamp(${read("x")}, 0, w - 1), Clamp(${read("y")}, 0, h - 1)>>}
 PlayInit ==
 ${init}
 PlayNext == ${model.next} /\\ studio' = ${defines(files, "Sound") ? "Sound" : "<<>>"}
@@ -124,9 +135,9 @@ PlayNext == ${model.next} /\\ studio' = ${defines(files, "Sound") ? "Sound" : "<
 
 const rootConfig = ({ model }) => `CONSTANTS
 ${model.constants}
-Held <- PlayHeld
-Tapped <- PlayTapped
-Mouse <- PlayMouse
+KeysDown <- PlayKeysDown
+KeysPressed <- PlayKeysPressed
+MousePosition <- PlayMousePosition
 INIT PlayInit
 NEXT PlayNext
 ${model.invariants.map((i) => `INVARIANT ${i}\n`).join("")}`;

@@ -19,6 +19,7 @@ both apply), has a test, and is in the README.
 - [x] Touch controls
 - [x] **Playground**: write a game in the browser and share it as a link
 - [x] **Gamepads**, as the arrows, space and enter
+- [x] raylib's API, by its names and arguments, held to `raylib.h` by a test
 - [ ] Fullscreen, and a window that can be resized
 - [ ] Error messages that quote the line of the spec and point at the word
 - [ ] A tutorial: from an empty file to a checked game in a quarter of an hour
@@ -38,7 +39,8 @@ both apply), has a test, and is in the README.
 ## 3. What games can be made of
 
 - [ ] `Grid`, `Timer`, `Tween` and `Physics` modules, written in TLA+
-- [ ] Sprite sheets, animation, and tile maps
+- [x] Sprite sheets (`DrawTextureRec`, `DrawTexturePro`)
+- [ ] Animation, and tile maps
 - [ ] Effects (particles, screen shake, easing between ticks) that are drawn but
       are no part of the state, so that they cost the checker nothing
 - [ ] Music, volume, and tones with a shape

@@ -47,7 +47,7 @@ function gamepad() {
   return down;
 }
 
-/** What the player is doing, as the spec's Held, Tapped and Mouse see it.
+/** What the player is doing, as the spec's KeysDown, KeysPressed and MousePosition see it.
     `pad` lists the touch buttons, [key, label], for the boxes #arrows and
     #actions; with `drag`, the game reads the pointer, so no swipes. */
 export class Input {

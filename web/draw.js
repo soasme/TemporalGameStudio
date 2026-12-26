@@ -24,56 +24,63 @@ export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
     if (!Number.isInteger(v)) throw new Error(`expected an integer, got ${JSON.stringify(v)}`);
     return v;
   };
+  const text = (v) => (typeof v === "string" ? v : JSON.stringify(v));
   // Structs are reused, as each one is allocated in raylib's memory.
-  const points = [0, 1, 2].map(() => new rl.Vector2()), rect = new rl.Rectangle(), camera = new rl.Camera2D();
-  const set = (struct, values) => Object.assign(struct, values);
-  const point = (v, i = 0) => {
-    if (!Array.isArray(v) || v.length !== 2) throw new Error("expected a point <<x, y>>");
-    return set(points[i], { x: integer(v[0]), y: integer(v[1]) });
+  const pool = { p: [0, 1, 2].map(() => new rl.Vector2()), r: [0, 1].map(() => new rl.Rectangle()), m: [new rl.Camera2D()] };
+  const fields = (v, names, kind) => {
+    if (!v || typeof v !== "object" || !names.every((n) => n in v)) throw new Error(`expected a ${kind} with ${names.join(", ")}`);
+    return names.map((n) => v[n]);
   };
-  const convert = { i: integer, c: color, p: point, s: (v) => (typeof v === "string" ? v : JSON.stringify(v)) };
-
+  const point = (v, struct) => {
+    if (!Array.isArray(v) || v.length !== 2) throw new Error("expected a point <<x, y>>");
+    return Object.assign(struct, { x: integer(v[0]), y: integer(v[1]) });
+  };
   const textures = new Map();
+  const texture = (file) => {
+    if (!textures.has(file)) {
+      if (!(file in assets)) throw new Error(`no such file: ${file}`);
+      const path = `/${textures.size}.${file.split(".").pop()}`;
+      rl.mod.FS.writeFile(path, decode(assets[file]));
+      // Not rl.LoadTexture, which looks for it on the web, nor rl.Texture2D, which writes to wrong addresses.
+      const t = { _address: rl.mod._malloc(20) };
+      rl.mod.cwrap("LoadTexture", "void", ["pointer", "string"])(t._address, path);
+      if (!rl.mod.getValue(t._address, "i32")) throw new Error(`${file} is not a picture that raylib can load`);
+      textures.set(file, t);
+    }
+    return textures.get(file);
+  };
+  // The letters of rules.py. `next` gives an unused struct of the kind.
+  const convert = {
+    i: integer, f: integer, "%": (v) => integer(v) / 100, c: color, s: text, t: texture,
+    p: (v, next) => point(v, next()),
+    r: (v, next) => {
+      const [x, y, width, height] = fields(v, ["x", "y", "width", "height"], "Rectangle").map(integer);
+      return Object.assign(next(), { x, y, width, height });
+    },
+    m: (v, next) => {
+      const [offset, target, rotation, zoom] = fields(v, ["offset", "target", "rotation", "zoom"], "Camera2D");
+      const camera = next();
+      point(offset, camera.offset);
+      point(target, camera.target);
+      return Object.assign(camera, { rotation: integer(rotation), zoom: integer(zoom) / 100 });
+    },
+  };
+
   const special = {
-    DrawRectangleRounded: (x, y, w, h, percent, c) =>
-      rl.DrawRectangleRounded(set(rect, { x, y, width: w, height: h }), percent / 100, 8, color(c)),
-    DrawRing: (x, y, inner, outer, c) => rl.DrawRing(point([x, y]), inner, outer, 0, 360, 48, color(c)),
-    DrawTriangle: (p, q, r, c) => {
-      if ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0) [q, r] = [r, q];
-      rl.DrawTriangle(point(p, 0), point(q, 1), point(r, 2), color(c));
+    DrawTriangle: (v1, v2, v3, c) => {   // raylib only shows counter-clockwise triangles
+      const clockwise = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x) > 0;
+      rl.DrawTriangle(v1, clockwise ? v3 : v2, clockwise ? v2 : v3, c);
     },
-    DrawTextCentered: (s, x, y, size, c) => {
-      s = convert.s(s);
-      rl.DrawText(s, x - Math.trunc(rl.MeasureText(s, size) / 2), y, size, color(c));
-    },
-    BeginMode2D: (x, y, percent) => {
-      camera.target.x = x;
-      camera.target.y = y;
-      camera.zoom = percent / 100;
-      rl.BeginMode2D(camera);
-    },
-    DrawTexture: (file, x, y, percent) => {
-      if (!textures.has(file)) {
-        if (!(file in assets)) throw new Error(`no such file: ${file}`);
-        const path = `/${textures.size}.${file.split(".").pop()}`;
-        rl.mod.FS.writeFile(path, decode(assets[file]));
-        // Not rl.LoadTexture, which looks for it on the web, nor rl.Texture2D, which writes to wrong addresses.
-        const texture = { _address: rl.mod._malloc(20) };
-        rl.mod.cwrap("LoadTexture", "void", ["pointer", "string"])(texture._address, path);
-        if (!rl.mod.getValue(texture._address, "i32")) throw new Error(`${file} is not a picture that raylib can load`);
-        textures.set(file, texture);
-      }
-      rl.DrawTextureEx(textures.get(file), point([x, y]), 0, percent / 100, color([255, 255, 255, 255]));
-    },
+    DrawTextCentered: (s, x, y, size, c) => rl.DrawText(s, x - Math.trunc(rl.MeasureText(s, size) / 2), y, size, c),
   };
 
   function run([name, ...args]) {
-    if (special[name]) return special[name](...args);
-    const spec = rules[name];
-    if (spec === undefined) throw new Error(`there is no rule for ${name}`);
-    if (spec.length !== args.length) throw new Error(`${name} takes ${spec.length} arguments, given ${args.length}`);
-    let p = 0;
-    rl[name](...args.map((a, i) => (spec[i] === "p" ? point(a, p++) : convert[spec[i]](a))));
+    const kinds = rules[name];
+    if (kinds === undefined) throw new Error(`there is no rule for ${name}`);
+    if (kinds.length !== args.length) throw new Error(`${name} takes ${kinds.length} arguments, given ${args.length}`);
+    const used = { p: 0, r: 0, m: 0 };
+    const given = args.map((a, i) => convert[kinds[i]](a, () => pool[kinds[i]][used[kinds[i]]++]));
+    (special[name] ?? rl[name])(...given);
   }
 
   let open = false;

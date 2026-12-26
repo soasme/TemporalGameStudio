@@ -7,13 +7,14 @@ that extends the game and closes it off from the outside world:
     ---- MODULE Play ----
     EXTENDS Pong, TLC
     VARIABLE studio                             \\* the last step's Sound
-    PlayHeld(K)    == {K \\cap TLCGet(R).held}
-    PlayTapped(K)  == {K \\cap TLCGet(R).tapped}
-    PlayMouse(w, h) == {<<Clamp(TLCGet(R).x, 0, w-1), Clamp(TLCGet(R).y, 0, h-1)>>}
+    PlayKeysDown(K)    == {K \\cap TLCGet(R).held}
+    PlayKeysPressed(K) == {K \\cap TLCGet(R).tapped}
+    PlayMousePosition(w, h) == {<<Clamp(TLCGet(R).x, 0, w-1), Clamp(TLCGet(R).y, 0, h-1)>>}
     PlayInit == Init /\\ studio = <<>>
     PlayNext == Next /\\ studio' = Sound
     ====
-    CONSTANTS Held <- PlayHeld  Tapped <- PlayTapped  Mouse <- PlayMouse
+    CONSTANTS KeysDown <- PlayKeysDown  KeysPressed <- PlayKeysPressed
+              MousePosition <- PlayMousePosition
 
 Before each tick the real input goes into TLC's register R, so the sets that
 the player's \\E ranges over are singletons. Whatever nondeterminism is left
@@ -69,7 +70,7 @@ class Model:
         ir.extends(self.name)
         ir.extends("TLC")
         ir.variable("studio")
-        for n, field in (("Held", "held"), ("Tapped", "tapped")):
+        for n, field in (("KeysDown", "held"), ("KeysPressed", "tapped")):
             known = op(ir.SUBSETEQ, [name("K"), read("keys")])
             check = call("Assert", [known, ir.string(f"{n} asks for a key that does not exist")])
             ir.define("Play" + n, ["K"], ir.if_(check, op(ir.SET_ENUM, [op(ir.CAP, [name("K"), read(field)])]),
@@ -77,7 +78,7 @@ class Model:
 
         def within(field, size):
             return call("Clamp", [read(field), ir.integer(0), call("-", [name(size), ir.integer(1)])])
-        ir.define("PlayMouse", ["w", "h"], op(ir.SET_ENUM, [op(ir.TUPLE, [within("x", "w"), within("y", "h")])]))
+        ir.define("PlayMousePosition", ["w", "h"], op(ir.SET_ENUM, [op(ir.TUPLE, [within("x", "w"), within("y", "h")])]))
 
         if starts is None:
             init = op(ir.AND, [name(self.cfg["init"][0]), studio(op(ir.TUPLE, []))])
@@ -97,7 +98,7 @@ class Model:
             ir.assign(k, self.constant(v))
         for k, v in self.cfg["replace"].items():
             ir.replace(k, v)
-        for k in ("Held", "Tapped", "Mouse"):
+        for k in ("KeysDown", "KeysPressed", "MousePosition"):
             ir.replace(k, "Play" + k)
 
     def constant(self, v):

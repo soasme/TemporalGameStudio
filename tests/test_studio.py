@@ -19,10 +19,10 @@ count = 0
 
 COUNTER = """VARIABLE n
 Init == n = 0
-Next == \\E k \\in Held({"up", "down"}), t \\in Tapped({"space"}) :
+Next == \\E k \\in KeysDown({"up", "down"}), t \\in KeysPressed({"space"}) :
     n' = IF "space" \\in t THEN 0 ELSE IF "up" \\in k THEN n + 1 ELSE n
-Draw == <<Clear("black"), Text(n, 0, 0, 10, "white")>>
-Sound == IF n' > n THEN Beep(440, 10) ELSE <<>>
+Draw == <<ClearBackground("black"), DrawText(n, 0, 0, 10, "white")>>
+Sound == IF n' > n THEN PlayTone(440, 10) ELSE <<>>
 Small == n < 3
 """
 
@@ -93,7 +93,7 @@ def test_input_and_sound():
 
 
 def test_mouse_is_clamped():
-    g = Game(write("VARIABLE p\nInit == p = <<0, 0>>\nNext == p' \\in Mouse(10, 5)\nDraw == <<>>"))
+    g = Game(write("VARIABLE p\nInit == p = <<0, 0>>\nNext == p' \\in MousePosition(10, 5)\nDraw == <<>>"))
     g.tick(mouse=(3, 99))
     assert g.state == {"p": [3, 4]}
 
@@ -208,7 +208,9 @@ def test_mistakes():
 
 def test_drawing_mistakes():
     for cmd, message in ((["DrawRectangle", 0, 0, 1, 1, "blurple"], "not a colour"), (["DrawTeapot", 1], "no rule"),
-                         (["DrawCircle", 1], "takes 4 arguments, given 1"), (["DrawTexture", "x.png", 0, 0, 1], "no such file")):
+                         (["DrawCircle", 1], "takes 4 arguments, given 1"), (["DrawPixel", 1, "a", "red"], "expected an integer"),
+                         (["DrawRectangleRec", [1, 2], "red"], "expected a Rectangle with x, y, width, height"),
+                         (["DrawTexture", "x.png", 0, 0, "white"], "no such file")):
         fails(message, Screen(Nothing()).run, cmd)
     fails("not a frame", flatten, 42)
 
@@ -232,7 +234,38 @@ def test_rules():
     assert rl.calls == [("ClearBackground", (0, 0, 0, 255)), ("DrawCircle", 1, 2, 3, (9, 8, 7, 255)),
                         ("DrawText", "[a |-> TRUE]", 0, 0, 10, (255, 255, 255, 255)), ("EndMode2D",)]
     import raylib
-    assert all(hasattr(raylib, name) for name in RULES) and not set(RULES) & set(SPECIAL)
+    assert all(hasattr(raylib, name) for name in RULES if name not in SPECIAL) and all(s in RULES for s in SPECIAL)
+
+
+def signatures(source, start):
+    """name -> parameter names, of the functions declared on lines that begin with `start`."""
+    out = {}
+    for line in source.split("\n"):
+        if line.startswith(start) and "(" in line:
+            head, _, rest = line.partition("(")
+            ps = [p.split()[-1].lstrip("*") for p in rest.partition(")")[0].split(",")]
+            out[head.split()[-1].lstrip("*")] = [] if ps == ["void"] else ps
+    return out
+
+
+def test_the_api_is_raylibs():
+    """Every operator with the name of a raylib function takes its parameters, by the same names in the same order."""
+    raylib = signatures(host.read("build/raylib/include/raylib.h").decode(), "RLAPI")
+    raylib.update(signatures(host.read("build/raylib/include/raymath.h").decode(), "RMAPI"))
+    source, ours = host.read("src/Studio.tla").decode(), {}
+    for line in source.split("\n"):
+        head, eq, _ = line.partition("==")
+        if eq and head[:1].isalpha():
+            name, _, ps = head.strip().rstrip(")").partition("(")
+            ours[name] = [p.strip() for p in ps.split(",")] if ps else []
+    shared = [n for n in ours if n in raylib]
+    assert len(shared) > 45
+    for n in shared:
+        assert ours[n] == raylib[n], f"{n}: {ours[n]} here, {raylib[n]} in raylib"
+    own = {"DrawTextCentered", "PlayTone", "PlaySound"}
+    for n, kinds in RULES.items():
+        assert n in own or len(kinds) == len(raylib[n]), n
+        assert f'"{n}"' in source, n
 
 
 # --- the command line and the window
@@ -257,18 +290,16 @@ def test_window():
     g = Game(write(COUNTER))
     w = Window(g)
     red = [255, 0, 0]
-    w.frame = [["ClearBackground", "raywhite"], ["DrawPixel", 1, 1, red], ["DrawLine", 0, 0, 9, 9, red],
-               ["DrawLineEx", [0, 0], [9, 9], 2, red], ["DrawRectangle", 1, 1, 5, 5, red], ["DrawRectangleLines", 1, 1, 5, 5, red],
-               ["DrawRectangleGradientV", 1, 1, 5, 5, red, "blue"], ["DrawRectangleGradientH", 1, 1, 5, 5, red, "blue"],
-               ["DrawCircle", 9, 9, 5, red], ["DrawCircleLines", 9, 9, 5, red], ["DrawEllipse", 9, 9, 5, 3, red],
-               ["DrawPoly", [9, 9], 5, 5, 0, red], ["DrawText", "hi", 9, 9, 20, red], ["DrawFPS", 0, 0],
-               ["DrawRectangleRounded", 1, 1, 5, 5, 50, red], ["DrawRing", 9, 9, 3, 5, red],
-               ["DrawTriangle", [0, 0], [9, 0], [0, 9], red], ["DrawTextCentered", "hi", 50, 50, 20, red],
-               ["BeginMode2D", 0, 0, 200], ["EndMode2D"]]
+    p, q, r = [40, 40], [90, 60], {"x": 20, "y": 20, "width": 60, "height": 30}
+    camera = {"offset": [0, 0], "target": [5, 5], "rotation": 10, "zoom": 150}
+    of = {"i": 9, "f": 12, "%": 50, "c": red, "p": p, "r": r, "s": "hi", "m": camera}
+    w.frame = [[n] + [of[k] for k in kinds] for n, kinds in RULES.items()
+               if "t" not in kinds and n not in ("PlayTone", "PlaySound", "ClearBackground")]
+    w.frame = [["ClearBackground", "raywhite"]] + w.frame + [["DrawTriangle", [0, 0], [9, 0], [0, 9], red], ["DrawLineEx", p, q, 3, red]]
     w.debug = True
     w.shot(f"{TMP}/shot.png")
     assert w.problem is None, w.problem
-    w.frame = [["DrawTexture", "shot.png", 0, 0, 50]]
+    w.frame = [[n] + [of[k] if k != "t" else "shot.png" for k in kinds] for n, kinds in RULES.items() if "t" in kinds]
     w.ray.assets = TMP
     w.paint()
     assert w.problem is None, w.problem

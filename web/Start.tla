@@ -34,20 +34,20 @@ Again(taps) == "space" \in taps /\ me' = me /\ star' = star /\ score' = 0 /\ liv
 
 Next ==
     IF lives > 0
-    THEN \E keys \in Held({"left", "right"}) : Move(keys) /\ Fall
-    ELSE \E taps \in Tapped({"space"}) : Again(taps)
+    THEN \E keys \in KeysDown({"left", "right"}) : Move(keys) /\ Fall
+    ELSE \E taps \in KeysPressed({"space"}) : Again(taps)
 
 Draw == <<
-    Clear("darkblue"),
-    Circle(star[1] * Px + 16, star[2] * Px + 16, 10, "gold"),
-    Pill((me - 1) * Px, (Rows - 1) * Px + 8, 3 * Px, 20, 60, "orange"),
-    Text(score, 12, 8, 30, "white"),
-    {Circle(Cols * Px - 20 * i, 22, 6, "red") : i \in 1..lives},
-    IF lives = 0 THEN Label("space to play again", (Cols * Px) \div 2, 170, 20, "white") ELSE <<>>
+    ClearBackground(DARKBLUE),
+    DrawCircle(star[1] * Px + 16, star[2] * Px + 16, 10, GOLD),
+    DrawRectangleRounded(Rectangle((me - 1) * Px, (Rows - 1) * Px + 8, 3 * Px, 20), 60, 8, ORANGE),
+    DrawText(score, 12, 8, 30, WHITE),
+    {DrawCircle(Cols * Px - 20 * i, 22, 6, RED) : i \in 1..lives},
+    IF lives = 0 THEN DrawTextCentered("space to play again", (Cols * Px) \div 2, 170, 20, WHITE) ELSE <<>>
   >>
 
 Sound ==
-    IF score' > score THEN Beep(660, 80) ELSE IF lives' < lives THEN Beep(140, 200) ELSE <<>>
+    IF score' > score THEN PlayTone(660, 80) ELSE IF lives' < lives THEN PlayTone(140, 200) ELSE <<>>
 
 \* The checker tries every play, looking for one that makes a rule false.
 Sensible == me \in 0..Cols-1 /\ lives \in 0..3 /\ score \in 0..10

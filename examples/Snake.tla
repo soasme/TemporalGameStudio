@@ -53,8 +53,8 @@ Restart ==
     /\ phase' = "play"
 
 Next ==
-    \/ \E keys \in Held(Arrows) : \E d \in Meant(keys) : Move(d)
-    \/ \E taps \in Tapped({"space"}) : "space" \in taps /\ Restart
+    \/ \E keys \in KeysDown(Arrows) : \E d \in Meant(keys) : Move(d)
+    \/ \E taps \in KeysPressed({"space"}) : "space" \in taps /\ Restart
 
 Spec == Init /\ [][Next]_vars
 
@@ -63,21 +63,22 @@ X(cell) == (cell[1] - 1) * Px
 Y(cell) == cell[2] * Px
 
 Draw == <<
-    Clear(<<24, 28, 24>>),
-    Rect(0, 0, Cols * Px, Px, <<38, 46, 38>>),
-    Text("length " \o ToString(Len(snake)), 6, 3, 20, "lightgray"),
-    Circle(X(food) + Px \div 2, Y(food) + Px \div 2, Px \div 2 - 4, "red"),
+    ClearBackground(<<24, 28, 24>>),
+    DrawRectangle(0, 0, Cols * Px, Px, <<38, 46, 38>>),
+    DrawText("length " \o ToString(Len(snake)), 6, 3, 20, LIGHTGRAY),
+    DrawCircle(X(food) + Px \div 2, Y(food) + Px \div 2, Px \div 2 - 4, RED),
     [i \in DOMAIN snake |->
-        Pill(X(snake[i]) + 1, Y(snake[i]) + 1, Px - 2, Px - 2, 40,
-             IF phase = "dead" THEN "gray" ELSE IF i = 1 THEN "lime" ELSE "darkgreen")],
+        DrawRectangleRounded(Rectangle(X(snake[i]) + 1, Y(snake[i]) + 1, Px - 2, Px - 2), 40, 8,
+            IF phase = "dead" THEN GRAY ELSE IF i = 1 THEN LIME ELSE DARKGREEN)],
     IF phase = "play" THEN <<>>
-    ELSE Label(IF phase = "won" THEN "perfect! space to restart" ELSE "space to try again",
-               (Cols * Px) \div 2, (Rows * Px) \div 2, 20, "raywhite")
+    ELSE DrawTextCentered(
+        IF phase = "won" THEN "perfect! space to restart" ELSE "space to try again",
+        (Cols * Px) \div 2, (Rows * Px) \div 2, 20, RAYWHITE)
   >>
 
 Sound ==
-    IF phase = "play" /\ phase' = "dead" THEN Beep(120, 400)
-    ELSE IF Len(snake') > Len(snake) THEN Beep(660, 80)
+    IF phase = "play" /\ phase' = "dead" THEN PlayTone(120, 400)
+    ELSE IF Len(snake') > Len(snake) THEN PlayTone(660, 80)
     ELSE <<>>
 
 -----------------------------------------------------------------------------

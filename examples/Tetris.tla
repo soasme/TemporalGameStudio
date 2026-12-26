@@ -24,8 +24,8 @@ Shape == [
     Z |-> {<<-1, 0>>, <<0, 0>>, <<0, 1>>, <<1, 1>>},
     J |-> {<<-1, 0>>, <<0, 0>>, <<1, 0>>, <<1, 1>>},
     L |-> {<<-1, 0>>, <<0, 0>>, <<1, 0>>, <<-1, 1>>} ]
-Paint == [I |-> "skyblue", O |-> "gold", T |-> "violet", S |-> "lime",
-          Z |-> "red", J |-> "blue", L |-> "orange"]
+Paint == [I |-> SKYBLUE, O |-> GOLD, T |-> VIOLET, S |-> LIME,
+          Z |-> RED, J |-> BLUE, L |-> ORANGE]
 
 EmptyRow == [c \in 1..Cols |-> ""]
 Fresh(k) == [kind |-> k, cells |-> Shape[k], at |-> <<Cols \div 2, 1>>]
@@ -88,38 +88,40 @@ Restart ==
     /\ clock' = 0 /\ lines' = 0 /\ phase' = "play"
 
 Next ==
-    \/ \E keys \in Held({"down"}), taps \in Tapped(Moves) : Tick(keys, taps)
-    \/ \E taps \in Tapped({"enter"}) : "enter" \in taps /\ Restart
+    \/ \E keys \in KeysDown({"down"}), taps \in KeysPressed(Moves) : Tick(keys, taps)
+    \/ \E taps \in KeysPressed({"enter"}) : "enter" \in taps /\ Restart
 
 Spec == Init /\ [][Next]_vars
 
 -----------------------------------------------------------------------------
-Tile(x, y, color) == Pill((x - 1) * Px + 1, (y - 1) * Px + 1, Px - 2, Px - 2, 25, color)
+Tile(x, y, color) ==
+    DrawRectangleRounded(Rectangle((x - 1) * Px + 1, (y - 1) * Px + 1, Px - 2, Px - 2), 25, 8, color)
 Filled == {c \in (1..Cols) \X (1..Rows) : board[c[2]][c[1]] # ""}
 Side   == Cols * Px + 16
 
 Draw == <<
-    Clear(<<14, 14, 22>>),
-    Rect(Cols * Px, 0, 6 * Px, Rows * Px, <<30, 30, 44>>),
+    ClearBackground(<<14, 14, 22>>),
+    DrawRectangle(Cols * Px, 0, 6 * Px, Rows * Px, <<30, 30, 44>>),
     {Tile(c[1], c[2], Paint[board[c[2]][c[1]]]) : c \in Filled},
     IF phase = "play"
     THEN << {Tile(c[1], c[2], <<48, 48, 66>>) : c \in Placed(Fallen(piece))},
             {Tile(c[1], c[2], Paint[piece.kind]) : c \in Placed(piece)} >>
     ELSE <<>>,
-    Text("next", Side, 16, 20, "gray"),
+    DrawText("next", Side, 16, 20, GRAY),
     {Tile(Cols + 3 + c[1], 3 + c[2], Paint[coming]) : c \in Shape[coming]},
-    Text("lines", Side, 140, 20, "gray"),
-    Text(lines, Side, 164, 30, "raywhite"),
+    DrawText("lines", Side, 140, 20, GRAY),
+    DrawText(lines, Side, 164, 30, RAYWHITE),
     IF phase = "over"
-    THEN << Rect(0, (Rows * Px) \div 2 - 30, Cols * Px, 60, <<0, 0, 0, 200>>),
-            Label("enter to restart", (Cols * Px) \div 2, (Rows * Px) \div 2 - 10, 20, "raywhite") >>
+    THEN << DrawRectangle(0, (Rows * Px) \div 2 - 30, Cols * Px, 60, <<0, 0, 0, 200>>),
+            DrawTextCentered("enter to restart",
+                             (Cols * Px) \div 2, (Rows * Px) \div 2 - 10, 20, RAYWHITE) >>
     ELSE <<>>
   >>
 
 Sound ==
-    IF phase = "play" /\ phase' = "over" THEN Beep(110, 600)
-    ELSE IF lines' > lines THEN Beep(440 + 110 * (lines' - lines), 200)
-    ELSE IF board' # board THEN Beep(180, 40)
+    IF phase = "play" /\ phase' = "over" THEN PlayTone(110, 600)
+    ELSE IF lines' > lines THEN PlayTone(440 + 110 * (lines' - lines), 200)
+    ELSE IF board' # board THEN PlayTone(180, 40)
     ELSE <<>>
 
 -----------------------------------------------------------------------------

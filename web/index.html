@@ -41,7 +41,7 @@
 <section class="wide split">
   <div>
     <h2>A whole game</h2>
-    <p><b>The player is a quantifier.</b> <code>Held(K)</code> is every subset of the keys <code>K</code>. A model checker tries them all. When you play, it holds just the keys you are holding.</p>
+    <p><b>The player is a quantifier.</b> <code>KeysDown(K)</code> is every subset of the keys <code>K</code>. A model checker tries them all. When you play, it holds just the keys you are holding.</p>
     <p><b>What is left open is the dice.</b> <code>food' \in Free</code> puts the food somewhere at random when you play, and everywhere when you check.</p>
     <p><b>A picture is a value.</b> <code>Draw</code> gives a sequence of commands, and a table of rules turns each into a call of raylib.</p>
   </div>
@@ -52,15 +52,15 @@ VARIABLE x
 Init == x = 300
 
 Next ==
-  \E keys \in Held({"left", "right"}) :
+  \E keys \in KeysDown({"left", "right"}) :
     x' = Clamp(x
            + (IF "right" \in keys THEN 4 ELSE 0)
            - (IF "left"  \in keys THEN 4 ELSE 0),
            0, 600)
 
 Draw == &lt;&lt;
-  Clear("raywhite"),
-  Rect(x, 220, 40, 40, "maroon") >>
+  ClearBackground(RAYWHITE),
+  DrawRectangle(x, 220, 40, 40, MAROON) >>
 ====</pre>
 </section>
 

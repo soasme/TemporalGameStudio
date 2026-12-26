@@ -1,74 +1,190 @@
 ------------------------------- MODULE Studio -------------------------------
 (***************************************************************************)
-(* The standard library of Temporal Game Studio. EXTENDS Studio is all a game   *)
-(* needs.                                                                  *)
+(* The standard library of Temporal Game Studio. EXTENDS Studio is all a   *)
+(* game needs.                                                             *)
+(*                                                                         *)
+(* The names are raylib's (https://www.raylib.com/cheatsheet), with its    *)
+(* arguments in its order, so what you know of one you know of the other.  *)
+(* TLA+ has integers only, so where raylib has a float:                    *)
+(*   - lengths and positions are whole pixels, and angles whole degrees    *)
+(*   - scale, zoom, roundness and amount are in percent: 150 is 1.5        *)
 (*                                                                         *)
 (* This is ordinary TLA+ that TLC can read. The runtime replaces only the  *)
-(* three input operators; see "Input" below.                               *)
+(* three input operators.                                                  *)
 (***************************************************************************)
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
 -----------------------------------------------------------------------------
-(* Input.
+(* Input. raylib asks "is this key down?"; a spec asks which player it has:
 
-   The player is an existential quantifier:
+       Next == \E down \in KeysDown({"left", "right"}) : Tick(down)
 
-       Next == \E keys \in Held({"left", "right"}) : Tick(keys)
+   To a model checker that means "any player": it tries every combination of
+   keys on every tick. When you play, the runtime makes each of these sets a
+   singleton holding what the player is actually doing.                    *)
 
-   To TLC that means "any player": it explores every combination of keys on
-   every tick. When you play, the runtime makes each of these sets a singleton
-   holding what the player is actually doing.                              *)
-
-Held(Keys)   == SUBSET Keys              \* the keys that are down
-Tapped(Keys) == SUBSET Keys              \* the keys pressed since the last tick
-Mouse(w, h)  == (0..w-1) \X (0..h-1)     \* the pointer, as <<x, y>>
+KeysDown(keys)               == SUBSET keys   \* IsKeyDown: held now
+KeysPressed(keys)            == SUBSET keys   \* IsKeyPressed: pressed since the last tick
+MousePosition(width, height) == (0..width-1) \X (0..height-1)    \* GetMousePosition, as <<x, y>>
 
 -----------------------------------------------------------------------------
-(* Drawing.
+(* raylib's structures and colours. A colour may also be <<r, g, b>> or
+   <<r, g, b, a>>, each from 0 to 255.                                     *)
 
-   A frame is one of
-     - a command: a tuple that starts with the name of a raylib function
+Vector2(x, y)                            == <<x, y>>
+Rectangle(x, y, width, height)           == [x |-> x, y |-> y, width |-> width, height |-> height]
+Camera2D(offset, target, rotation, zoom) ==
+    [offset |-> offset, target |-> target, rotation |-> rotation, zoom |-> zoom]
+
+LIGHTGRAY  == "lightgray"   GRAY       == "gray"        DARKGRAY   == "darkgray"
+YELLOW     == "yellow"      GOLD       == "gold"        ORANGE     == "orange"
+PINK       == "pink"        RED        == "red"         MAROON     == "maroon"
+GREEN      == "green"       LIME       == "lime"        DARKGREEN  == "darkgreen"
+SKYBLUE    == "skyblue"     BLUE       == "blue"        DARKBLUE   == "darkblue"
+PURPLE     == "purple"      VIOLET     == "violet"      DARKPURPLE == "darkpurple"
+BEIGE      == "beige"       BROWN      == "brown"       DARKBROWN  == "darkbrown"
+WHITE      == "white"       BLACK      == "black"       BLANK      == "blank"
+MAGENTA    == "magenta"     RAYWHITE   == "raywhite"
+
+-----------------------------------------------------------------------------
+(* Drawing. Define Draw as a frame, which is one of
+     - a command, as below
      - a sequence of frames, drawn in order
      - a set of frames, drawn in no particular order
+   A texture is the name of a picture's file, beside the spec. The text of
+   DrawText may be any value.                                              *)
 
-   Colours are names ("gold") or tuples <<r, g, b>> and <<r, g, b, a>>.
-   The operators below are shorthand. Any command in rules.py can also be
-   written out: <<"DrawEllipse", 100, 100, 40, 20, "red">>.                 *)
+ClearBackground(color) == <<"ClearBackground", color>>
 
-Clear(color)                 == <<"ClearBackground", color>>
-Rect(x, y, w, h, color)      == <<"DrawRectangle", x, y, w, h, color>>
-Box(x, y, w, h, color)       == <<"DrawRectangleLines", x, y, w, h, color>>
-Pill(x, y, w, h, r, color)   == <<"DrawRectangleRounded", x, y, w, h, r, color>>  \* r in percent
-Circle(x, y, r, color)       == <<"DrawCircle", x, y, r, color>>
-Ring(x, y, r1, r2, color)    == <<"DrawRing", x, y, r1, r2, color>>
-Line(x1, y1, x2, y2, color)  == <<"DrawLine", x1, y1, x2, y2, color>>
-Triangle(p, q, r, color)     == <<"DrawTriangle", p, q, r, color>>    \* p, q, r are <<x, y>>
-Text(s, x, y, size, color)   == <<"DrawText", s, x, y, size, color>>  \* s may be any value
-Label(s, x, y, size, color)  == <<"DrawTextCentered", s, x, y, size, color>>
-Sprite(file, x, y, scale)    == <<"DrawTexture", file, x, y, scale>>  \* scale in percent
+DrawPixel(posX, posY, color) == <<"DrawPixel", posX, posY, color>>
+DrawLine(startPosX, startPosY, endPosX, endPosY, color) ==
+    <<"DrawLine", startPosX, startPosY, endPosX, endPosY, color>>
+DrawLineEx(startPos, endPos, thick, color) ==
+    <<"DrawLineEx", startPos, endPos, thick, color>>
+DrawLineBezier(startPos, endPos, thick, color) ==
+    <<"DrawLineBezier", startPos, endPos, thick, color>>
 
-\* Draw a frame with (x, y) at the top left corner, zoomed by a percentage.
-Camera(x, y, zoom, frame)    == <<<<"BeginMode2D", x, y, zoom>>, frame, <<"EndMode2D">>>>
+DrawCircle(centerX, centerY, radius, color) ==
+    <<"DrawCircle", centerX, centerY, radius, color>>
+DrawCircleV(center, radius, color) == <<"DrawCircleV", center, radius, color>>
+DrawCircleSector(center, radius, startAngle, endAngle, segments, color) ==
+    <<"DrawCircleSector", center, radius,
+      startAngle, endAngle, segments, color>>
+DrawCircleGradient(centerX, centerY, radius, inner, outer) ==
+    <<"DrawCircleGradient", centerX, centerY, radius, inner, outer>>
+DrawCircleLines(centerX, centerY, radius, color) ==
+    <<"DrawCircleLines", centerX, centerY, radius, color>>
+DrawEllipse(centerX, centerY, radiusH, radiusV, color) ==
+    <<"DrawEllipse", centerX, centerY, radiusH, radiusV, color>>
+DrawEllipseLines(centerX, centerY, radiusH, radiusV, color) ==
+    <<"DrawEllipseLines", centerX, centerY, radiusH, radiusV, color>>
+DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, segments, color) ==
+    <<"DrawRing", center, innerRadius, outerRadius,
+      startAngle, endAngle, segments, color>>
+DrawRingLines(center, innerRadius, outerRadius, startAngle, endAngle, segments, color) ==
+    <<"DrawRingLines", center, innerRadius, outerRadius,
+      startAngle, endAngle, segments, color>>
+
+DrawRectangle(posX, posY, width, height, color) ==
+    <<"DrawRectangle", posX, posY, width, height, color>>
+DrawRectangleV(position, size, color) ==
+    <<"DrawRectangleV", position, size, color>>
+DrawRectangleRec(rec, color) == <<"DrawRectangleRec", rec, color>>
+DrawRectanglePro(rec, origin, rotation, color) ==
+    <<"DrawRectanglePro", rec, origin, rotation, color>>
+DrawRectangleGradientV(posX, posY, width, height, top, bottom) ==
+    <<"DrawRectangleGradientV", posX, posY, width, height, top, bottom>>
+DrawRectangleGradientH(posX, posY, width, height, left, right) ==
+    <<"DrawRectangleGradientH", posX, posY, width, height, left, right>>
+DrawRectangleLines(posX, posY, width, height, color) ==
+    <<"DrawRectangleLines", posX, posY, width, height, color>>
+DrawRectangleLinesEx(rec, lineThick, color) ==
+    <<"DrawRectangleLinesEx", rec, lineThick, color>>
+DrawRectangleRounded(rec, roundness, segments, color) ==
+    <<"DrawRectangleRounded", rec, roundness, segments, color>>
+DrawRectangleRoundedLines(rec, roundness, segments, color) ==
+    <<"DrawRectangleRoundedLines", rec, roundness, segments, color>>
+
+DrawTriangle(v1, v2, v3, color) == <<"DrawTriangle", v1, v2, v3, color>>
+DrawTriangleLines(v1, v2, v3, color) ==
+    <<"DrawTriangleLines", v1, v2, v3, color>>
+DrawPoly(center, sides, radius, rotation, color) ==
+    <<"DrawPoly", center, sides, radius, rotation, color>>
+DrawPolyLines(center, sides, radius, rotation, color) ==
+    <<"DrawPolyLines", center, sides, radius, rotation, color>>
+DrawPolyLinesEx(center, sides, radius, rotation, lineThick, color) ==
+    <<"DrawPolyLinesEx", center, sides, radius, rotation, lineThick, color>>
+
+DrawText(text, posX, posY, fontSize, color) ==
+    <<"DrawText", text, posX, posY, fontSize, color>>
+DrawFPS(posX, posY) == <<"DrawFPS", posX, posY>>
+
+\* Not of raylib: a spec cannot measure text, so this centres it on centerX.
+DrawTextCentered(text, centerX, posY, fontSize, color) ==
+    <<"DrawTextCentered", text, centerX, posY, fontSize, color>>
+
+DrawTexture(texture, posX, posY, tint) ==
+    <<"DrawTexture", texture, posX, posY, tint>>
+DrawTextureV(texture, position, tint) ==
+    <<"DrawTextureV", texture, position, tint>>
+DrawTextureEx(texture, position, rotation, scale, tint) ==
+    <<"DrawTextureEx", texture, position, rotation, scale, tint>>
+DrawTextureRec(texture, source, position, tint) ==
+    <<"DrawTextureRec", texture, source, position, tint>>
+DrawTexturePro(texture, source, dest, origin, rotation, tint) ==
+    <<"DrawTexturePro", texture, source, dest, origin, rotation, tint>>
+
+\* What raylib has between a Begin and an End is here a frame within a frame.
+Mode2D(camera, frame) == <<<<"BeginMode2D", camera>>, frame, <<"EndMode2D">>>>
+ScissorMode(x, y, width, height, frame) ==
+    <<<<"BeginScissorMode", x, y, width, height>>, frame, <<"EndScissorMode">>>>
 
 -----------------------------------------------------------------------------
-(* Sound. Define Sound == ... in your game: a frame of these commands. It is
-   an action, so it can compare x with x'.                                 *)
+(* Sound. Define Sound as a frame of these. It is an action, so it can
+   compare x with x'.                                                      *)
 
-Beep(hz, ms)                 == <<"PlayTone", hz, ms>>
-Play(file)                   == <<"PlaySound", file>>
+PlaySound(sound) == <<"PlaySound", sound>>          \* the name of a file
+PlayTone(frequency, milliseconds) == <<"PlayTone", frequency, milliseconds>>    \* not of raylib
 
 -----------------------------------------------------------------------------
-(* Arithmetic and collections that games keep needing.                     *)
+(* raymath, and what TLA+ leaves out.                                      *)
 
-Min(a, b)          == IF a < b THEN a ELSE b
-Max(a, b)          == IF a > b THEN a ELSE b
-Abs(a)             == IF a < 0 THEN -a ELSE a
-Sign(a)            == IF a < 0 THEN -1 ELSE IF a > 0 THEN 1 ELSE 0
-Clamp(a, lo, hi)   == IF a < lo THEN lo ELSE IF a > hi THEN hi ELSE a
-Range(f)           == {f[i] : i \in DOMAIN f}
+Min(a, b)              == IF a < b THEN a ELSE b
+Max(a, b)              == IF a > b THEN a ELSE b
+Abs(a)                 == IF a < 0 THEN -a ELSE a
+Sign(a)                == IF a < 0 THEN -1 ELSE IF a > 0 THEN 1 ELSE 0
+Clamp(value, min, max) == IF value < min THEN min ELSE IF value > max THEN max ELSE value
+Wrap(value, min, max)  == min + ((value - min) % (max - min))
+Lerp(start, end, amount) == start + (((end - start) * amount) \div 100)
+Range(f)               == {f[i] : i \in DOMAIN f}
 
-\* Do two rectangles overlap?
-Overlap(x1, y1, w1, h1, x2, y2, w2, h2) ==
-    /\ x1 < x2 + w2 /\ x2 < x1 + w1
-    /\ y1 < y2 + h2 /\ y2 < y1 + h1
+Vector2Add(v1, v2)      == <<v1[1] + v2[1], v1[2] + v2[2]>>
+Vector2Subtract(v1, v2) == <<v1[1] - v2[1], v1[2] - v2[2]>>
+Vector2Scale(v, scale)  == <<v[1] * scale, v[2] * scale>>      \* scale is a whole number here
+
+-----------------------------------------------------------------------------
+(* Collisions.                                                             *)
+
+CheckCollisionRecs(rec1, rec2) ==
+    /\ rec1.x < rec2.x + rec2.width  /\ rec2.x < rec1.x + rec1.width
+    /\ rec1.y < rec2.y + rec2.height /\ rec2.y < rec1.y + rec1.height
+CheckCollisionPointRec(point, rec) ==
+    /\ point[1] >= rec.x /\ point[1] < rec.x + rec.width
+    /\ point[2] >= rec.y /\ point[2] < rec.y + rec.height
+CheckCollisionPointCircle(point, center, radius) ==
+    LET dx == point[1] - center[1]
+        dy == point[2] - center[2]
+    IN  dx * dx + dy * dy <= radius * radius
+CheckCollisionCircles(center1, radius1, center2, radius2) ==
+    CheckCollisionPointCircle(center1, center2, radius1 + radius2)
+CheckCollisionCircleRec(center, radius, rec) ==
+    CheckCollisionPointCircle(<<Clamp(center[1], rec.x, rec.x + rec.width),
+                                Clamp(center[2], rec.y, rec.y + rec.height)>>, center, radius)
+GetCollisionRec(rec1, rec2) ==
+    LET left   == Max(rec1.x, rec2.x)
+        top    == Max(rec1.y, rec2.y)
+        right  == Min(rec1.x + rec1.width, rec2.x + rec2.width)
+        bottom == Min(rec1.y + rec1.height, rec2.y + rec2.height)
+    IN  IF left < right /\ top < bottom THEN Rectangle(left, top, right - left, bottom - top)
+        ELSE Rectangle(0, 0, 0, 0)
 =============================================================================

@@ -27,9 +27,9 @@ Init ==
     /\ running = FALSE
 
 Next ==
-    \E buttons \in Held({"mouse_left", "mouse_right"}),
-       taps    \in Tapped({"space", "c"}),
-       at      \in Mouse(Cols * Px, Rows * Px) :
+    \E buttons \in KeysDown({"mouse_left", "mouse_right"}),
+       taps    \in KeysPressed({"space", "c"}),
+       at      \in MousePosition(Cols * Px, Rows * Px) :
         LET cell == <<at[1] \div Px, at[2] \div Px>>
         IN  /\ alive' = IF "mouse_left" \in buttons THEN alive \cup {cell}
                         ELSE IF "mouse_right" \in buttons THEN alive \ {cell}
@@ -39,9 +39,11 @@ Next ==
             /\ running' = IF "space" \in taps THEN ~running ELSE running
 
 Draw == <<
-    Clear(<<16, 18, 30>>),
-    {Rect(c[1] * Px + 1, c[2] * Px + 1, Px - 2, Px - 2, IF running THEN "gold" ELSE "skyblue") : c \in alive},
-    IF running THEN <<>> ELSE Text("draw with the mouse   space: run   c: clear", 8, 8, 20, "gray")
+    ClearBackground(<<16, 18, 30>>),
+    {DrawRectangle(c[1] * Px + 1, c[2] * Px + 1, Px - 2, Px - 2,
+                   IF running THEN GOLD ELSE SKYBLUE) : c \in alive},
+    IF running THEN <<>>
+    ELSE DrawText("draw with the mouse   space: run   c: clear", 8, 8, 20, GRAY)
   >>
 
 InWorld == alive \subseteq Cells

@@ -5,7 +5,10 @@
 #include <math.h>
 #include <raylib.h>
 
-typedef union { int i; float f; const char *s; Vector2 p; Color c; } Arg;
+typedef union { int i; float f; const char *s; Vector2 p; Color c; Rectangle r; Camera2D m; } Arg;
+
+static Texture2D *textures;   /* numbered as they are loaded, and kept until the end */
+static int ntextures;
 
 static int numbers(SPYContext *c, SPYValue *v, size_t least, size_t most, double *out) {
     SPYValue *it = spy_iter(c, v), *x;
@@ -17,20 +20,34 @@ static int numbers(SPYContext *c, SPYValue *v, size_t least, size_t most, double
     }
     spy_release(it);
     if (!bad && !spy_error_type(c)[0] && n >= least) return 0;
-    if (!spy_error_type(c)[0]) spy_error(c, "ValueError", "a colour has 3 or 4 parts and a point 2");
+    if (!spy_error_type(c)[0]) spy_error(c, "ValueError", "a colour has 3 or 4 parts, a point 2 and a rectangle 4");
     return -1;
 }
-/* i an int, f a float, s a string, p a point (x, y), c a colour (r, g, b[, a]) */
+/* The kinds of studio/rules.py, a rectangle as (x, y, width, height), a camera as
+   (offset x, y, target x, y, rotation, zoom), a texture by its number, and % as f. */
 static int args(SPYContext *c, size_t argc, SPYValue *const *argv, SPYValue *kw, const char *kinds, Arg *out) {
     if (kw || argc != strlen(kinds)) { spy_error(c, "TypeError", "wrong number of arguments"); return -1; }
     for (size_t i = 0; i < argc; i++) {
-        double d[4] = {0, 0, 0, 255};
+        double d[6] = {0, 0, 0, 255, 0, 0};
         int64_t n;
         switch (kinds[i]) {
         case 'i': if (spy_as_int(c, argv[i], &n)) return -1; out[i].i = (int)n; break;
         case 'f': if (spy_as_float(c, argv[i], d)) return -1; out[i].f = (float)d[0]; break;
         case 's': if (!(out[i].s = spy_as_string(c, argv[i], NULL))) return -1; break;
         case 'p': if (numbers(c, argv[i], 2, 2, d)) return -1; out[i].p = (Vector2){(float)d[0], (float)d[1]}; break;
+        case 'r':
+            if (numbers(c, argv[i], 4, 4, d)) return -1;
+            out[i].r = (Rectangle){(float)d[0], (float)d[1], (float)d[2], (float)d[3]};
+            break;
+        case 'm':
+            if (numbers(c, argv[i], 6, 6, d)) return -1;
+            out[i].m = (Camera2D){{(float)d[0], (float)d[1]}, {(float)d[2], (float)d[3]}, (float)d[4], (float)d[5]};
+            break;
+        case 't':
+            if (spy_as_int(c, argv[i], &n)) return -1;
+            if (n < 0 || n >= ntextures) { spy_error(c, "ValueError", "no such texture"); return -1; }
+            out[i].i = (int)n;
+            break;
         default:
             if (numbers(c, argv[i], 3, 4, d)) return -1;
             out[i].c = (Color){(unsigned char)d[0], (unsigned char)d[1], (unsigned char)d[2], (unsigned char)d[3]};
@@ -76,32 +93,50 @@ GIVES(IsGamepadAvailable, "i", spy_bool(c, IsGamepadAvailable(a[0].i)))
 GIVES(IsGamepadButtonDown, "ii", spy_bool(c, IsGamepadButtonDown(a[0].i, a[1].i)))
 GIVES(GetGamepadAxisMovement, "ii", spy_float(c, GetGamepadAxisMovement(a[0].i, a[1].i)))
 
-/* drawing */
+/* drawing: a line for each rule, with raylib's own arguments */
 DOES(ClearBackground, "c", ClearBackground(a[0].c))
+DOES(BeginMode2D, "m", BeginMode2D(a[0].m))
+DOES(EndMode2D, "", EndMode2D())
+DOES(BeginScissorMode, "iiii", BeginScissorMode(a[0].i, a[1].i, a[2].i, a[3].i))
+DOES(EndScissorMode, "", EndScissorMode())
 DOES(DrawPixel, "iic", DrawPixel(a[0].i, a[1].i, a[2].c))
 DOES(DrawLine, "iiiic", DrawLine(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c))
 DOES(DrawLineEx, "ppfc", DrawLineEx(a[0].p, a[1].p, a[2].f, a[3].c))
+DOES(DrawLineBezier, "ppfc", DrawLineBezier(a[0].p, a[1].p, a[2].f, a[3].c))
+DOES(DrawCircle, "iifc", DrawCircle(a[0].i, a[1].i, a[2].f, a[3].c))
+DOES(DrawCircleV, "pfc", DrawCircleV(a[0].p, a[1].f, a[2].c))
+DOES(DrawCircleSector, "pfffic", DrawCircleSector(a[0].p, a[1].f, a[2].f, a[3].f, a[4].i, a[5].c))
+DOES(DrawCircleGradient, "iifcc", DrawCircleGradient(a[0].i, a[1].i, a[2].f, a[3].c, a[4].c))
+DOES(DrawCircleLines, "iifc", DrawCircleLines(a[0].i, a[1].i, a[2].f, a[3].c))
+DOES(DrawEllipse, "iiffc", DrawEllipse(a[0].i, a[1].i, a[2].f, a[3].f, a[4].c))
+DOES(DrawEllipseLines, "iiffc", DrawEllipseLines(a[0].i, a[1].i, a[2].f, a[3].f, a[4].c))
+DOES(DrawRing, "pffffic", DrawRing(a[0].p, a[1].f, a[2].f, a[3].f, a[4].f, a[5].i, a[6].c))
+DOES(DrawRingLines, "pffffic", DrawRingLines(a[0].p, a[1].f, a[2].f, a[3].f, a[4].f, a[5].i, a[6].c))
 DOES(DrawRectangle, "iiiic", DrawRectangle(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c))
-DOES(DrawRectangleLines, "iiiic", DrawRectangleLines(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c))
+DOES(DrawRectangleV, "ppc", DrawRectangleV(a[0].p, a[1].p, a[2].c))
+DOES(DrawRectangleRec, "rc", DrawRectangleRec(a[0].r, a[1].c))
+DOES(DrawRectanglePro, "rpfc", DrawRectanglePro(a[0].r, a[1].p, a[2].f, a[3].c))
 DOES(DrawRectangleGradientV, "iiiicc", DrawRectangleGradientV(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c, a[5].c))
 DOES(DrawRectangleGradientH, "iiiicc", DrawRectangleGradientH(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c, a[5].c))
-DOES(DrawRectangleRounded, "iiiifc",
-     DrawRectangleRounded((Rectangle){(float)a[0].i, (float)a[1].i, (float)a[2].i, (float)a[3].i}, a[4].f, 8, a[5].c))
-DOES(DrawCircle, "iiic", DrawCircle(a[0].i, a[1].i, (float)a[2].i, a[3].c))
-DOES(DrawCircleLines, "iiic", DrawCircleLines(a[0].i, a[1].i, (float)a[2].i, a[3].c))
-DOES(DrawEllipse, "iiiic", DrawEllipse(a[0].i, a[1].i, (float)a[2].i, (float)a[3].i, a[4].c))
-DOES(DrawRing, "pffc", DrawRing(a[0].p, a[1].f, a[2].f, 0, 360, 48, a[3].c))
+DOES(DrawRectangleLines, "iiiic", DrawRectangleLines(a[0].i, a[1].i, a[2].i, a[3].i, a[4].c))
+DOES(DrawRectangleLinesEx, "rfc", DrawRectangleLinesEx(a[0].r, a[1].f, a[2].c))
+DOES(DrawRectangleRounded, "rfic", DrawRectangleRounded(a[0].r, a[1].f, a[2].i, a[3].c))
+DOES(DrawRectangleRoundedLines, "rfic", DrawRectangleRoundedLines(a[0].r, a[1].f, a[2].i, a[3].c))
 DOES(DrawTriangle, "pppc", DrawTriangle(a[0].p, a[1].p, a[2].p, a[3].c))
+DOES(DrawTriangleLines, "pppc", DrawTriangleLines(a[0].p, a[1].p, a[2].p, a[3].c))
 DOES(DrawPoly, "piffc", DrawPoly(a[0].p, a[1].i, a[2].f, a[3].f, a[4].c))
+DOES(DrawPolyLines, "piffc", DrawPolyLines(a[0].p, a[1].i, a[2].f, a[3].f, a[4].c))
+DOES(DrawPolyLinesEx, "pifffc", DrawPolyLinesEx(a[0].p, a[1].i, a[2].f, a[3].f, a[4].f, a[5].c))
 DOES(DrawText, "siiic", DrawText(a[0].s, a[1].i, a[2].i, a[3].i, a[4].c))
-GIVES(MeasureText, "si", spy_int(c, MeasureText(a[0].s, a[1].i)))
 DOES(DrawFPS, "ii", DrawFPS(a[0].i, a[1].i))
-DOES(BeginMode2D, "pf", BeginMode2D((Camera2D){.target = a[0].p, .zoom = a[1].f}))
-DOES(EndMode2D, "", EndMode2D())
+DOES(DrawTexture, "tiic", DrawTexture(textures[a[0].i], a[1].i, a[2].i, a[3].c))
+DOES(DrawTextureV, "tpc", DrawTextureV(textures[a[0].i], a[1].p, a[2].c))
+DOES(DrawTextureEx, "tpffc", DrawTextureEx(textures[a[0].i], a[1].p, a[2].f, a[3].f, a[4].c))
+DOES(DrawTextureRec, "trpc", DrawTextureRec(textures[a[0].i], a[1].r, a[2].p, a[3].c))
+DOES(DrawTexturePro, "trrpfc", DrawTexturePro(textures[a[0].i], a[1].r, a[2].r, a[3].p, a[4].f, a[5].c))
+GIVES(MeasureText, "si", spy_int(c, MeasureText(a[0].s, a[1].i)))
 
-/* pictures and sounds: numbered as they are loaded, and kept until the end */
-static Texture2D *textures;
-static int ntextures;
+/* pictures and sounds */
 static Sound *sounds;
 static int nsounds;
 
@@ -116,9 +151,6 @@ FUNCTION(rl_LoadTexture) {
     textures[ntextures] = t;
     return spy_int(c, ntextures++);
 }
-DOES(DrawTextureEx, "ipf",
-     a[0].i >= 0 && a[0].i < ntextures ? DrawTextureEx(textures[a[0].i], a[1].p, 0, a[2].f, WHITE) : (void)0)
-
 DOES(InitAudioDevice, "", InitAudioDevice())
 DOES(CloseAudioDevice, "", CloseAudioDevice())
 GIVES(IsAudioDeviceReady, "", spy_bool(c, IsAudioDeviceReady()))
@@ -151,13 +183,17 @@ DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i])
 #define F(name) {#name, rl_##name}
 static const Function functions[] = {
     F(InitWindow), F(CloseWindow), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
-    F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(IsKeyDown), F(IsKeyPressed),
-    F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable), F(IsGamepadButtonDown), F(GetGamepadAxisMovement),
-    F(GetMouseX), F(GetMouseY), F(ClearBackground),
-    F(DrawPixel), F(DrawLine), F(DrawLineEx), F(DrawRectangle), F(DrawRectangleLines), F(DrawRectangleGradientV),
-    F(DrawRectangleGradientH), F(DrawRectangleRounded), F(DrawCircle), F(DrawCircleLines), F(DrawEllipse), F(DrawRing),
-    F(DrawTriangle), F(DrawPoly), F(DrawText), F(MeasureText), F(DrawFPS), F(BeginMode2D), F(EndMode2D), F(LoadTexture),
-    F(DrawTextureEx), F(InitAudioDevice), F(CloseAudioDevice), F(IsAudioDeviceReady), F(LoadSound), F(LoadTone), F(PlaySound),
+    F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(IsKeyDown),
+    F(IsKeyPressed), F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable),
+    F(IsGamepadButtonDown), F(GetGamepadAxisMovement), F(GetMouseX), F(GetMouseY), F(ClearBackground), F(BeginMode2D),
+    F(EndMode2D), F(BeginScissorMode), F(EndScissorMode), F(DrawPixel), F(DrawLine), F(DrawLineEx), F(DrawLineBezier),
+    F(DrawCircle), F(DrawCircleV), F(DrawCircleSector), F(DrawCircleGradient), F(DrawCircleLines), F(DrawEllipse),
+    F(DrawEllipseLines), F(DrawRing), F(DrawRingLines), F(DrawRectangle), F(DrawRectangleV), F(DrawRectangleRec),
+    F(DrawRectanglePro), F(DrawRectangleGradientV), F(DrawRectangleGradientH), F(DrawRectangleLines),
+    F(DrawRectangleLinesEx), F(DrawRectangleRounded), F(DrawRectangleRoundedLines), F(DrawTriangle),
+    F(DrawTriangleLines), F(DrawPoly), F(DrawPolyLines), F(DrawPolyLinesEx), F(DrawText), F(DrawFPS), F(DrawTexture),
+    F(DrawTextureV), F(DrawTextureEx), F(DrawTextureRec), F(DrawTexturePro), F(MeasureText), F(LoadTexture),
+    F(InitAudioDevice), F(CloseAudioDevice), F(IsAudioDeviceReady), F(LoadSound), F(LoadTone), F(PlaySound),
 };
 SPY_MODULE int spy_init_raylib(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, NULL, 0);

@@ -26,16 +26,16 @@ EXTENDS Studio
 VARIABLE x
 
 Init == x = 300
-Next == \E keys \in Held({"left", "right"}) :
+Next == \E keys \in KeysDown({"left", "right"}) :
           x' = Clamp(x + (IF "right" \in keys THEN 4 ELSE 0)
                        - (IF "left"  \in keys THEN 4 ELSE 0), 0, 600)
 
-Draw == << Clear("raywhite"), Rect(x, 220, 40, 40, "maroon") >>
+Draw == << ClearBackground(RAYWHITE), DrawRectangle(x, 220, 40, 40, MAROON) >>
 ====
 ```
 
-**The player is an existential quantifier.** `Held(K)` is `SUBSET K`, so to a
-model checker `\E keys \in Held(K)` means *any player whatever*, and it tries
+**The player is an existential quantifier.** `KeysDown(K)` is `SUBSET K`, so to a
+model checker `\E keys \in KeysDown(K)` means *any player whatever*, and it tries
 them all. When you play, the studio makes that set a singleton: the keys you
 are holding down.
 
@@ -91,8 +91,7 @@ under the left thumb and the rest under the right, beside the picture when the
 phone is on its side. Swipes on the picture are arrows too, and a tap is the
 first other key. If the game uses the pointer, a finger is the mouse instead.
 
-The pictures and sounds that the spec names go in as well (`Sprite("cat.png",
-...)`, `Play("purr.wav")`), from the spec's folder.
+The pictures and sounds that the spec names go in as well (`"cat.png"`, `"purr.wav"`), from the spec's folder.
 
 ## Let the checker play
 
@@ -119,9 +118,9 @@ A game is a module that `EXTENDS Studio` and defines:
 
 | | |
 |---|---|
-| `Held(K)` | which of the keys `K` are down |
-| `Tapped(K)` | which of them were pressed since the last tick |
-| `Mouse(w, h)` | the pointer, as `<<x, y>>` with `x` in `0..w-1` and `y` in `0..h-1` |
+| `KeysDown(K)` | which of the keys `K` are down |
+| `KeysPressed(K)` | which of them were pressed since the last tick |
+| `MousePosition(width, height)` | the pointer, as `<<x, y>>` with `x` in `0..width-1` and `y` in `0..height-1` |
 
 Keys are `"a"` to `"z"`, `"0"` to `"9"`, `"left"`, `"right"`, `"up"`, `"down"`,
 `"space"`, `"enter"`, `"tab"`, `"backspace"`, `"shift"`, `"ctrl"`, `"alt"`,
@@ -130,19 +129,38 @@ Keys are `"a"` to `"z"`, `"0"` to `"9"`, `"left"`, `"right"`, `"up"`, `"down"`,
 `"enter"` (start).
 
 **Frames.** A frame is a command, a sequence of frames (drawn in order), or a
-set of frames (in any order). So `{Rect(b[1], b[2], 30, 10, "gold") : b \in bricks}`
-is already a frame. [`Studio.tla`](src/Studio.tla) has
-the shorthands: `Clear`, `Rect`, `Box`, `Pill`, `Circle`, `Ring`, `Line`,
-`Triangle`, `Text`, `Label`, `Sprite`, `Camera`, `Beep` and `Play`. Each is a
-tuple named after a raylib function:
+set of frames (in any order). So `{DrawRectangleRec(b, GOLD) : b \in bricks}` is
+already a frame.
 
-```tla
-Rect(x, y, w, h, color) == <<"DrawRectangle", x, y, w, h, color>>
-```
+**The API is raylib's.** [`Studio.tla`](src/Studio.tla) has raylib's shapes,
+text, textures, colours, collisions and some of raymath, by its names, with its
+arguments in its order, and a test holds it to `raylib.h`. So
+[raylib's cheatsheet](https://www.raylib.com/cheatsheet/cheatsheet.html) is the
+reference here too. What differs, differs because this is TLA⁺:
 
-and each name has a rule in [`rules.py`](src/studio/rules.py),
-which is where to add more of raylib, with a line for the function itself in
-[`raylib.c`](src/raylib.c):
+- There are only integers. Lengths are whole pixels and angles whole degrees;
+  scale, zoom, roundness and `Lerp`'s amount are in percent, so 150 is 1.5.
+- A `Vector2` is `<<x, y>>`, and a texture or sound is the name of its file.
+- What goes between a `Begin` and an `End` is a frame inside a frame:
+  `Mode2D(camera, frame)` and `ScissorMode(x, y, width, height, frame)`.
+- `DrawTextCentered` and `PlayTone` are ours.
+
+If you come from elsewhere:
+
+| | raylib | LÖVE | PICO-8 | Here |
+|---|---|---|---|---|
+| set up | before the loop | `love.load` | `_init` | `Init` |
+| update | in the loop | `love.update` | `_update` | `Next` |
+| draw | in the loop | `love.draw` | `_draw` | `Draw` |
+| held | `IsKeyDown` | `love.keyboard.isDown` | `btn` | `KeysDown` |
+| just pressed | `IsKeyPressed` | `love.keypressed` | `btnp` | `KeysPressed` |
+| rectangle | `DrawRectangle` | `love.graphics.rectangle` | `rectfill` | `DrawRectangle` |
+| picture | `DrawTextureRec` | `love.graphics.draw` | `spr` | `DrawTextureRec` |
+| sound | `PlaySound` | `source:play` | `sfx` | `PlaySound` |
+
+Each command has a rule in [`rules.py`](src/studio/rules.py), one letter for
+each argument, which is where to add more of raylib, with a line for the
+function itself in [`raylib.c`](src/raylib.c):
 
 ```python
 "DrawRectangle": "iiiic",   # four integers and a colour
@@ -167,8 +185,9 @@ the invariants are watched in the big one.
 
 1. [`model.py`](src/studio/model.py) builds a small root module
    with Manyan's [IR](https://github.com/soasme/manyan/blob/main/docs/frontend.md).
-   It extends your game and replaces `Held`, `Tapped` and `Mouse` with
-   operators that read the real input. Your spec is not changed or translated.
+   It extends your game and replaces `KeysDown`, `KeysPressed` and
+   `MousePosition` with operators that read the real input. Your spec is not
+   changed or translated.
 2. Every tick, Manyan lists the successors of the current state, and
    [`game.py`](src/studio/game.py) rolls the dice for one.
    A tick and its drawing take about a millisecond in the examples.

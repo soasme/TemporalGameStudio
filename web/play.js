@@ -1,6 +1,7 @@
 // The page of one game: input, the loop, the spec beside it, and the checker.
 
 import { makeScreen } from "./draw.js";
+import { called, indents, Mine, signs } from "./editor.js";
 import { explain } from "./errors.js";
 import { Input, Kept, Spec, keysOf, tell as write } from "./runtime.js";
 import { handOver, pack, readConfig, toPlay as played, unpack } from "./share.js";
@@ -218,7 +219,7 @@ $("apply").onclick = () => enter(film ? undefined : view?.state);
 $("undo").onclick = () => {
   spec.value = info.files[NAME];
   info.model.constants = constants;
-  if (cfg) { cfg.value = info.files[CFG]; big.value = info.big; history.replaceState(null, "", location.pathname + location.search); }
+  if (cfg) { cfg.value = info.files[CFG]; big.value = info.big; history.replaceState(null, "", location.pathname + location.search); if (mine.id) changed(); }
   enter();
 };
 
@@ -261,6 +262,7 @@ async function turn(text, i, to) {
     const [text, i, to] = wanted, was = text.get();
     wanted = null;
     text.set(turned(was, text.find(was)[i], to));
+    changed();
     await settled();
     if (film) { film = null; $("start").hidden = true; }
     busy = true;
@@ -296,6 +298,7 @@ async function fromLink() {
   if (!cfg || location.hash.length < 2) return;
   try {
     [spec.value, cfg.value, big.value, sent] = await unpack(location.hash);
+    mine.id = null;
   } catch {
     say("This link is damaged, so here is the game to start from instead.", true);
   }
@@ -308,18 +311,51 @@ async function showSent() {
   if (states) await apart($("pause"), () => {}, "", (ask) => watch(states, game(), ask, "What was played."));
 }
 
-/** Begin from one of the starting games. */
+const mine = new Mine();
+let writing;
+/** Something was changed here: keep it, so that it is there tomorrow. */
+function changed() {
+  if (!cfg) return;
+  clearTimeout(writing);
+  writing = setTimeout(kept, 400);
+}
+function kept() {
+  clearTimeout(writing);
+  writing = null;
+  if (mine.keep([spec.value, cfg.value, big.value])) list();
+}
+/** The games that were written here, among the templates. */
+function list() {
+  const group = $("mine"), all = mine.all;
+  group.replaceChildren(...all.map((g) => Object.assign(document.createElement("option"), { value: `mine:${g.id}`, textContent: called(g) })));
+  group.hidden = !all.length;
+  if (mine.id) $("template").value = `mine:${mine.id}`;
+}
+
+/** Begin from a template, or go on with a game that was written here. */
 function startFrom(kind) {
+  if (kind?.startsWith("mine:")) {
+    const parts = mine.open(kind.slice(5));
+    if (!parts) return;
+    [spec.value, cfg.value, big.value] = parts;
+    Object.assign(info.files, { [NAME]: spec.value, [CFG]: cfg.value });   // what Start again goes back to
+    info.big = big.value;
+    $("template").value = kind;
+    return;
+  }
   const s = info.templates[kind];
   if (!s) return;
+  mine.id = null;
   Object.assign(info.files, { [NAME]: s.tla, [CFG]: s.cfg });
   info.big = s.big;
   [spec.value, cfg.value, big.value] = [s.tla, s.cfg, s.big];
   $("template").value = kind;
 }
 if (cfg) $("template").onchange = () => {
+  if (writing) kept();
   startFrom($("template").value);
-  history.replaceState(null, "", `${location.pathname}?template=${$("template").value}`);
+  const own = $("template").value.startsWith("mine:");
+  history.replaceState(null, "", location.pathname + (own ? "" : `?template=${$("template").value}`));
   try { localStorage.removeItem(store.key); } catch { /* nothing was kept */ }
   spec.scrollTop = 0;
   enter();
@@ -458,9 +494,15 @@ if ($("hint")) $("hint").onclick = () => apart($("hint"), say, "Thinking…", as
 // --- go
 
 spec.value = info.files[NAME];
+signs(spec);
+indents(spec);
 if (cfg) {
   cfg.value = info.files[CFG];
-  startFrom(new URLSearchParams(location.search).get("template"));
+  const asked = new URLSearchParams(location.search).get("template");
+  list();
+  startFrom(asked ?? (location.hash.length > 1 || !mine.all.length ? null : `mine:${mine.all[0].id}`));
+  for (const area of [spec, cfg, big]) area.addEventListener("input", changed);
+  addEventListener("pagehide", () => writing && kept());
   await fromLink();
   input.pad(keysOf(spec.value, info.keyNames));
   addEventListener("hashchange", async () => { await fromLink(); await enter(); await showSent(); });

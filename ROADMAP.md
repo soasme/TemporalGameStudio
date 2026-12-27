@@ -66,6 +66,7 @@ apply), has a test, and is in the README.
 - [x] **3D**: cameras, shaded solids, models, billboards, first person
 - [x] A game to start from for each kind (`tstudio new --template`), in the playground too
 - [x] Traps and dead ends from the playground, without installing
+- [x] What is written in the playground is kept, and phones have a row of TLA+'s signs
 - [ ] Tests and what never happens from the playground
 - [x] Share a prototype as a page for players, not only as a link to its spec
 - [x] Notes from players: a link that brings back the play that they had

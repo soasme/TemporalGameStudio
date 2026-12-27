@@ -18,7 +18,7 @@ from studio.values import json
 
 DOMAIN = "temporalgamestudio.julin.ai"
 VENDOR = "build/vendor"
-COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "graph.js", "tune.js", "share.js", "player.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
+COPIES = {**{f: f"web/{f}" for f in ("play.js", "editor.js", "runtime.js", "errors.js", "graph.js", "tune.js", "share.js", "player.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
           "vendor/manyan/manyan.mjs": f"{VENDOR}/manyan/manyan.mjs",
           "vendor/manyan/manyan.wasm": f"{VENDOR}/manyan/manyan.wasm",
           **{f"vendor/raylib/{f}": f"{VENDOR}/raylib/{f}"
@@ -93,7 +93,7 @@ def playground():
         others="\n".join(others), win_why="",
         win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("send", "Send it to a player") + "\n" + button("share", "Share it with its rules"), cfg=RULES_BOX,
         intro="This is a whole game. Change anything, and it goes on from where it is.",
-        kinds='    <p class="kinds"><label for="template">Template</label> <select id="template">' + "".join([f'<option value="{k}">{t}</option>' for k, t in KINDS.items()]) + "</select></p>",
+        kinds='    <p class="kinds"><label for="template">Template</label> <select id="template">' + "".join([f'<option value="{k}">{t}</option>' for k, t in KINDS.items()]) + '<optgroup id="mine" label="Written here" hidden></optgroup></select></p>',
         more='<a href="../docs/tutorial/">Tutorial</a>, <a href="../docs/guide/">how to write a game</a>, <a href="../docs/reference/">reference</a>',
         name=name, json=json(data).replace("</", "<\\/")))
 

@@ -295,3 +295,48 @@ test("a link for players that is damaged says so", async () => {
   const page = await open("play/#nonsense");
   await page.waitForFunction(() => /no game in this link/.test(document.getElementById("note").textContent));
 });
+
+test("what is written here is there the next time", async () => {
+  const page = await open("new/");
+  await ready(page);
+  const at = () => page.evaluate(() => document.getElementById("template").selectedOptions[0].textContent);
+  assert.equal(await page.locator("#mine option").count(), 0);
+  await page.fill("#spec", (await page.inputValue("#spec")).replaceAll("ORANGE", "LIME").replace(/title \|-> "[^"]*"/, 'title |-> "Limes"'));
+  await page.goto(url + "new/");   // before it has been a moment
+  await ready(page);
+  assert.match(await page.inputValue("#spec"), /LIME/);
+  assert.match(await at(), /^Limes, /);
+  await page.selectOption("#template", "runner");   // another one, which is changed too
+  await page.waitForFunction(() => /It runs by itself/.test(document.getElementById("spec").value));
+  assert.equal(await page.locator("#mine option").count(), 1, "looking at a template keeps nothing");
+  await slide(page, "Jump", 3);
+  await page.waitForFunction(() => document.querySelectorAll("#mine option").length === 2);
+  await page.selectOption("#template", { index: await page.locator("#template option").count() - 1 });
+  await page.waitForFunction(() => /LIME/.test(document.getElementById("spec").value));
+  await page.goto(url + "new/?template=maze");
+  await ready(page);
+  assert.match(await page.inputValue("#spec"), /From your own eyes/, "a link to a template opens that");
+  await page.goto(url + "new/");
+  await ready(page);
+  assert.match(await page.inputValue("#spec"), /Jump   == 3/, "the last one that was written");
+  assert.deepEqual(page.wrong, []);
+});
+
+test("signs for a phone, and lines that begin where the last one did", async () => {
+  const page = await open("new/", iphone);
+  await ready(page);
+  await page.fill("#spec", "    x");
+  await page.locator("#spec").evaluate((a) => { a.focus(); a.setSelectionRange(5, 5); });
+  await page.keyboard.press("Enter");
+  assert.equal(await page.inputValue("#spec"), "    x\n    ");
+  const tap = async (label) => page.locator(".signs button", { hasText: new RegExp(`^${label.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}$`) }).first().tap();
+  await tap("\\E");
+  await tap("<< >>");
+  await page.keyboard.type("1");
+  assert.equal(await page.inputValue("#spec"), "    x\n    \\E <<1>>");
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+z");
+  assert.doesNotMatch(await page.inputValue("#spec"), /</, "it can be undone");
+  assert.equal(await wide(page), 0);
+  assert.equal(await (await open("new/")).isVisible(".signs"), false, "a keyboard has them");
+});

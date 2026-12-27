@@ -155,7 +155,7 @@ def main():
         data = for_page(game, game.model.spec, window)
         data["screen"] = for_browser()
         data["touch"] = g["touch"]
-        data["pointer"] = name == "Life"
+        data["pointer"] = "MousePosition" in text(f"examples/{name}.tla")   # a finger is the mouse
         data["small"] = config.for_browser(config.read(f"examples/{g.get('small', name + '.cfg')}"))
         if g.get("small"):
             data["check"] = g["small"]

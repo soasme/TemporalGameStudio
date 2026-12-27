@@ -1,0 +1,115 @@
+\* The gardener of Salad.cfg plants between the waves, wherever the coins allow, and the checker tries every way.
+test a small garden can be saved whole
+  config Salad.cfg
+  can Perfect
+
+test but not with one kind alone
+  config Salad.cfg
+  never Perfect /\ (Only("frog") \/ Only("bees") \/ Only("spider"))
+
+test every play of a small garden
+  config Salad.cfg
+  check
+
+test a tower by key
+  press right
+  expect hand = <<6, 5>>
+  press up down left right
+  expect hand = <<6, 5>>
+  press space
+  expect towers[<<6, 5>>] = [kind |-> 1, level |-> 1, rest |-> 0] /\ coins = Purse - 5
+  expect plays Burst
+  press x x
+  expect pick = 3
+  press x
+  expect pick = 1
+  press space
+  expect towers[<<6, 5>>].level = 2 /\ coins = Purse - 10
+  press space
+  expect towers[<<6, 5>>].level = 2
+  snapshot
+
+test a tower by finger
+  click 180 570
+  expect pick = 2
+  click 330 190
+  expect hand = <<6, 3>> /\ towers[hand].kind = 2 /\ coins = Purse - 7
+  given coins = 50
+  click 30 190
+  expect DOMAIN towers = {<<6, 3>>, <<1, 3>>}
+  click 330 190
+  expect hand = <<6, 3>> /\ towers[hand].level = 1
+  click 330 190
+  click 330 190
+  expect towers[hand].level = 3 /\ coins = 50 - 7 - 7 - 14
+  click 330 190
+  expect towers[hand].level = 3
+  click 450 570
+  expect phase = "wave"
+
+test not on the road, nor on a stone
+  click 90 130
+  click 150 70
+  expect towers = <<>> /\ hand = <<3, 1>>
+
+test nobody at home
+  press enter
+  hold right until leaves < Leaves
+  expect plays Shake
+  expect plays PlayTune
+  wait until phase = "plan"
+  expect wave = 2 /\ coins = Purse + Pay
+
+test a frog takes the first
+  given phase = "wave"
+  given towers = <<3, 3>> :> [kind |-> 1, level |-> 1, rest |-> 0]
+  given foes = {[id |-> 2, kind |-> "a", at |-> 3, life |-> 2, wait |-> 2], [id |-> 1, kind |-> "a", at |-> 2, life |-> 5, wait |-> 2]}
+  given due = "."
+  wait
+  expect {f.id : f \in foes} = {1} /\ coins = Purse + 1
+  expect hits = {<<<<3, 3>>, <<3, 2>>>>}
+  expect plays Burst
+  snapshot
+
+test bees sting all, but not through a shell
+  given phase = "wave"
+  given towers = <<3, 3>> :> [kind |-> 2, level |-> 1, rest |-> 0]
+  given foes = {[id |-> 2, kind |-> "a", at |-> 3, life |-> 5, wait |-> 2], [id |-> 1, kind |-> "s", at |-> 2, life |-> 16, wait |-> 2], [id |-> 3, kind |-> "b", at |-> 3, life |-> 11, wait |-> 2]}
+  wait
+  expect {f.life : f \in foes} = {4, 15, 11}
+  expect plays PlayToneEx("noise", 1400, 500, 40, 20)
+  snapshot
+
+test a spider holds the first that is not held
+  given phase = "wave"
+  given towers = <<3, 3>> :> [kind |-> 3, level |-> 2, rest |-> 0]
+  given foes = {[id |-> 2, kind |-> "g", at |-> 4, life |-> 90, wait |-> 9], [id |-> 1, kind |-> "a", at |-> 3, life |-> 5, wait |-> 2]}
+  wait
+  expect {f.wait : f \in foes} = {8, 7}
+  snapshot
+
+test a garden is lost, and begun again
+  given phase = "wave"
+  given leaves = 1
+  given foes = {[id |-> 1, kind |-> "b", at |-> 28, life |-> 11, wait |-> 0]}
+  wait
+  expect phase = "lost" /\ leaves = 0
+  expect not plays PlayTune
+  snapshot
+  press space
+  expect phase = "lost"
+  press enter
+  expect phase = "plan" /\ leaves = Leaves /\ coins = Purse
+
+test dinner
+  given phase = "wave"
+  given wave = 9
+  given foes = {[id |-> 1, kind |-> "a", at |-> 28, life |-> 11, wait |-> 0]}
+  wait
+  expect Won /\ leaves = 9
+  snapshot
+  click 450 570
+  expect phase = "plan" /\ wave = 1
+
+test a monkey
+  play 300

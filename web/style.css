@@ -34,7 +34,7 @@ canvas:focus-visible { outline: none; }
 
 .bar { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; justify-content: space-between; align-items: baseline; padding-block: .9rem; }
 .bar a { color: inherit; padding-block: .3rem; }
-.hero .bar span { display: flex; gap: 1.25rem; }
+.hero .bar span { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 
 /* --- the front page */
 .hero { background: var(--gold); padding-bottom: clamp(2rem, 6vw, 4.5rem); }

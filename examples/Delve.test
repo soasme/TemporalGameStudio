@@ -1,0 +1,94 @@
+test walls stop him, and that takes no turn
+  press up left
+  expect hero = <<2, 2>> /\ turn = 0
+  press down
+  expect hero = <<2, 3>> /\ turn = 1
+  expect not plays Shake
+
+test a blow kills a slime, and he stays where he is
+  given slimes = {<<3, 2>>}
+  press right
+  expect hero = <<2, 2>> /\ slimes = {}
+  expect plays Burst
+
+test slimes bite every other turn
+  given slimes = {<<3, 2>>}
+  press space
+  expect hp = 3
+  press space
+  expect hp = 2 /\ slimes = {<<3, 2>>}
+  expect plays Shake
+
+test a slime comes nearer, by a way that the dice pick
+  given hero = <<6, 5>>
+  given slimes = {<<7, 4>>}
+  given turn = 1
+  press space where slimes = {<<6, 4>>}
+  expect hp = 3
+  given turn = 1
+  given slimes = {<<9, 2>>}
+  press space
+  expect slimes = {<<9, 2>>}
+
+test two slimes never share a cell
+  given hero = <<6, 5>>
+  given slimes = {<<8, 5>>, <<7, 4>>}
+  given turn = 1
+  hold space 9
+  expect Cardinality(slimes) = 2
+
+test a potion heals, but not above the most
+  given potions = {<<3, 2>>, <<4, 2>>}
+  given hp = 2
+  press right
+  expect hp = 3
+  expect plays PlayToneEx("sine", 400, 900, 200, 80)
+  press right
+  expect hp = 3 /\ potions = {}
+
+test the end, and again
+  given slimes = {<<3, 2>>}
+  given turn = 1
+  given hp = 1
+  press space
+  expect phase = "dead"
+  snapshot dead
+  press left
+  expect phase = "dead"
+  press space
+  expect phase = "play" /\ hp = MaxHp
+
+test down the stairs, with the health he has
+  given hp = 2
+  given hero = <<10, 8>>
+  press right
+  expect floor = 2 /\ hp = 2 /\ hero = Start[2]
+  expect plays Flash
+  snapshot second
+
+test the last stairs win
+  given floor = 3
+  given slimes = {}
+  given potions = {}
+  given hero = <<2, 8>>
+  press right
+  expect Won
+  expect draws DrawTextCentered
+
+test every floor can be done: 1
+  config Delve.cfg
+  start floor = 1
+  can Won in 15
+
+test every floor can be done: 2
+  config Delve.cfg
+  start floor = 2
+  can Won in 17
+
+test every floor can be done: 3
+  config Delve.cfg
+  start floor = 3
+  can Won in 12
+
+test a monkey
+  play 400

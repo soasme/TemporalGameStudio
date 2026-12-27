@@ -50,13 +50,16 @@ apply), has a test, and is in the README.
 - [x] Music, volume, and tones with a shape
 - [x] Saving between sessions (`Kept`). (A scene is a value of a variable, and needs nothing more)
 - [x] A platformer: Cavern
-- [ ] A roguelike, and a tower defence
+- [x] A dungeon to go down turn by turn: Delve
+- [ ] A tower defence
 
 ## 4. Speed
 
-- [ ] Benchmarks for a tick and a frame, kept in CI
+- [x] Benchmarks for a tick and a frame (`make bench`)
+- [ ] Watch them in CI
 - [ ] Draw only what changed
-- [ ] A game with a thousand moving things at 60 frames a second
+- [ ] A game with a thousand moving things at 60 frames a second (on a desktop their rules take
+      about 10 ms a frame now; the browser has not been measured)
 
 ## Not planned
 

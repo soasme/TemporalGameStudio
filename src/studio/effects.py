@@ -21,6 +21,14 @@ def between(a, b, t):
     return b
 
 
+def glided(a, b, t):
+    """A command, on its way from a to b. Which part of a sheet it shows does not glide."""
+    c = between(a, b, t)
+    if b[0] in ("DrawTextureRec", "DrawTexturePro"):
+        c[2] = b[2]
+    return c
+
+
 class Stage:
     def __init__(self, width, height):
         self.size = width, height
@@ -103,7 +111,7 @@ class Stage:
             self.gliding[key] = [want, want, now]
             return want
         t = min((now - g[2]) / max(ms, 1), 1)
-        at = g[1] if t == 1 else between(g[0], g[1], t)
+        at = g[1] if t == 1 else [glided(a, b, t) for a, b in zip(g[0], g[1])]
         if g[1] != want:
             self.gliding[key] = [at, want, now]
         return at

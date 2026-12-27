@@ -7,6 +7,12 @@ const between = (a, b, t) => {
     return Object.fromEntries(Object.entries(b).map(([k, y]) => [k, between(a[k], y, t)]));
   return b;
 };
+/** A command, on its way from a to b. Which part of a sheet it shows does not glide. */
+const glided = (a, b, t) => {
+  const c = between(a, b, t);
+  if (b[0] === "DrawTextureRec" || b[0] === "DrawTexturePro") c[2] = b[2];
+  return c;
+};
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const some = () => Math.floor(Math.random() * 201) - 100;
 
@@ -83,7 +89,7 @@ export class Stage {
       this.gliding.set(key, { from: want, to: want, since: now });
       return want;
     }
-    const t = Math.min((now - g.since) / Math.max(ms, 1), 1), at = t === 1 ? g.to : between(g.from, g.to, t);
+    const t = Math.min((now - g.since) / Math.max(ms, 1), 1), at = t === 1 ? g.to : g.to.map((to, i) => glided(g.from[i], to, t));
     if (!same(g.to, want)) { this.gliding.set(key, { from: at, to: want, since: now }); this.moving = true; }
     else if (t < 1) this.moving = true;
     return at;

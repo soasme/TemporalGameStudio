@@ -56,7 +56,8 @@ def life(s, i):
 FILMS = {"Pong": (pong, 4, 420, 3), "Snake": (snake, 5, 130, 1), "Breakout": (breakout, 2, 600, 4),
          "Tetris": (tetris, 7, 190, 2), "Life": (life, 0, 110, 1)}
 # what `tstudio solve` found: its .cfg, keep every nth frame, and frames to rest at the end
-SOLVED = {"Sokoban": (None, 1, 6), "Cavern": ("Cavern.first.cfg", 1, 12)}
+SOLVED = {"Sokoban": (None, 1, 6), "Cavern": ("Cavern.first.cfg", 1, 12),
+          "Delve": ("Delve.first.cfg", 1, 4)}
 
 
 def main(name):

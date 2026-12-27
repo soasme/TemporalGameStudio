@@ -52,5 +52,14 @@
    "touch": [["left"], ["right"], ["space", "Jump"]],
    "small": "Cavern.first.cfg",
    "win": {"cfg": "Cavern.first.cfg", "label": "Watch the fastest way", "why": "The best possible time is not a record. The checker tried every way through the first level, and there is none faster."}
+  },
+  {
+   "name": "Delve",
+   "say": "Down through the slimes, a step at a time.",
+   "keys": "Arrow keys to walk and to strike, space to wait",
+   "swipes": "Swipe on the picture to walk and to strike, and tap it to wait.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Wait"]],
+   "small": "Delve.first.cfg",
+   "win": {"cfg": "Delve.first.cfg", "label": "Watch the quickest way down", "why": "There is none quicker to the first stairs, whatever the slimes do. The checker picks the dice as well."}
   }
 ]

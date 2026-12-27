@@ -68,9 +68,11 @@ def text(v):
 
 
 def color(v):
-    if type(v) is str and v.upper() in COLORS:
-        return PALETTE[v.upper()]
-    if type(v) is list and len(v) in (3, 4) and all(type(x) is int and 0 <= x <= 255 for x in v):
+    if type(v) is str:
+        c = NAMED.get(v) or NAMED.get(v.lower())
+        if c:
+            return c
+    if type(v) is list and len(v) in (3, 4) and all([type(x) is int and 0 <= x <= 255 for x in v]):
         return tuple(v) if len(v) == 4 else (*v, 255)
     raise StudioError(f"{fmt(v)} is not a colour; use <<r, g, b>> or one of {', '.join(COLORS).lower()}")
 
@@ -83,6 +85,8 @@ PALETTE = dict(zip(COLORS, [
     (200, 122, 255, 255), (135, 60, 190, 255), (112, 31, 126, 255), (211, 176, 131, 255), (127, 106, 79, 255),
     (76, 63, 47, 255), (255, 255, 255, 255), (0, 0, 0, 255), (0, 0, 0, 0), (255, 0, 255, 255),
     (245, 245, 245, 255)]))
+NAMED = {n.lower(): c for n, c in PALETTE.items()}
+
 
 def fields(v, names, kind):
     if type(v) is not dict or set(v) != set(names):
@@ -120,26 +124,38 @@ class Screen:
 
     def __init__(self, rl, assets="."):
         self.rl, self.assets, self.loaded = rl, assets, {}
+        self.plans = {}
         self.playing = {}   # music -> [its stream, its volume now, the volume it goes to]
 
     def run(self, cmd):
-        name, args = cmd[0], cmd[1:]
+        name = cmd[0]
         try:
-            kinds = RULES.get(name, SOUNDS.get(name))
-            if kinds is None:
-                raise StudioError("there is no rule for this command")
-            if len(args) != len(kinds):
-                raise StudioError(f"takes {len(kinds)} arguments, given {len(args)}")
-            args = [self.load(a, self.rl.LoadTexture) if k == "t" else CONVERT[k](a) for k, a in zip(kinds, args)]
-            special = SPECIAL.get(name)
-            if special:
-                special(self, *args)
-            else:
-                getattr(self.rl, name)(*args)
+            does, converters = self.plans.get(name) or self.plan(name)
+            if len(cmd) - 1 != len(converters):
+                raise StudioError(f"takes {len(converters)} arguments, given {len(cmd) - 1}")
+            args, i = [], 1
+            for convert in converters:
+                v = cmd[i]
+                args.append(v if convert is integer and type(v) is int else convert(v))
+                i += 1
+            does(*args)
         except StudioError as err:
             raise StudioError(f"{fmt(cmd)}: {err}") from None
         except (TypeError, ValueError) as err:
             raise StudioError(f"{fmt(cmd)}: wrong arguments ({err})") from None
+
+    def plan(self, name):
+        """(what carries out a command, how to convert each argument), worked out once."""
+        kinds = RULES.get(name, SOUNDS.get(name))
+        if kinds is None:
+            raise StudioError("there is no rule for this command")
+        special = SPECIAL.get(name)
+        does = (lambda *args: special(self, *args)) if special else getattr(self.rl, name)
+        self.plans[name] = does, [self.texture if k == "t" else CONVERT[k] for k in kinds]
+        return self.plans[name]
+
+    def texture(self, file):
+        return self.load(file, self.rl.LoadTexture)
 
     def load(self, file, loader):
         if file not in self.loaded:

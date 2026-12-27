@@ -17,8 +17,8 @@ link, with nothing to install.
 | [Play Pong](https://temporalgamestudio.julin.ai/pong/) ([spec](examples/Pong.tla)) | [Play Snake](https://temporalgamestudio.julin.ai/snake/) ([spec](examples/Snake.tla)) | [Play Breakout](https://temporalgamestudio.julin.ai/breakout/) ([spec](examples/Breakout.tla)) |
 | [![Tetris](docs/img/Tetris.gif)](https://temporalgamestudio.julin.ai/tetris/) | [![Life](docs/img/Life.gif)](https://temporalgamestudio.julin.ai/life/) | [![Sokoban](docs/img/Sokoban.gif)](https://temporalgamestudio.julin.ai/sokoban/) |
 | [Play Tetris](https://temporalgamestudio.julin.ai/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://temporalgamestudio.julin.ai/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://temporalgamestudio.julin.ai/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
-| [![Cavern](docs/img/Cavern.gif)](https://temporalgamestudio.julin.ai/cavern/) | | |
-| [Play Cavern](https://temporalgamestudio.julin.ai/cavern/) ([spec](examples/Cavern.tla)), a platformer whose every level the checker has finished | | |
+| [![Cavern](docs/img/Cavern.gif)](https://temporalgamestudio.julin.ai/cavern/) | [![Delve](docs/img/Delve.gif)](https://temporalgamestudio.julin.ai/delve/) | |
+| [Play Cavern](https://temporalgamestudio.julin.ai/cavern/) ([spec](examples/Cavern.tla)), a platformer whose every level the checker has finished | [Play Delve](https://temporalgamestudio.julin.ai/delve/) ([spec](examples/Delve.tla)), a dungeon to go down, turn by turn | |
 
 ## The idea
 

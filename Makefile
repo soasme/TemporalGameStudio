@@ -133,12 +133,17 @@ test-browser: site
 pictures: bin/tstudio
 	$(SPYC) $(ROOTS) -I tools -o $(B)/pictures tools/pictures.py $(MODULES) $(LINK)
 	$(B)/pictures
+# How long a tick and a frame take.
+bench: bin/tstudio
+	$(SPYC) $(ROOTS) -o $(B)/bench tools/bench.py $(MODULES) $(LINK)
+	$(B)/bench
 # Needs ffmpeg, and a display (or xvfb-run).
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
 	bin/tstudio solve examples/Sokoban.tla
 	bin/tstudio solve --cfg examples/Cavern.first.cfg examples/Cavern.tla
-	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4 Cavern:20; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
+	bin/tstudio solve --cfg examples/Delve.first.cfg examples/Delve.tla
+	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4 Cavern:20 Delve:4; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
 		ffmpeg -loglevel error -y -framerate $${g#*:} -i $(B)/frames/%04d.png -filter_complex \
 		"scale=400:300:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];[a]palettegen=64[p];[b][p]paletteuse=dither=none" \
 		docs/img/$$n.gif; done
@@ -148,5 +153,5 @@ clean:
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test test-native test-web test-browser pictures film clean distclean
+.PHONY: all install site deploy test test-native test-web test-browser bench pictures film clean distclean
 .DELETE_ON_ERROR:

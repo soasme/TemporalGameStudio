@@ -26,6 +26,6 @@ def test_every_picture():
             wrong.append(f"{name}: {n} pixels")
     # and they are not all alike
     assert raylib.ImageDifference("docs/api/DrawCircle.png", "docs/api/DrawPoly.png", LEAST) > ENOUGH
-    raylib.CloseWindow()
+    w.close()
     assert not wrong, ", ".join(wrong)
     assert set(RULES) - drawn == {"DrawFPS"}

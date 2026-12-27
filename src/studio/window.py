@@ -52,7 +52,8 @@ class Window:
         rl.SetTraceLogLevel(5)
         rl.InitWindow(w["width"], w["height"], w["title"])
         rl.SetTargetFPS(w["fps"])
-        rl.InitAudioDevice()
+        if not rl.IsAudioDeviceReady():
+            rl.InitAudioDevice()
         self.ray = Screen(rl, folder(game.model.spec))
         self.stage = Stage(w["width"], w["height"])
         self.taps, self.pad = set(), set()

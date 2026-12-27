@@ -41,7 +41,7 @@ def test_window():
             assert w.fit() == want and w.pointer() == (320, 240)
     finally:
         window.rl = real
-    raylib.CloseWindow()
+    w.close()
 
 
 def test_gamepad():

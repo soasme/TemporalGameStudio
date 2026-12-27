@@ -49,7 +49,7 @@ def player():
     worker = (without(text(vendor + "manyan/manyan.mjs"), "export default Module;")
               + "\nconst createManyan = Module;\n"
               + errors + graph + without(text("web/spec.js"), 'import createManyan from "./vendor/manyan/manyan.mjs";',
-                                 'import { explain } from "./errors.js";', 'import { survey } from "./graph.js";'))
+                                 'import { explain } from "./errors.js";', 'import { levels, survey } from "./graph.js";'))
     # A page opened from a disk may only have a classic Worker, not a module.
     worker = worker.replace("import.meta.url", "self.location.href")
     raylib = without(text(vendor + "raylib/raylib_emscripten.js"), "export default Module;")

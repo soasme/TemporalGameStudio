@@ -193,8 +193,8 @@ $("look").onclick = () => {
   if (view) $("state").textContent = view.text;
 };
 
-/** Load the spec in the editor and show its first state, or go on from `keep`. */
-async function enter(keep) {
+/** Load the spec in the editor and show its first state, or go on from `keep`; with `g`, that game instead. */
+async function enter(keep, g) {
   await settled();
   const going = $("start").hidden;   // the game had begun
   playing = false;
@@ -205,7 +205,7 @@ async function enter(keep) {
   if (cfg) input.pad(keysOf(spec.value, info.keyNames));
   knobs();
   try {
-    const v = await live.ask("load", { game: game(), keep, saved: store.saved });
+    const v = await live.ask("load", { game: g ?? game(), keep, saved: store.saved });
     fit(v.window);
     show(v);
     if (going) begin();
@@ -250,6 +250,7 @@ function knobs() {
     if (fresh || n.value < +slide.min || n.value > +slide.max) [slide.min, slide.max] = [min, max];
     slide.value = value.textContent = n.value;
   });
+  asking();
 }
 
 let turning = false, wanted = null;
@@ -276,6 +277,7 @@ async function turn(text, i, to) {
       say("");
       show(v);
       buttons();
+      asking();
     } catch (e) {
       const name = text.find(was)[i].name;
       if (!e) { live.worker.terminate(); live = newSpec(); }
@@ -358,6 +360,7 @@ if (cfg) $("template").onchange = () => {
   history.replaceState(null, "", location.pathname + (own ? "" : `?template=${$("template").value}`));
   try { localStorage.removeItem(store.key); } catch { /* nothing was kept */ }
   spec.scrollTop = 0;
+  $("report").hidden = $("ways").hidden = $("levels").hidden = true;   // they were of another game
   enter();
 };
 
@@ -427,7 +430,7 @@ async function apart(button, tell, waiting, work) {
   button.textContent = label;
   buttons();
 }
-const tell = (text) => { $("report").hidden = false; $("report").textContent = text; $("ways").hidden = true; };
+const tell = (text) => { $("report").hidden = false; $("report").textContent = text; $("ways").hidden = $("levels").hidden = true; };
 
 /** Show a play that the checker found. */
 async function watch(states, g, ask, title) {
@@ -442,7 +445,7 @@ async function watch(states, g, ask, title) {
 }
 
 $("explore").onclick = () => apart($("explore"), tell, "Looking at every stateâ€¦", async (ask) => {
-  const clock = performance.now(), g = game(cfg ? model() : info.small), s = await ask("survey", { game: g, seconds: 60 });
+  const clock = performance.now(), g = game(cfg ? model() : info.small), s = await ask("survey", { game: g, seconds: 60, best: 5 });
   if (!s) return tell("There are too many states to see them all in a minute. Make the world smaller for the checker.");
   const n = (k, one, many = one + "s") => `${k.toLocaleString()} ${k === 1 ? one : many}`, cut = g.model.constraints?.length ? `, or the ${g.model.constraints.join(" and ")} leaves them out` : "";
   const out = [`${n(s.states, "state")}, the furthest ${n(s.deepest, "tick")} away. (${((performance.now() - clock) / 1000).toFixed(1)} seconds)`];
@@ -450,7 +453,19 @@ $("explore").onclick = () => apart($("explore"), tell, "Looking at every stateâ€
     : `From ${n(s.traps, "state")} (${Math.max(Math.floor(100 * s.traps / s.states), 1)}%) there is no way to win any more${cut}.`));
   if (s.ends) out.push(`In ${n(s.ends, "state")} nothing can happen any more${cut}.`);
   else out.push("There is always something that can happen.");
+  const l = s.levels;
+  if (l) out.push(`There are ${n(s.starts, "start")}, and ${l.won === s.starts ? "all" : l.won.toLocaleString()} of them can be won, in ${l.least === l.most ? "" : `${l.least} to `}${n(l.most, "tick")}. These take longest:`);
   tell(out.join("\n\n"));
+  $("levels").hidden = !l;
+  $("levels").replaceChildren(...(l?.best ?? []).map(({ start, text, ticks, states, traps }) => {
+    const row = document.createElement("li"), b = document.createElement("button"), about = document.createElement("div"), code = document.createElement("code");
+    b.textContent = "Play";
+    b.onclick = () => playFrom(start, g);
+    about.append(`${n(ticks, "tick")}, ${n(states, "state")}, ${share(traps, states)} traps`, code);
+    code.textContent = code.title = text;
+    row.append(b, about);
+    return row;
+  }));
   const ways = [[s.goals && s.trap, "Watch the soonest trap", "After this you cannot win."], [s.end, "Watch the soonest end", "After this nothing can happen."]].filter(([way]) => way);
   $("ways").hidden = !ways.length;
   $("ways").replaceChildren(...ways.map(([way, label, title]) => {
@@ -459,6 +474,107 @@ $("explore").onclick = () => apart($("explore"), tell, "Looking at every stateâ€
     b.onclick = () => apart(b, () => {}, "", (ask) => watch(way, g, ask, title));
     return b;
   }));
+});
+
+/** Part of a whole, in percent, where a little is not nothing. */
+const share = (k, of) => (k && 100 * k < of ? "<1%" : `${Math.floor(100 * k / of)}%`);
+
+/** Play one of the starts that the checker saw, in the world that it saw it in. */
+async function playFrom(start, g) {
+  if (checking || $("start").disabled) return;
+  unlockSound();
+  await enter(start, g);
+  if (note.classList.contains("bad")) return;
+  begin();
+  $("arena").scrollIntoView({ block: "nearest" });
+}
+
+// --- the same game with other values of one number, as `tstudio compare` has it
+
+const MOST = 20, EACH = 30;   // values at once, and seconds for each
+let compared = null;   // {name, rest, on}: what the table is about, and whether it is still being filled
+
+/** The numbers that the checker's game has: {n, of(value)}, where of gives the game with that value. */
+function numbers() {
+  const g = game(cfg ? model() : info.small), text = spec.value, more = HEAD + g.model.constants;
+  return [...numbersOf(text).filter((n) => n.name !== "tps").map((n) => ({ n, of: (v) => ({ ...g, files: { ...g.files, [NAME]: turned(text, n, v) } }) })),
+    ...numbersOfConfig(more).map((n) => ({ n, of: (v) => ({ ...g, model: { ...g.model, constants: turned(more, n, v).slice(HEAD.length) } }) }))];
+}
+/** The game but for the number of this name, to tell whether it is still the one that was compared. */
+const rest = (name) => { const one = numbers().find(({ n }) => n.name === name), g = one?.of(0); return g && JSON.stringify([g.files[NAME], g.model]); };
+
+/** Bring the form and the table up to date with the game. */
+function asking() {
+  const all = numbers(), which = $("which"), names = all.map(({ n }) => n.name);
+  $("compare").hidden = !all.length;
+  if ([...which.options].map((o) => o.value).join() !== names.join()) {
+    which.replaceChildren(...names.map((name) => new Option(name)));
+    around();
+  }
+  if (!compared) return;
+  if (compared.rest !== rest(compared.name)) {
+    if (compared.on) checking?.end();
+    compared = null;
+    $("rows").hidden = true;
+    $("tried").textContent = "";
+    around();
+    return;
+  }
+  const now = texts().flatMap((t) => t.find(t.get())).find((n) => n.name === compared.name)?.value;
+  for (const b of $("rows").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.value === now);
+}
+/** From a little below the number that is chosen to a little above it. */
+function around() {
+  const one = numbers().find(({ n }) => n.name === $("which").value);
+  if (!one) return;
+  const { value } = one.n, low = value > 0 ? Math.max(value - 2, 1) : value - 2;
+  [$("least").value, $("most").value] = [low, low + 4];
+}
+$("which").onchange = around;
+
+/** Put a value from the table into the game that is played. */
+async function use(name, value) {
+  for (const text of texts()) {
+    const i = text.find(text.get()).findIndex((n) => n.name === name);
+    if (i < 0) continue;
+    await turn(text, i, value);
+    return knobs();
+  }
+}
+
+$("try").onclick = () => apart($("try"), (text) => ($("tried").textContent = text), "", async (ask) => {
+  const said = $("tried"), name = $("which").value, one = numbers().find(({ n }) => n.name === name);
+  const [a, b] = [$("least"), $("most")].map((i) => i.valueAsNumber), low = Math.min(a, b), high = Math.max(a, b);
+  if (!one || !Number.isInteger(a) || !Number.isInteger(b)) return (said.textContent = "Say from which whole number to which.");
+  if (high - low >= MOST) return (said.textContent = `That is ${high - low + 1} values. Try ${MOST} at most.`);
+  const wins = /^Won\s*==/m.test(Object.values(files()).join("\n")), body = $("rows").tBodies[0], mine = compared = { name, rest: rest(name), on: true };
+  const row = (tag, cells) => { const r = document.createElement("tr"); r.append(...cells.map((c) => { const d = document.createElement(tag); d.append(c); return d; })); return r; };
+  $("rows").tHead.replaceChildren(row("th", [name, "States", ...(wins ? ["Win in", "Traps"] : []), "Ends"]));
+  body.replaceChildren();
+  $("rows").hidden = false;
+  try {
+    for (let v = low; v <= high; v++) {
+      said.textContent = `Trying ${name} = ${v}â€¦`;
+      let cells, why;
+      try {
+        const s = await ask("survey", { game: one.of(v), seconds: EACH });
+        if (s) cells = [s.states.toLocaleString(), ...(wins ? [s.goals ? `${s.soonest}` : "never", share(s.traps, s.states)] : []), s.ends.toLocaleString()];
+        else why = `Too many states to see in ${EACH} seconds.`;
+      } catch (e) {
+        if (!e) throw e;   // stopped
+        why = `Does not work: ${e.message.replace(/^Error: /, "").split("\n").slice(0, 2).join(" ")}`;
+      }
+      const put = Object.assign(document.createElement("button"), { textContent: v, value: v, title: `Play with ${name} = ${v}` });
+      put.onclick = () => use(name, v);
+      const r = row("td", [put, ...(cells ?? [why])]);
+      if (why) r.lastChild.colSpan = wins ? 4 : 2;
+      body.append(r);
+      asking();
+    }
+    said.textContent = `${wins ? "Win in: ticks to the soonest win. Traps: states from which it cannot be won any more. " : ""}Ends: states where nothing can happen any more. Tap a value to play with it.`;
+  } finally {
+    mine.on = false;
+  }
 });
 
 if ($("win")) $("win").onclick = () => apart($("win"), tell, "Looking for the shortest way to winâ€¦", async (ask) => {

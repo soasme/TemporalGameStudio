@@ -1,0 +1,7 @@
+<<"ClearBackground", <<20, 18, 34>>>>
+<<"DrawRectangleRounded", [x |-> 272, y |-> 384, width |-> 96, height |-> 12], 100, 8, "raywhite">>
+<<"DrawCircle", 213, 147, 6, "yellow">>
+<<"DrawCircle", 16, 16, 5, "red">>
+<<"DrawCircle", 34, 16, 5, "red">>
+<<"DrawCircle", 52, 16, 5, "red">>
+<<"DrawTextCentered", "you win! space to play again", 320, 230, 20, "lightgray">>

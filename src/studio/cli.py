@@ -5,13 +5,14 @@ import engine
 import host
 import library
 
-from . import config
+
+from . import config, harness
 from .effects import Stage
 from .errors import explain
 from .files import absolute, base, folder, keys_in, of_game, sources, stem, text
 from .game import KEYS, Game, RandomPlayer
 from .rules import EFFECTS, Nothing, Screen, for_browser
-from .values import StudioError, json, show
+from .values import StudioError, fmt, json, show
 
 VERSION = "0.2.0"
 
@@ -127,10 +128,17 @@ def check(a):
     return status
 
 
+def test(a):
+    """run the tests of a game, or of all in a folder"""
+    return 1 if harness.run(a["game"], a["only"], a["seconds"] or 60, a["workers"] or host.cpus(), a["update"]) else 0
+
+
 def solve(a):
     """find the shortest play that makes the spec's Won true"""
     cfg = a["cfg"] or (None if a["play"] else stem(a["game"]) + ".cfg")
     game = Game(a["game"], cfg)
+    if a["each"]:
+        return solve_each(game, a["seconds"] or 0, a["workers"] or host.cpus())
     print("looking for a win...")
     clock = host.clock()
     states = game.solve(seconds=a["seconds"] or 0, workers=a["workers"] or host.cpus())
@@ -145,6 +153,28 @@ def solve(a):
     print(f"watch it with  tstudio replay {a['game']} {path}")
     if a["replay"]:
         show_trace(a["game"], cfg, states, a["tps"])
+
+
+def solve_each(game, seconds, workers):
+    """Can every start be won? Says how, one line for each; the levels of a game are its starts."""
+    starts, lost, unknown = game.starts(), 0, 0
+    differ = [k for k in starts[0] if any(s[k] != starts[0][k] for s in starts)]
+    tellers = [k for k in differ if len({fmt(s[k]) for s in starts}) == len(starts)][:1] or differ   # one is enough
+    for state in starts:
+        game.jump(state)
+        try:
+            states = game.solve(seconds, workers, here=True)
+        except StudioError as err:
+            if "seconds" not in str(err):
+                raise
+            states = None
+        lost += states == []
+        unknown += states is None
+        print(", ".join([f"{k} = {fmt(state[k])}" for k in tellers] or ["the start"]) + ": "
+              + (f"won in {len(states) - 1} steps" if states else "CANNOT BE WON" if states == [] else f"not found in {seconds} seconds"))
+    print(f"{len(starts)} starts: {len(starts) - lost - unknown} can be won, {lost} cannot"
+          + (f", {unknown} not known" if unknown else ""))
+    return 1 if lost or unknown else 0
 
 
 def replay(a):
@@ -228,7 +258,7 @@ def play_packed(data):
 
 def for_page(game, spec, window):
     """What web/play.js and web/player.js need to know of a game."""
-    files, assets = {"Studio.tla": library.STUDIO}, {}
+    files, assets = dict(library.MODULES), {}
     for f, data in of_game(spec).items():
         if f.endswith((".tla", ".cfg")):
             files[f] = data.decode()
@@ -243,7 +273,7 @@ def page(game):
     data = for_page(game, game.model.spec, game.window)
     data["screen"] = for_browser()
     # The keys it names become buttons on a touch screen.
-    names = keys_in([t for f, t in data["files"].items() if f.endswith(".tla") and f != "Studio.tla"], KEYS)
+    names = keys_in([t for f, t in data["files"].items() if f.endswith(".tla") and f not in library.MODULES], KEYS)
     data["pointer"] = any(k.startswith("mouse") for k in names)
     data["touch"] = [k for k in names if not k.startswith("mouse")]
     title = str(game.window["title"]).replace("&", "&amp;").replace("<", "&lt;")
@@ -267,6 +297,8 @@ OPTIONS = {   # name -> (kind, help)
     "--record": ("FILE", "save every state as a trace"), "--seed": ("N", "make the dice repeatable"),
     "--tps": ("N", "ticks per second"), "--ticks": ("N", "ticks in a run (1000)"), "--runs": ("N", "runs (10)"),
     "--workers": ("N", "processes that check (one per core)"),
+    "--only": ("TEXT", "the tests with this in their name"), "--update": ("", "write the snapshots anew"),
+    "--each": ("", "from every start by itself, such as each level"),
     "--replay": ("", "show what is found, as a game"),
     "--seconds": ("N", "give up after this long"), "--play": ("", "use the constants for playing, not checking"), "--html": ("", "one HTML5 page, not a program"),
     "-o": ("FILE", "the file to write"),
@@ -275,7 +307,8 @@ COMMANDS = {   # name -> (function, arguments, options)
     "new": (new, ["path"], []),
     "run": (run, ["game"], ["--watch", "--record", "--seed", "--tps", "--cfg"]),
     "check": (check, ["game"], ["--replay", "--tps", "--workers", "--cfg"]),
-    "solve": (solve, ["game"], ["--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
+    "test": (test, ["game"], ["--only", "--update", "--seconds", "--workers"]),
+    "solve": (solve, ["game"], ["--each", "--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
     "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),

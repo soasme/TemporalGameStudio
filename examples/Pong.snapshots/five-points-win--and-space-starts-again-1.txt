@@ -1,0 +1,23 @@
+<<"ClearBackground", <<18, 20, 28>>>>
+<<"DrawRectangle", 319, 0, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 24, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 48, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 72, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 96, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 120, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 144, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 168, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 192, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 216, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 240, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 264, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 288, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 312, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 336, 2, 12, <<60, 64, 80>>>>
+<<"DrawRectangle", 319, 360, 2, 12, <<60, 64, 80>>>>
+<<"DrawTextCentered", 5, 160, 20, 40, <<110, 116, 140>>>>
+<<"DrawTextCentered", 4, 480, 20, 40, <<110, 116, 140>>>>
+<<"DrawRectangle", 0, 144, 12, 72, "skyblue">>
+<<"DrawRectangle", 628, 264, 12, 72, "orange">>
+<<"DrawRectangle", 314, 174, 12, 12, "raywhite">>
+<<"DrawTextCentered", "you win!", 320, 300, 20, "raywhite">>

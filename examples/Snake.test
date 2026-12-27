@@ -1,0 +1,51 @@
+test eats and grows
+  given food = <<3, 1>>
+  hold right where food = <<9, 9>>
+  expect Len(snake) = 3
+  expect plays Burst
+  expect draws DrawText("length 3", 6, 3, 20, LIGHTGRAY)
+
+test cannot turn back into its neck
+  hold left 3
+  expect dir = "right"
+  expect snake[1] = <<5, 1>>
+
+test dies on the wall
+  hold up until phase = "dead"
+  expect snake = <<<<2, 1>>, <<1, 1>>>>
+  expect plays Shake
+  wait 5
+  expect phase = "dead"
+  press space
+  expect phase = "play"
+
+test dies on itself
+  given snake = <<<<5, 5>>, <<5, 6>>, <<6, 6>>, <<6, 5>>, <<6, 4>>>>
+  given dir = "up"
+  hold right
+  expect phase = "dead"
+
+\* The tail moves out of the way as the head moves in.
+test may follow its own tail
+  given snake = <<<<5, 5>>, <<5, 6>>, <<6, 6>>, <<6, 5>>>>
+  given dir = "up"
+  given food = <<1, 1>>
+  hold right
+  expect phase = "play"
+
+test the picture
+  given food = <<10, 4>>
+  snapshot
+
+test a board can be filled
+  config Snake.win.cfg
+  can Won
+
+test it never gets shorter
+  config Snake.cfg
+  given snake = <<<<3, 1>>, <<2, 1>>, <<1, 1>>>>
+  given food = <<1, 2>>
+  never Len(snake) = 1
+
+test a monkey
+  play 500

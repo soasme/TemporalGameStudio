@@ -1,0 +1,35 @@
+test a glider glides
+  given running = TRUE
+  wait 4
+  expect alive = {<<c[1] + 1, c[2] + 1>> : c \in Glider}
+
+test a blinker blinks
+  given running = TRUE
+  given alive = {<<4, 5>>, <<5, 5>>, <<6, 5>>}
+  wait
+  expect alive = {<<5, 4>>, <<5, 5>>, <<5, 6>>}
+
+test nothing moves until space
+  wait 10
+  expect alive = Glider
+  press space
+  wait
+  expect alive # Glider
+
+test drawing, rubbing out, clearing
+  press c
+  expect alive = {}
+  click 100 60
+  expect alive = {<<6, 3>>}
+  point 100 60
+  hold mouse_right
+  expect alive = {}
+
+test the world is round
+  given running = TRUE
+  given alive = {<<0, 5>>, <<Cols - 1, 5>>, <<1, 5>>}
+  wait
+  expect alive = {<<0, 4>>, <<0, 5>>, <<0, 6>>}
+
+test a monkey
+  play 200

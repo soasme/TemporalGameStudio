@@ -1,0 +1,27 @@
+test walls stop him
+  press up up up up left left left left left
+  expect man \notin Walls
+
+test he pushes a crate, but not two
+  given man = <<3, 4>>
+  given crates = {<<4, 4>>, <<4, 5>>, <<5, 5>>}
+  press right
+  expect <<5, 4>> \in crates /\ man = <<4, 4>>
+  given man = <<3, 5>>
+  press right
+  expect man = <<3, 5>>
+
+test solved
+  given crates = Goals
+  expect Won
+  expect draws DrawText("solved!  r to play again", 8, Rows * Px + 7, 20, LIME)
+  snapshot
+
+test it can be solved, and in how many steps
+  can Won in 23
+
+test r starts again
+  press right up
+  expect steps = 2
+  press r
+  expect steps = 0 /\ man = <<4, 4>>

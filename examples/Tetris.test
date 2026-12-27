@@ -1,0 +1,53 @@
+test a piece falls, and lands
+  start piece.kind = "O" /\ coming = "I"
+  press space
+  expect piece.kind = "I"
+  expect board[Rows][5] = "O" /\ board[Rows - 1][6] = "O"
+  expect lines = 0
+
+test a full row goes
+  start piece.kind = "I" /\ coming = "O"
+  given board = [board EXCEPT ![Rows] = [c \in 1..Cols |-> IF c \in 4..7 THEN "" ELSE "T"]]
+  press space
+  expect lines = 1
+  expect board = [r \in 1..Rows |-> EmptyRow]
+  expect plays Shake
+  expect plays Burst(<<12, 468>>, 6, GOLD, 200, 500)
+
+test turning four times is not turning at all
+  start piece.kind = "T"
+  given piece = Shift(piece, 0, 5)
+  press up
+  expect piece.cells # Shape["T"]
+  press up up up
+  expect piece.cells = Shape["T"]
+
+test walls hold
+  start piece.kind = "O"
+  press left left left left left left left left
+  expect piece.at[1] = 1
+  press right right right right right right right right right right
+  expect piece.at[1] = Cols - 1
+
+test it falls by itself
+  start piece.kind = "O"
+  wait Gravity
+  expect piece.at[2] = 2
+  hold down 5
+  expect piece.at[2] = 7
+
+test the end, and again
+  start piece.kind = "O" /\ coming = "O"
+  given board = [r \in 1..Rows |-> [c \in 1..Cols |-> IF c > 1 /\ r > 2 THEN "T" ELSE ""]]
+  press space
+  expect phase = "over"
+  snapshot
+  press enter where piece.kind = "I" /\ coming = "I"
+  expect phase = "play" /\ lines = 0
+
+test a row can be made on a small board
+  config Tetris.cfg
+  can lines = 1
+
+test a monkey
+  play 500

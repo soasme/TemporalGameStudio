@@ -1,0 +1,52 @@
+\* Every level can be done, and Best says how fast.
+test level 1
+  config Cavern.cfg
+  start level = 1
+  can Won in Best[level]
+
+test level 2
+  config Cavern.cfg
+  start level = 2
+  can Won in Best[level]
+
+test level 3
+  config Cavern.cfg
+  start level = 3
+  can Won in Best[level]
+
+test level 4
+  config Cavern.cfg
+  start level = 4
+  can Won in Best[level]
+
+test a jump is three tiles high, less if the key is let go
+  hold up until v >= 0
+  expect man.y = Man(1).y - 3 * Tile
+  wait until OnFloor(man, Rock(man))
+  hold up 2
+  wait until v >= 0
+  expect man.y > Man(1).y - 2 * Tile
+
+test spikes send him back
+  given level = 2
+  given gems = {}
+  given man = Rectangle(9 * Tile, 8 * Tile, 3, 3)
+  wait until ticks = 0
+  expect man = Man(2) /\ gems = Gems[2]
+  expect plays Shake
+
+test the door opens when the gems are gone
+  given man = Rectangle(18 * Tile, 8 * Tile - 3, 3, 3)
+  wait 5
+  expect phase = "play"
+  given gems = {}
+  given ticks = 100
+  wait
+  expect phase = "done"
+  snapshot
+  wait
+  press up
+  expect level = 2 /\ phase = "play"
+
+test a monkey
+  play 300

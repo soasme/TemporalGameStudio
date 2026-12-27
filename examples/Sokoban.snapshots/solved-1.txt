@@ -1,0 +1,43 @@
+<<"ClearBackground", <<44, 42, 50>>>>
+<<"DrawRectangle", 0, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 48, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 96, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 144, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 192, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 240, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 0, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 48, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 48, 192, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 48, 240, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 48, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 96, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 96, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 144, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 144, 96, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 144, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 192, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 192, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 240, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 240, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 288, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 288, 240, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 288, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 0, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 48, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 96, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 144, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 192, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 240, 48, 48, <<92, 88, 108>>>>
+<<"DrawRectangle", 336, 288, 48, 48, <<92, 88, 108>>>>
+<<"DrawCircle", 72, 168, 7, "red">>
+<<"DrawCircle", 168, 72, 7, "red">>
+<<"DrawCircle", 264, 168, 7, "red">>
+<<"DrawRectangleRounded", [x |-> 52, y |-> 148, width |-> 40, height |-> 40], 15, 8, "lime">>
+<<"DrawRectangleLines", 59, 155, 26, 26, "darkgreen">>
+<<"DrawRectangleRounded", [x |-> 148, y |-> 52, width |-> 40, height |-> 40], 15, 8, "lime">>
+<<"DrawRectangleLines", 155, 59, 26, 26, "darkgreen">>
+<<"DrawRectangleRounded", [x |-> 244, y |-> 148, width |-> 40, height |-> 40], 15, 8, "lime">>
+<<"DrawRectangleLines", 251, 155, 26, 26, "darkgreen">>
+<<"Smooth", "man", 80, <<<<"DrawCircle", 168, 168, 17, "gold">>, <<"DrawCircle", 162, 165, 3, "black">>, <<"DrawCircle", 174, 165, 3, "black">>>>>>
+<<"DrawText", "solved!  r to play again", 8, 343, 20, "lime">>
+<<"DrawText", 0, 340, 343, 20, "lightgray">>

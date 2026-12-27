@@ -1,0 +1,44 @@
+test the ball rests on the paddle until it is launched
+  hold right 20
+  expect pad = 272 + 20 * (Speed + 2)
+  expect ball = Resting(pad)
+  press space
+  expect phase = "fly"
+  expect ball.dy = -Speed
+
+test a brick breaks
+  given phase = "fly"
+  given ball = [x |-> 100, y |-> Top + Rows * BrickH + 2, dx |-> 5, dy |-> -5]
+  wait
+  expect Cardinality(Wall \ bricks) = 1
+  expect ball.dy = 5
+  expect plays Burst
+
+test missing costs a life
+  press space
+  hold left until phase # "fly"
+  expect lives = Lives - 1
+  expect plays Shake
+
+test the last life
+  given lives = 1
+  given phase = "fly"
+  given ball = [x |-> 5, y |-> 400, dx |-> 5, dy |-> 5]
+  hold right until phase = "lost"
+  press space
+  expect lives = Lives /\ bricks = Wall
+
+test the last brick
+  given bricks = {<<3, 3>>}
+  given phase = "fly"
+  given ball = [x |-> Brick(<<3, 3>>).x + 10, y |-> Brick(<<3, 3>>).y + BrickH + 2, dx |-> 5, dy |-> -5]
+  wait
+  expect phase = "won"
+  snapshot
+
+test a small wall can be cleared
+  config Breakout.cfg
+  can phase = "won"
+
+test a monkey
+  play 400

@@ -1,6 +1,6 @@
 """Write what tstudio carries inside it as modules, for spyc to bundle:
 
-    spy tools/pack.py library       the text of Studio.tla
+    spy tools/pack.py library       the modules a game can extend
     spy tools/pack.py player        the page that `tstudio build --html` fills in
 
 The page is one file that works from a disk or any web site, so the scripts
@@ -74,6 +74,6 @@ def player():
 
 
 if sys.argv[1] == "library":
-    print(f"STUDIO = {text('src/Studio.tla')!r}")
+    print(f"MODULES = {({f'{m}.tla': text(f'src/{m}.tla') for m in ('Studio', 'Grid', 'Physics')})!r}")
 else:
     print(f"PAGE = {player()!r}")

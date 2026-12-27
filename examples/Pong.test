@@ -1,0 +1,50 @@
+test the ball waits for a serve
+  hold up 20
+  expect phase = "serve" /\ ball = Centre(0, 0)
+  expect left = 144 - 20 * Speed
+  press space
+  expect phase = "rally"
+
+test paddles stop at the walls
+  hold up 200
+  expect left = 0
+  hold down 200
+  expect left = H - PaddleH
+
+test the paddle sends the ball back
+  given phase = "rally"
+  given left = 100
+  given ball = [x |-> 14, y |-> 130, dx |-> -5, dy |-> 5]
+  wait
+  expect ball.dx = 5
+  expect plays PlayTone
+  expect plays Burst
+
+test a ball past the paddle is a point for the other side
+  given phase = "rally"
+  given left = 0
+  given ball = [x |-> 14, y |-> 200, dx |-> -5, dy |-> 5]
+  wait until phase # "rally"
+  expect score = <<0, 1>>
+  expect plays Shake
+  expect draws ClearBackground
+
+test five points win, and space starts again
+  given score = <<4, 4>>
+  given phase = "rally"
+  given ball = [x |-> 600, y |-> 10, dx |-> 5, dy |-> -5]
+  given right = 288
+  wait until phase = "over"
+  expect score = <<5, 4>>
+  snapshot
+  press space
+  expect score = <<0, 0>>
+
+test in a small world either side can win, and nobody wins both
+  config Pong.cfg
+  can score[1] = Goal
+  can score[2] = Goal
+  never score[1] = Goal /\ score[2] = Goal
+
+test a monkey
+  play 500

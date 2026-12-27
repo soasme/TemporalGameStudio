@@ -125,7 +125,7 @@ class Game:
 
     # --- winning
     def solve(self, seconds=0, workers=1, here=False, simple=False):
-        """The states of a shortest play that makes Won true, from the start or from here. [] if there is none."""
+        """The states of a shortest play that makes Won true, from any start or from here. [] if there is none."""
         if not self.model.defines("Won"):
             raise StudioError(f"{self.model.name} does not say what winning is: define  Won == ...")
         states = self.model.search([self.state] if here else None, "Won", seconds, workers, simple)
@@ -133,6 +133,12 @@ class Game:
         if states is None:
             raise StudioError(f"no way to win was found in {seconds} seconds")
         return states
+
+    def starts(self):
+        """Every state that Init allows, in order."""
+        states = [s["state"] for s in self.model.load()]
+        self.jump(self.state)
+        return sorted(states, key=lambda s: [(0, v, "") if type(v) is int else (1, 0, fmt(v)) for v in s.values()])
 
     def move(self, step, want):
         """The keys that take the game from a step to the state `want`, as text, with a ? if luck is needed too."""

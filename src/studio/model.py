@@ -34,7 +34,8 @@ from .values import StudioError, items
 
 REGISTER = 7777777
 
-ir.provide("Studio", library.STUDIO)   # so that a spec anywhere can extend it
+for file, source in library.MODULES.items():   # so that a spec anywhere can extend them
+    ir.provide(stem(file), source)
 
 
 def ask(f, *args):
@@ -46,6 +47,8 @@ def ask(f, *args):
 
 
 class Model:
+    goals = 0
+
     def __init__(self, spec, cfg):
         self.spec, self.cfg = absolute(spec), cfg
         if not host.exists(self.spec):
@@ -71,7 +74,14 @@ class Model:
             return op(ir.EQ, [op(ir.PRIME, [v]) if primed else v, value])
 
         ir.module("Play")
-        ir.extends(self.name)
+        if goal and not goal.isalnum():   # an expression: give it a name, in a module between
+            Model.goals += 1
+            between = f"PlayGoal{Model.goals}"
+            ir.provide(between, f"---- MODULE {between} ----\nEXTENDS {self.name}\nPlayWanted ==\n  {goal.strip()}\n====\n")
+            ir.extends(between)
+            goal = "PlayWanted"
+        else:
+            ir.extends(self.name)
         ir.extends("TLC")
         if goal:
             if simple:

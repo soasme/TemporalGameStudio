@@ -53,7 +53,7 @@ install: bin/tstudio
 
 # --- what is bundled
 
-$(B)/gen/library.py: src/Studio.tla tools/pack.py $(SPYC)
+$(B)/gen/library.py: $(wildcard src/*.tla) tools/pack.py $(SPYC)
 	@mkdir -p $(B)/gen
 	$(B)/spy/bin/spy tools/pack.py library > $@.part && mv $@.part $@
 $(B)/gen/player.py: $(wildcard web/*) tools/pack.py $(SPYC) $(B)/vendor/.done

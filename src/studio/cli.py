@@ -304,6 +304,11 @@ def compare(a):
     host.remove(here)
 
 
+def guide(a):
+    """print all that is to be known to write a game, for an assistant to read"""
+    print(library.GUIDE)
+
+
 def levels(a):
     """search all that Init allows for the levels that take longest to win, or as long as you say"""
     cfg, seconds = a["cfg"] or stem(a["game"]) + ".cfg", a["seconds"] or 0
@@ -573,6 +578,7 @@ COMMANDS = {   # name -> (function, arguments, options)
     "explore": (explore, ["game"], ["--goal", "--seconds", "--workers", "--cfg"]),
     "levels": (levels, ["game"], ["--within", "--best", "--seed", "--goal", "--seconds", "--workers", "--cfg"]),
     "compare": (compare, ["game", "changes..."], ["--show", "--runs", "--ticks", "--seed", "--seconds", "--workers", "--cfg"]),
+    "guide": (guide, [], []),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
     "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),
@@ -620,7 +626,7 @@ def parse(argv):
                 raise StudioError(f"{o} needs a number, not {value}")
             value = int(value)
         a[o.strip("-") if o != "-o" else "output"] = value
-    if names[-1].endswith("..."):
+    if names and names[-1].endswith("..."):
         if len(given) < len(names):
             raise StudioError(usage(argv[0]))
         a[names[-1][:-3]], names, given = given[len(names) - 1:], names[:-1], given[:len(names) - 1]

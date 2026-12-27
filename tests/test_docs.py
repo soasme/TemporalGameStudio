@@ -2,7 +2,7 @@
 import host
 import library
 
-from helpers import place, write
+from helpers import fails, place, write
 from studio import cli, tune, harness
 from studio.files import text
 from studio.game import Game, RandomPlayer
@@ -112,3 +112,21 @@ def test_the_example_of_prototyping():
     b = Game(spec).survey("Won")
     assert f"{b.states} states, from 1 start, the furthest {b.deepest} ticks away. {b.steps / b.states:.1f} ways on from each." in page
     assert f"But from {b.traps} states ({100 * b.traps // b.states}%) there is no way to it any more." in page and b.soonest == s.soonest
+
+
+def test_what_the_assistant_is_told():
+    """The mistakes of tools/llms.py are mistakes, and what it says instead is right."""
+    for wrong, right in (("1 + 5 % 2", "1 + (5 % 2)"), ("5 * 8 \\div 10", "(5 * 8) \\div 10"), ("UNION {{1}} \\ {1}", "(UNION {{1}}) \\ {1}"),
+                         ("{1} \\cup {2} \\ {1}", "({1} \\cup {2}) \\ {1}"), ("TRUE /\\ TRUE \\/ FALSE", "TRUE /\\ (TRUE \\/ FALSE)")):
+        fails("precedence conflict", lambda: Game(write(f"VARIABLE n\nInit == n = 0\nNext == n' = n\nDraw == <<>>\nA == {wrong}")))
+        Game(write(f"VARIABLE n\nInit == n = 0\nNext == n' = n\nDraw == <<>>\nA == {right}"))
+    g = Game(write("VARIABLE n\nInit == n = 0\nNext == n' = n\nDraw == <<>>"))
+    assert g.model.eval(g.step, "<<(0 - 7) \\div 2, -7 \\div 2>>") == [-4, -3]
+    told = text("docs/llms.txt")
+    assert len(told) < 60000 and "](" not in told.replace("](_)", ""), len(told)
+    for m in library.MODULES.values():
+        for line in m.split("\n"):
+            head, eq, _ = line.partition(" ==")
+            if eq and head[:1].isalpha() and not head.startswith("LOCAL"):
+                assert f"`{head.strip()}`" in told or f"{head.split('(')[0].strip()}" in told, head
+    assert library.GUIDE == told

@@ -129,6 +129,14 @@ Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each wou
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
+## tstudio guide
+
+```sh
+tstudio guide 
+```
+
+Print all that is to be known to write a game, for an assistant to read.
+
 ## tstudio build
 
 ```sh

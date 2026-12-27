@@ -1,6 +1,7 @@
 """The TLA+ modules that a game can extend, and the pages made from them."""
 import host
 
+import llms
 import reference
 from helpers import fails, place, write
 from studio import cli
@@ -37,6 +38,7 @@ def test_every_operator_is_described_and_shown():
 def test_the_pages_are_up_to_date():
     assert text("docs/reference.md") == reference.reference(), "run  make pictures"
     assert text("docs/commands.md") == reference.commands(), "run  make pictures"
+    assert text("docs/llms.txt") == llms.llms(), "run  make pictures"
 
 
 def test_nothing_moves_through_a_wall():

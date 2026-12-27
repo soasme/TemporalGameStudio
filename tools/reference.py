@@ -104,6 +104,11 @@ def reference():
             + "\n".join(contents) + "\n\n" + "\n".join(body))
 
 
+def colour_names():
+    from studio.rules import PALETTE
+    return list(PALETTE)
+
+
 def colours():
     from studio.rules import PALETTE
     cells = [f"`{n}` " + ("(clear)" if n == "BLANK" else "#%02X%02X%02X" % c[:3]) for n, c in PALETTE.items()]

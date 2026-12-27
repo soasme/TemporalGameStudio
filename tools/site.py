@@ -106,7 +106,7 @@ def playground():
 
 REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"
 PAGES = {"README": "Documentation", "prototyping": "Prototyping", "tutorial": "Tutorial", "templates": "Templates", "guide": "Writing a game",
-         "recipes": "Recipes", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
+         "recipes": "Recipes", "assistant": "With an assistant", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
 
 
 def documentation():
@@ -144,6 +144,7 @@ def main():
     write("CNAME", DOMAIN + "\n")
     write(".nojekyll", "")
 
+    write("llms.txt", host.read("docs/llms.txt"))
     playground()
     documentation()
     games, cards = engine.parse(text("web/games.json")), []

@@ -85,5 +85,6 @@ if sys.argv[1] == "library":
     for f in sorted([a.rpartition("/")[2] for a in sys.argv[2:]]):
         starts.setdefault(f.partition(".")[0], {})[f] = text(f"templates/{f}")
     print(f"TEMPLATES = {starts!r}")
+    print(f"GUIDE = {text('docs/llms.txt')!r}")   # what tstudio guide prints
 else:
     print(f"PAGE = {player()!r}")

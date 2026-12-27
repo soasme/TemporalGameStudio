@@ -124,7 +124,7 @@ test("a hint", async () => {
 
 test("the documentation: links lead somewhere, and names can be found", async () => {
   const page = await open("docs/reference/");
-  const pages = ["", "prototyping/", "tutorial/", "templates/", "guide/", "recipes/", "tla/", "reference/", "testing/", "help/", "commands/"];
+  const pages = ["", "prototyping/", "tutorial/", "templates/", "guide/", "recipes/", "assistant/", "tla/", "reference/", "testing/", "help/", "commands/"];
   const bad = await page.evaluate(async (pages) => {
     const out = [], read = async (u) => { const r = await fetch(u); return r.ok ? r.text() : null; };
     for (const p of pages) {

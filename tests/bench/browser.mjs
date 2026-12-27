@@ -10,7 +10,7 @@ const ticks = Number(process.env.TICKS ?? 150), only = process.env.ONLY?.toLower
 const slugs = JSON.parse(readFileSync(root + "web/games.json", "utf8")).map((g) => g.name.toLowerCase());
 const read = (f) => readFileSync(root + f, "utf8");
 const mid = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1], late = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)];
-const cell = (xs) => `${mid(xs).toFixed(2).padStart(7)} ${late(xs).toFixed(2).padStart(6)}`;
+const cell = (xs) => [Math.min(...xs), mid(xs), late(xs)].map((x) => x.toFixed(1).padStart(5)).join(" ");
 
 /** Play one game in a page of its own. `which` is a template's name, or thousand's files, or nothing for the page's own game. */
 async function times(slug, which, rate) {
@@ -71,12 +71,12 @@ for (const t of await page.evaluate(() => Object.keys(JSON.parse(document.getEle
 await page.context().close();
 all.push(["Thousand", "new/", { tla: read("tests/bench/Thousand.tla"), cfg: read("tests/bench/Thousand.cfg") }]);
 
-console.log(`(ms: the middle, and the slowest of twenty)   ${browser.version()}`);
-console.log(`${"".padEnd(12)} cmds   ${"tick".padEnd(14)}   ${"paint".padEnd(14)}   ${"again".padEnd(14)}   ${"phone: tick".padEnd(14)}   ${"paint".padEnd(14)}   again`);
+console.log(`(ms: the least, the middle, and the slowest of twenty)   ${browser.version()}`);
+console.log(`${"".padEnd(12)} cmds   ${"tick".padEnd(17)}   ${"paint".padEnd(17)}   ${"again".padEnd(17)}   ${"phone: tick".padEnd(17)}   ${"paint".padEnd(17)}   again`);
 for (const [name, slug, which] of all) {
   if (only && !only.includes(name.toLowerCase())) continue;
   const fast = await times(slug, which, 1), slow = await times(slug, which, 4);
-  const none = (xs) => (xs.length ? cell(xs) : "      -      -");
+  const none = (xs) => (xs.length ? cell(xs) : "    -     -     -");
   console.log(`${name.padEnd(12)} ${String(fast.n).padStart(4)} ${[fast, slow].flatMap((t) => [t.tick, t.paint, t.again]).map(none).join("   ")}`);
 }
 await close();

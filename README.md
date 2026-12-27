@@ -234,3 +234,8 @@ make film        # films the examples again, with ffmpeg
 
 In the browser, Manyan and raylib run as WebAssembly, so the games on the site
 are the files in `examples/`, not copies in JavaScript.
+
+## License
+
+[MIT](LICENSE). What is built in has licenses of its own, which the site and `build/` keep beside it:
+Manyan and raylib-wasm (MIT), raylib (zlib), and the fonts STIX Two Text and Fira Code (OFL).

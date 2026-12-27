@@ -56,7 +56,8 @@ apply), has a test, and is in the README.
 ## 4. Speed
 
 - [x] Benchmarks for a tick and a frame (`make bench`)
-- [ ] Watch them in CI
+- [x] Every test in CI, in a browser too
+- [ ] Watch the benchmarks in CI
 - [ ] Draw only what changed
 - [ ] A game with a thousand moving things at 60 frames a second (on a desktop their rules take
       about 10 ms a frame now; the browser has not been measured)

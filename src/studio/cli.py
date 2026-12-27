@@ -71,6 +71,8 @@ def started(template, name):
 def new(a):
     """start a new game: a small one that works, from a template for each kind of game"""
     folder_ = a["path"].rstrip("/")
+    if not folder_:
+        raise StudioError("what is the game to be called? Say  tstudio new mygame")
     word = "".join([c for c in base(absolute(folder_)) if c.isalnum() or c == "_"])
     name = word[:1].upper() + word[1:]
     if not name[:1].isalpha():
@@ -92,8 +94,44 @@ def new(a):
     host.mkdir(folder_)
     for f, source in files.items():
         host.write(f"{folder_}/{f}", source)
-    spec = f"{folder_}/{name}.tla"
-    print(f"created {spec}\n\n  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio test {spec}\n  tstudio build {spec}")
+    print(f"created {folder_}/{name}.tla\n")
+    spec = quoted(f"{folder_}/{name}.tla")
+    print(f"  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio test {spec}\n  tstudio build {spec}")
+
+
+def quoted(path):
+    """A path as a shell wants it."""
+    return path if all(c.isalnum() or c in "/._-+~" for c in path) else "'" + path.replace("'", "'\\''") + "'"
+
+
+def the_game(path):
+    """The .tla file that is meant: by its name, with or without the .tla, or by a folder that has only one."""
+    if host.exists(path):
+        if path.endswith((".cfg", ".test")) and host.exists(stem(path) + ".tla"):
+            raise StudioError(f"{path} is not a game. Its game is {stem(path)}.tla")
+        if not path.endswith(".tla"):
+            raise StudioError(f"{path} is not a game: a game is a .tla file")
+        return path
+    if path and host.exists(path + ".tla"):
+        return path + ".tla"
+    try:
+        inside = sorted([f for f in host.listdir(path or "/nowhere/") if f.endswith(".tla")])
+    except OSError:
+        raise StudioError(f"no such file: {path or '(a name of no letters)'}") from None
+    if len(inside) == 1:
+        return f"{path.rstrip('/')}/{inside[0]}"
+    raise StudioError(f"{path} is a folder, " + (f"with these games: {', '.join(inside)}. Say which" if inside else "and has no .tla file in it"))
+
+
+def checked(a):
+    """The .cfg file to check with: the one that is asked for, or Game.cfg, or what is played with if there is no other.
+    It need not exist: then it is as if it were empty."""
+    if a["cfg"]:
+        if not host.exists(a["cfg"]):
+            raise StudioError(f"no such file: {a['cfg']}")
+        return a["cfg"]
+    cfg = stem(a["game"]) + ".cfg"
+    return cfg if host.exists(cfg) else config.played(a["game"])
 
 
 def kept(store):
@@ -115,7 +153,7 @@ def run(a):
     Window(game, store).play(watch=a["watch"], record=states, tuning=True)
     if a["record"]:
         save(a["record"], a["game"], a["cfg"], states)
-        print(f"recorded {len(states)} states; watch them with  tstudio replay {a['game']} {a['record']}")
+        print(f"recorded {len(states)} states; watch them with  tstudio replay {quoted(a['game'])} {quoted(a['record'])}")
 
 
 def sim(a):
@@ -148,19 +186,23 @@ def sim(a):
 
 def check(a):
     """check every possible play"""
-    cfg = a["cfg"] or stem(a["game"]) + ".cfg"
-    for f in (a["game"], cfg):
-        if not host.exists(f):
-            raise StudioError(f"no such file: {f}")
+    cfg = checked(a)
+    if not host.exists(cfg):
+        print(f"There is no {cfg} to name an invariant, so this only looks for a state in which the rules fail.")
     complete = whole(cfg)
     status, states, _ = engine.check(a["game"], complete, a["workers"] or host.cpus())
     if complete != cfg:
         host.remove(complete)
         host.remove(folder(complete))
+    if status >= 150:   # it did not load: say why as the other commands do
+        try:
+            Game(a["game"], cfg if host.exists(cfg) else None)
+        except StudioError as err:
+            print(f"\n{err}")
     if states:
         trace = stem(cfg) + ".trace"
         save(trace, a["game"], cfg, states)
-        print(f"\nsaved these {len(states)} states; watch them with  tstudio replay {a['game']} {trace}")
+        print(f"\nsaved these {len(states)} states; watch them with  tstudio replay {quoted(a['game'])} {quoted(trace)}")
         if a["replay"]:
             show_trace(a["game"], cfg, states, a["tps"])
     return status
@@ -173,7 +215,7 @@ def test(a):
 
 def whole(cfg):
     """The .cfg file, or a copy that names Init and Next where it leaves them out, as it may."""
-    source = text(cfg)
+    source = text(cfg) if host.exists(cfg) else ""
     if "INIT" in config.tokens(source, cfg) or "SPECIFICATION" in config.tokens(source, cfg):
         return cfg
     copy = f"{host.tempdir()}/{base(cfg)}"
@@ -183,8 +225,8 @@ def whole(cfg):
 
 def solve(a):
     """find the shortest play that makes the spec's Won true"""
-    cfg = a["cfg"] or (None if a["play"] else stem(a["game"]) + ".cfg")
-    game = Game(a["game"], cfg)
+    cfg = None if a["play"] and not a["cfg"] else checked(a)
+    game = Game(a["game"], cfg if cfg and host.exists(cfg) else None)
     if a["each"]:
         return solve_each(game, a["seconds"] or 0, a["workers"] or host.cpus())
     print("looking for a win...")
@@ -198,15 +240,15 @@ def solve(a):
           + (" (? is where the dice must be kind)" if any("?" in m for m in moves) else "") + ":\n  " + " ".join(moves))
     path = (stem(cfg or a["game"]) + ".win").replace(".win.win", ".win") + ".trace"
     save(path, a["game"], cfg, states)
-    print(f"watch it with  tstudio replay {a['game']} {path}")
+    print(f"watch it with  tstudio replay {quoted(a['game'])} {quoted(path)}")
     if a["replay"]:
         show_trace(a["game"], cfg, states, a["tps"])
 
 
 def explore(a):
     """say what is in a game: how large it is, where a player can get stuck, and what never happens"""
-    cfg, seconds = a["cfg"] or stem(a["game"]) + ".cfg", a["seconds"] or 0
-    game = Game(a["game"], cfg)
+    cfg, seconds = checked(a), a["seconds"] or 0
+    game = Game(a["game"], cfg if host.exists(cfg) else None)
     goal = a["goal"] or ("Won" if game.model.defines("Won") else "FALSE")
     clock = host.clock()
     print("looking at every state...")
@@ -284,7 +326,9 @@ def compare(a):
         found = [k for k in known if k[1].name == name]
         if not found:
             raise StudioError(f"{base(spec)} and {base(cfg)} have no number {name}. They have: {', '.join([n.name for _, n in known]) or 'none'}")
-        ways.append((found[0], spread(values, change)))
+        if not numbers(values):
+            raise StudioError(f"{change}? Say  {name}=1..4  or  {name}=2,3,5")
+        ways.append((found[0], numbers(values)))
     game = Game(spec, cfg if host.exists(cfg) else None)
     wins, invariants, show_ = game.model.defines("Won"), game.model.cfg["invariants"], a["show"]
     head = [n.name for (_, n), _ in ways] + ["states", "furthest"] + (["win in", "traps"] if wins else []) + ["ends"] + (["breaks"] if invariants else []) + ([show_] if show_ else [])
@@ -311,13 +355,15 @@ def guide(a):
 
 def levels(a):
     """search all that Init allows for the levels that take longest to win, or as long as you say"""
-    cfg, seconds = a["cfg"] or stem(a["game"]) + ".cfg", a["seconds"] or 0
+    cfg, seconds = checked(a), a["seconds"] or 0
     game = Game(a["game"], cfg if host.exists(cfg) else None)
     if not a["goal"] and not game.model.defines("Won"):
         raise StudioError(f"{game.model.name} does not say what winning is: define  Won == ...")
     low, high = 0, 1 << 30
     if a["within"]:
-        ticks = spread(a["within"], "--within " + a["within"])
+        ticks = numbers(a["within"])
+        if not ticks:
+            raise StudioError(f"--within {a['within']}? Say  --within 8..12")
         low, high = min(ticks), max(ticks)
     found = game.levels(a["goal"] or "Won", seconds, a["workers"] or host.cpus(), a["seed"] or 0)
     if found is None:
@@ -340,16 +386,14 @@ def levels(a):
     print_("  >>")
 
 
-def spread(values, change):
-    """The numbers that  1..4  or  2,3,5  says."""
+def numbers(values):
+    """The numbers that  1..4  or  2,3,5  says; [] if it says none."""
     out = []
     for part in values.split(","):
         a, dots, b = part.partition("..")
         if not tune.whole(a) or (dots and not tune.whole(b)):
-            raise StudioError(f"{change}? Say  Name=1..4  or  Name=2,3,5")
+            return []
         out += range(int(a), int(b) + 1) if dots else [int(a)]
-    if not out:
-        raise StudioError(f"{change} is no number at all")
     return out
 
 
@@ -434,9 +478,15 @@ def solve_each(game, seconds, workers):
 
 def replay(a):
     """watch a trace that check or run --record saved"""
-    trace = engine.parse(text(a["trace"]))
+    source = text(a["trace"])
+    try:
+        trace = engine.parse(source)
+        if type(trace) is not dict or not trace["states"]:
+            raise ValueError
+    except (ValueError, KeyError):
+        raise StudioError(f"{a['trace']} is not a play: those are what check, solve and run --record save") from None
     # Draw a trace with the constants it was made with.
-    cfg = trace["cfg"] and f"{folder(absolute(a['game']))}/{trace['cfg']}"
+    cfg = trace.get("cfg") and f"{folder(absolute(a['game']))}/{trace['cfg']}"
     show_trace(a["game"], a["cfg"] or cfg, trace["states"], a["tps"])
 
 
@@ -625,13 +675,16 @@ def parse(argv):
             if not value.isdigit():
                 raise StudioError(f"{o} needs a number, not {value}")
             value = int(value)
+            if not value and o != "--seed":
+                raise StudioError(f"{o} needs a number above 0")
         a[o.strip("-") if o != "-o" else "output"] = value
     if names and names[-1].endswith("..."):
         if len(given) < len(names):
-            raise StudioError(usage(argv[0]))
+            raise StudioError(("which numbers?" if given else "which game?") + "\n" + usage(argv[0]))
         a[names[-1][:-3]], names, given = given[len(names) - 1:], names[:-1], given[:len(names) - 1]
     if len(given) != len(names):
-        raise StudioError(usage(argv[0]))
+        few = len(given) < len(names)
+        raise StudioError((f"which {names[len(given)]}?" if few else f"{given[len(names)]} is one too many") + "\n" + usage(argv[0]))
     a.update(zip(names, given))
     return f, a
 
@@ -645,6 +698,8 @@ def main(argv):
         if f is None:
             print(a)
             return 0
+        if "game" in a and f is not test:   # which can take a folder
+            a["game"] = the_game(a["game"])
         return f(a) or 0
     except (StudioError, OSError) as err:
         print(f"tstudio: {err}", file=sys.stderr)

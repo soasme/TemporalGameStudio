@@ -104,6 +104,7 @@ def test_markdown():
     same("one *two* **three**\nfour", "<p>one <em>two</em> <b>three</b> four</p>")
     same("[a b](x.md) ![p](q.png) x[1]", '<p><a href="X.MD">a b</a> <img src="Q.PNG" alt="p" loading="lazy"> x[1]</p>')
     same("- a\n  b\n- c", "<ul><li>a b</li><li>c</li></ul>")
+    same("1. a\n   b\n2. *c*\n\n3 of them", "<ol><li>a b</li><li><em>c</em></li></ol>\n<p>3 of them</p>")
     same("| | x |\n|-|-|\n| `a | b` | <<1>> |", '<div class="scroll"><table><thead><tr><th></th><th>x</th></tr></thead><tbody><tr><td><code>a | b</code></td><td>&lt;&lt;1&gt;&gt;</td></tr></tbody></table></div>')
     same("```sh\na < b\n```", '<pre class="listing sh" tabindex="0">a &lt; b</pre>')
     same("    x\n\n    y", '<pre class="listing" tabindex="0">x\n\ny</pre>')

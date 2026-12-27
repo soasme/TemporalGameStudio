@@ -375,11 +375,18 @@ def files(path):
     if path.endswith((".tla", ".test")):
         pairs = [(stem(path) + ".tla", stem(path) + ".test")]
     else:
-        names = sorted([f for f in host.listdir(path) if f.endswith(".test")])
+        if host.exists(path + ".tla"):
+            return files(path + ".tla")
+        try:
+            names = sorted([f for f in host.listdir(path) if f.endswith(".test")])
+        except OSError:
+            raise StudioError(f"{path} is no game, and no folder of games") from None
         pairs = [(f"{path.rstrip('/')}/{stem(f)}.tla", f"{path.rstrip('/')}/{f}") for f in names]
         if not pairs:
             raise StudioError(f"there are no .test files in {path}")
-    for _, tests in pairs:
+    for spec, tests in pairs:
+        if not host.exists(spec):
+            raise StudioError(f"no such file: {spec}")
         if not host.exists(tests):
             raise StudioError(f"no such file: {tests}. A test of a game is written like this:\n\n"
                               "test moves right\n    hold right 10\n    expect x > 0")

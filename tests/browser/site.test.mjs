@@ -45,6 +45,23 @@ test("the front page leads to every game", async () => {
   assert.deepEqual(page.wrong, []);
 });
 
+test("the front page, the games and the rest say what they are when a link is sent, and a wrong address has a page", async () => {
+  const page = await open("404.html");
+  assert.equal(await wide(page), 0);
+  const bad = await page.evaluate(async (pages) => {
+    const out = [];
+    for (const p of pages) {
+      const doc = new DOMParser().parseFromString(await (await fetch("/" + p)).text(), "text/html");
+      const og = (k) => doc.querySelector(`meta[property="og:${k}"]`)?.content ?? "", image = og("image");
+      if (!og("title") || !og("description") || !og("url").endsWith("julin.ai/" + p)) out.push(p + " says too little");
+      if (p !== "play/" && !(image.startsWith("https://temporalgamestudio.julin.ai/") && (await fetch(new URL(image).pathname)).ok)) out.push(`${p}: ${image}`);
+    }
+    return out;
+  }, ["", "new/", "play/", "docs/", "docs/tutorial/", ...GAMES.map((g) => g + "/")]);
+  assert.deepEqual(bad, []);
+  assert.ok(await page.locator("a.cta[href='/new/']").count());
+});
+
 test("keys, pausing, stepping and rewinding", async () => {
   const page = await open("sokoban/");
   await ready(page);

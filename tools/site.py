@@ -40,6 +40,32 @@ def fill(template, **parts):
     return template
 
 
+def quoted(s):
+    """Text for an attribute."""
+    return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+def preview(path, title, say, image="img/templates/platformer.png"):
+    """What a link to the page shows, where one is sent to someone."""
+    tags = {"type": "website", "site_name": "Temporal Game Studio", "url": f"https://{DOMAIN}/{path}", "title": title, "description": say}
+    if image:
+        tags["image"] = f"https://{DOMAIN}/{image}"
+    return "\n".join([f'<meta property="og:{k}" content="{quoted(v)}">' for k, v in tags.items()]
+                     + [f'<meta name="twitter:card" content="{"summary_large_image" if image else "summary"}">'])
+
+
+def opening(source):
+    """The first paragraph of a page of Markdown, without its marks."""
+    lines = source.split("\n")
+    start = next(i for i, x in enumerate(lines) if x[:1].isalpha())
+    words = " ".join(lines[start:lines.index("", start)]).replace("*", "").replace("`", "")
+    while "](" in words:   # a link: keep its words
+        head, _, tail = words.partition("](")
+        at = head.rindex("[")
+        words = head[:at] + head[at + 1:] + tail.partition(")")[2]
+    return words
+
+
 def button(id, label):
     return f'      <button id="{id}">{label}</button>'
 
@@ -86,6 +112,7 @@ def playground():
         f'      <a href="../{o["name"].lower()}/">{o["name"]}</a>' for o in engine.parse(text("web/games.json"))]
     write("new/index.html", fill(
         text("web/play.html"), title="Write a game in TLA+ · Temporal Game Studio", heading="Your own game",
+        preview=preview("new/", "Make a game in your browser", "Write its rules, play it at once, and send it to a friend as a link. Nothing to install."),
         say="Write a game here, and share it as a link.", keys="Whatever your spec asks for",
         swipes="Swipes on the picture are arrows, and a tap is the first other key.",
         checks="The checker plays your game as every possible player at once, looking for one who can break a rule.",
@@ -98,7 +125,7 @@ def playground():
         name=name, json=json(data).replace("</", "<\\/")))
 
     # A page for players, with the game that the link holds.
-    player = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1).replace("{{title}}", "A game", 1)
+    player = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1).replace("{{title}}</title>", "A game</title>\n" + preview("play/", "A game to play", "Somebody made this game, and sent it to you. It plays here, on a phone too.", None), 1)
     player = "".join([line for line in player.splitlines(True) if not any(f"{{{{{n}}}}}" in line for n in ("manyan.wasm", "raylib.wasm", "worker"))])
     data["touch"] = []
     write("play/index.html", player.replace("{{main}}", 'import "../player.js";', 1).replace("{{game}}", json(data).replace("</", "<\\/"), 1))
@@ -107,6 +134,9 @@ def playground():
 REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"
 PAGES = {"README": "Documentation", "prototyping": "Prototyping", "tutorial": "Tutorial", "templates": "Templates", "guide": "Writing a game",
          "recipes": "Recipes", "assistant": "With an assistant", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
+
+SAYS = {"README": "How to make a game by writing its rules: a tutorial, a guide, recipes, and a reference.",
+        "commands": "What tstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim."}
 
 
 def documentation():
@@ -126,9 +156,10 @@ def documentation():
             return REPO + "/" + page[3:] if page.startswith("../") else f"{REPO}/docs/{page}"
         source = text(f"docs/{name}.md")
         others = [f'      <a href="{link(p + ".md") or "./"}"{" aria-current=page" if p == name else ""}>{t}</a>' for p, t in PAGES.items()]
+        say = SAYS.get(name) or opening(source)
         write(f"docs/{'' if home else name + '/'}index.html", fill(
-            text("web/doc.html"), title=title, say=f"{title}: Temporal Game Studio, for games written in TLA+.", up=up, others="\n".join(others),
-            source=f"{REPO}/docs/{name}.md", script=f'<script type="module" src="{up}find.js"></script>\n' if name == "reference" else "",
+            text("web/doc.html"), title=title, say=quoted(say), up=up, others="\n".join(others),
+            source=f"{REPO}/docs/{name}.md", preview=preview(f"docs/{'' if home else name + '/'}", f"{title} · Temporal Game Studio", say), script=f'<script type="module" src="{up}find.js"></script>\n' if name == "reference" else "",
             body=markdown.html(source, link)))
     for f in host.listdir("docs/api"):
         if f.endswith(".png"):
@@ -143,6 +174,7 @@ def main():
     write("notices.txt", "\n\n".join([f"{n}\n\n{text(f'{VENDOR}/{p}')}" for n, p in NOTICES.items()]))
     write("CNAME", DOMAIN + "\n")
     write(".nojekyll", "")
+    write("404.html", host.read("web/404.html"))
 
     write("llms.txt", host.read("docs/llms.txt"))
     playground()
@@ -170,7 +202,8 @@ def main():
             shape=str(window["width"] / window["height"])[:6], others="\n".join(others),
             win_button=button("win", win["label"]) if win else "", hint=button("hint", "Hint") if g.get("hint") else "",
             win_why=f'    <p class="why">{win["why"]}</p>' if win else "",
-            title=f"{name} in TLA+ · Temporal Game Studio", heading=name, checks=CHECKS, share="", cfg="", kinds="", undo="Undo them all",
+            title=f"{name} in TLA+ · Temporal Game Studio", heading=name,
+            preview=preview(f"{slug}/", f"Play {name}", f'{g["say"]} Then change its rules, and go on playing.', f"img/{slug}.gif"), checks=CHECKS, share="", cfg="", kinds="", undo="Undo them all",
             intro="This is the program. Change it, and the game goes on from where it is.",
             more=f'<a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/{name}.tla">{name}.tla on GitHub</a>',
             name=name, json=json(data).replace("</", "<\\/")))
@@ -181,7 +214,8 @@ def main():
     for k in links:
         write(f"img/templates/{k}.png", host.read(f"docs/img/templates/{k}.png"))
     write("index.html", fill(
-        text("web/index.html"), cards="\n".join(cards), kinds="\n".join([f'        <li><a href="{to}">{word}</a></li>' for to, _, word in links.values()]),
+        text("web/index.html"), preview=preview("", "Prototype a game by writing its rules",
+                                                "Say what can happen, and play it at once. Change a rule while you play. Then ask: can it be won, can it be broken, can a player get stuck?"), cards="\n".join(cards), kinds="\n".join([f'        <li><a href="{to}">{word}</a></li>' for to, _, word in links.values()]),
         kindcards="\n".join([f'    <a href="{to}"><img src="img/templates/{k}.png" alt="" loading="lazy">{title}</a>' for k, (to, title, _) in links.items()])))
     print("built site/")
 

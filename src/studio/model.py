@@ -213,6 +213,9 @@ class Model:
         self.build(starts)
         out = ir.explore(folder(self.spec))
         if out:
+            unset = out.partition("The constant parameter ")[2].partition(" is not assigned")[0]
+            if unset:
+                raise StudioError(f"nothing says what the constant {unset} is. Write  CONSTANT {unset} = 1  in {base(stem(self.spec))}.cfg")
             message, place = explain(errors(out) or "manyan could not load the spec", None, sources(self.spec))
             raise StudioError(message, place)
         try:
@@ -236,7 +239,19 @@ class Model:
             return states
         if status in (124, 125):
             return None
-        raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
+        raise self.stopped(out, status)
+
+    def stopped(self, out, status):
+        """The error for a search that came to nothing. What is wrong in PlayGoal is wrong in the --goal."""
+        said, where = errors(out), ir.where()
+        if "Parse Error" in out and " in PlayGoal" in out:
+            return StudioError("the goal is not an expression that can be read")
+        for end in ("\nError: The error occurred when", "\nError: The behavior up to"):   # it broke on the way: only the message
+            if end in out:
+                said = out.partition("\nError: ")[2].partition(end)[0]
+        if where and where[0].startswith("Play"):
+            where = None
+        return StudioError(explain(said, where, sources(self.spec))[0] or f"manyan stopped with exit status {status}")
 
     def survey(self, starts, goal, seconds=0, workers=1):
         """What the graph of every state says, as a Survey; None if time ran out."""
@@ -254,7 +269,7 @@ class Model:
             if status in (124, 125):
                 return None
             if status:
-                raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
+                raise self.stopped(out, status)
             return read(file)
         finally:
             if host.exists(file):
@@ -311,4 +326,4 @@ NOISE = ("manyan version", "Parsing file", "Semantic ", "Starting", "Finished", 
 def errors(out):
     """The useful part of a report on a model that does not load."""
     lines = {x: 0 for x in out.split("\n") if x.strip() and not x.startswith(NOISE)}
-    return "\n".join(list(lines)[:12])
+    return "\n".join(list(lines)[:12]).removeprefix("Error: ")

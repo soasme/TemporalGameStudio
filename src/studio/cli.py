@@ -6,17 +6,18 @@ import host
 import library
 
 
-from . import config, harness
+from . import config, harness, tune
 from .branches import Probes, clipped
 from .effects import Stage
 from .errors import explain
 from .files import absolute, base, folder, keys_in, of_game, sources, stem, text
-from .game import KEYS, Game, RandomPlayer
+from .game import KEYS, Dice, Game, RandomPlayer
 from .model import errors
 from .rules import EFFECTS, Nothing, Screen, for_browser
 from .values import StudioError, fmt, json, show
 
 VERSION = "0.2.0"
+print_ = print   # which a test can listen to
 
 TEMPLATE = r'''------------------------------ MODULE {name} ------------------------------
 EXTENDS Studio
@@ -109,9 +110,9 @@ def run(a):
     store = store_of(stem(base(a["game"])))
     game = Game(a["game"], a["cfg"], a["seed"], kept(store))
     if a["tps"]:
-        game.window["tps"] = a["tps"]
+        game.tps = game.window["tps"] = a["tps"]
     states = [] if a["record"] else None
-    Window(game, store).play(watch=a["watch"], record=states)
+    Window(game, store).play(watch=a["watch"], record=states, tuning=True)
     if a["record"]:
         save(a["record"], a["game"], a["cfg"], states)
         print(f"recorded {len(states)} states; watch them with  tstudio replay {a['game']} {a['record']}")
@@ -271,6 +272,108 @@ def print_branches(found, never, whose="any play"):
         print(f"\nEvery IF of the rules goes both ways in {whose}.")
 
 
+def compare(a):
+    """try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like"""
+    spec, seconds, workers = a["game"], a["seconds"] or 60, a["workers"] or host.cpus()
+    cfg = a["cfg"] or stem(spec) + ".cfg"
+    texts = [text(spec), text(cfg) if host.exists(cfg) else ""]
+    known = [(0, n) for n in tune.numbers(texts[0])] + [(1, n) for n in tune.config_numbers(texts[1])]
+    ways = []
+    for change in a["changes"]:
+        name, eq, values = change.partition("=")
+        found = [k for k in known if k[1].name == name]
+        if not found:
+            raise StudioError(f"{base(spec)} and {base(cfg)} have no number {name}. They have: {', '.join([n.name for _, n in known]) or 'none'}")
+        ways.append((found[0], spread(values, change)))
+    game = Game(spec, cfg if host.exists(cfg) else None)
+    wins, invariants, show_ = game.model.defines("Won"), game.model.cfg["invariants"], a["show"]
+    head = [n.name for (_, n), _ in ways] + ["states", "furthest"] + (["win in", "traps"] if wins else []) + ["ends"] + (["breaks"] if invariants else []) + ([show_] if show_ else [])
+    rows, here = [head], host.tempdir()
+    for values in product([v for _, v in ways]):
+        new = list(texts)
+        for (file, n), v in sorted([(w, v) for (w, _), v in zip(ways, values)], key=lambda x: -x[0][1].at):
+            new[file] = tune.turned(new[file], n, v)
+        for path, source in sources(spec).items():
+            host.write(f"{here}/{base(path)}", source)
+        host.write(f"{here}/{base(spec)}", new[0])
+        host.write(f"{here}/{stem(base(spec))}.cfg", new[1])
+        rows.append([str(v) for v in values] + judge(f"{here}/{base(spec)}", wins, invariants, show_, a, seconds, workers))
+        show_row(rows, len(rows) - 1)
+    for f in host.listdir(here):
+        host.remove(f"{here}/{f}")
+    host.remove(here)
+
+
+def spread(values, change):
+    """The numbers that  1..4  or  2,3,5  says."""
+    out = []
+    for part in values.split(","):
+        a, dots, b = part.partition("..")
+        if not tune.whole(a) or (dots and not tune.whole(b)):
+            raise StudioError(f"{change}? Say  Name=1..4  or  Name=2,3,5")
+        out += range(int(a), int(b) + 1) if dots else [int(a)]
+    if not out:
+        raise StudioError(f"{change} is no number at all")
+    return out
+
+
+def product(lists):
+    out = [[]]
+    for values in lists:
+        out = [way + [v] for way in out for v in values]
+    return out
+
+
+def show_row(rows, i):
+    """A row of the table, as wide as the longest of what can come."""
+    wide = [max(len(h), 9 if k and h in ("states", "breaks") else 5) for k, h in enumerate(rows[0])]
+    if i == 1:
+        print_("  ".join([h.rjust(w) for h, w in zip(rows[0], wide)]))
+    print_("  ".join([c.rjust(w) for c, w in zip(rows[i], wide)]) + ("  " + rows[i][len(wide)] if len(rows[i]) > len(wide) else ""))
+
+
+def judge(spec, wins, invariants, expr, a, seconds, workers):
+    """The columns of compare for one game."""
+    cfg = stem(spec) + ".cfg"
+    blank = ["-"] * (3 + 2 * wins + bool(invariants) + bool(expr))
+    try:
+        game = Game(spec, cfg)
+        s = game.survey("Won" if wins else "FALSE", seconds, workers)
+        if s is None:
+            out = blank[:3 + 2 * wins]
+            out[0] = "too many"
+        else:
+            out = [f"{s.states:,}", str(s.deepest)] + ([str(s.soonest) if s.goals else "never", f"{100 * s.traps // s.states}%"] if wins else []) + [f"{s.ends:,}"]
+        if invariants:
+            complete = whole(cfg)
+            status, report = engine.report(spec, complete, seconds)
+            if complete != cfg:
+                host.remove(complete)
+                host.remove(folder(complete))
+            said = report.partition("Invariant ")[2].partition(" is violated")[0] if status == 12 else ""
+            out.append(said or ("-" if status == 0 else "?"))
+        if expr:
+            out.append(average(game, expr, a["runs"] or 20, a["ticks"] or 200, a["seed"] or 1))
+        return out
+    except StudioError as err:
+        return blank + ["does not work: " + str(err).split("\n")[0]]
+
+
+def average(game, expr, runs, ticks, seed):
+    """What the expression is on average after some random plays."""
+    total, game.dice, player = 0, Dice(seed), RandomPlayer(seed)
+    for _ in range(runs):
+        game.start()
+        for _ in range(ticks):
+            game.tick(**player())
+        v = game.model.eval(game.step, expr)
+        if type(v) not in (int, bool):
+            raise StudioError(f"--show needs a number, or TRUE or FALSE, not {fmt(v)}")
+        total += int(v)
+    tenths = (10 * total + runs // 2) // runs
+    return f"{tenths // 10}.{tenths % 10}"
+
+
 def solve_each(game, seconds, workers):
     """Can every start be won? Says how, one line for each; the levels of a game are its starts."""
     starts, lost, unknown = game.starts(), 0, 0
@@ -423,6 +526,7 @@ OPTIONS = {   # name -> (kind, help)
     "--goal": ("EXPR", "what to reach, instead of Won"),
     "--coverage": ("", "say which IFs of the spec the tests take only one way"),
     "--template": ("NAME", "what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story"),
+    "--show": ("EXPR", "also this expression, on average at the end of random plays"),
     "--each": ("", "from every start by itself, such as each level"),
     "--replay": ("", "show what is found, as a game"),
     "--seconds": ("N", "give up after this long"), "--play": ("", "use the constants for playing, not checking"), "--html": ("", "one HTML5 page, not a program"),
@@ -435,6 +539,7 @@ COMMANDS = {   # name -> (function, arguments, options)
     "test": (test, ["game"], ["--only", "--update", "--coverage", "--seconds", "--workers"]),
     "solve": (solve, ["game"], ["--each", "--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
     "explore": (explore, ["game"], ["--goal", "--seconds", "--workers", "--cfg"]),
+    "compare": (compare, ["game", "changes..."], ["--show", "--runs", "--ticks", "--seed", "--seconds", "--workers", "--cfg"]),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
     "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),
@@ -482,6 +587,10 @@ def parse(argv):
                 raise StudioError(f"{o} needs a number, not {value}")
             value = int(value)
         a[o.strip("-") if o != "-o" else "output"] = value
+    if names[-1].endswith("..."):
+        if len(given) < len(names):
+            raise StudioError(usage(argv[0]))
+        a[names[-1][:-3]], names, given = given[len(names) - 1:], names[:-1], given[:len(names) - 1]
     if len(given) != len(names):
         raise StudioError(usage(argv[0]))
     a.update(zip(names, given))

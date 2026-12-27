@@ -59,7 +59,9 @@ class Game:
     def __init__(self, spec, cfg=None, seed=None, kept=None):
         if cfg and not host.exists(cfg):
             raise StudioError(f"no such file: {cfg}")
-        self.model = Model(spec, config.read(cfg) if cfg else config.for_play(spec))
+        self.tps = None   # instead of what Window says
+        self.cfg = cfg   # None: the one for playing, if there is one
+        self.model = Model(spec, self.config(spec))
         if not self.model.defines("Draw"):
             raise StudioError(f"{spec} does not define Draw")
         self.dice = Dice(seed)
@@ -67,10 +69,20 @@ class Game:
         self.keys = keys_in(sources(self.model.spec).values(), KEYS)   # that the spec names
         self.step = None
         self.start()
+        self.look()
+
+    def config(self, spec):
+        return config.read(self.cfg) if self.cfg else config.for_play(spec)
+
+    def look(self):
+        """What Window says."""
         self.window = {"title": self.model.name, "width": 640, "height": 480, "fps": 60}
         if self.model.defines("Window"):
             self.window.update(self.model.eval(self.step, "Window"))
-        self.window.setdefault("tps", self.window["fps"])
+        for k in ("width", "height", "fps", "tps"):
+            if k in self.window and not (type(self.window[k]) is int and self.window[k] > 0):
+                raise StudioError(f"Window: {k} is to be a number from 1, not {fmt(self.window[k])}")
+        self.window["tps"] = self.tps or self.window.get("tps", self.window["fps"])
 
     @property
     def state(self):
@@ -145,9 +157,11 @@ class Game:
         return [] if type(said) is int else self.commands(said)   # a number: no step yet
 
     def reload(self, state):
-        """Pick up an edited spec, keeping the values of the variables it still has."""
+        """Pick up an edited spec or .cfg, keeping the values of the variables it still has."""
+        self.model.cfg = self.config(self.model.spec)
         self.start()
         self.jump({k: state.get(k, v) for k, v in self.state.items()})
+        self.look()
 
     # --- winning
     def solve(self, seconds=0, workers=1, here=False, simple=False):

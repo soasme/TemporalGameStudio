@@ -65,10 +65,13 @@ apply), has a test, and is in the README.
 
 - [x] **3D**: cameras, shaded solids, models, billboards, first person
 - [x] A game to start from for each kind (`tstudio new --template`), in the playground too
-- [ ] Ask from the playground: tests, traps and what never happens, without installing
+- [x] Traps and dead ends from the playground, without installing
+- [ ] Tests and what never happens from the playground
 - [ ] Share a prototype as a page for players, not only as a link to its spec
 - [ ] Notes from players: a link that brings back the play that they had
-- [ ] Turn numbers into sliders while you play, and keep the ones that feel right
+- [x] Turn numbers while you play (sliders, or F8), and keep the ones that feel right
+- [x] `tstudio compare`: a game with other numbers, side by side: can it be won, how soon, how many traps
+- [ ] Pictures drawn in the spec, as text, so that a sprite needs no other program
 
 ## Not planned
 

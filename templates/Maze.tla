@@ -17,6 +17,7 @@ Level == <<
 VARIABLES at, facing, key, out
 vars == <<at, facing, key, out>>
 
+Lens   == 65         \* degrees: more is wider
 Window == [title |-> "Maze", width |-> 640, height |-> 400, tps |-> 30]
 Walls  == CellsWith(Level, {"#"})
 Keys   == CellsWith(Level, {"k"})
@@ -41,7 +42,7 @@ Next ==
 In(c, y) == <<c[1] * 200, y, c[2] * 200>>
 Eyes == LET w == Way[facing]
         IN  Camera3D(<<at[1] * 200 - w[1] * 60, 110, at[2] * 200 - w[2] * 60>>, <<at[1] * 200 + w[1] * 300, 95, at[2] * 200 + w[2] * 300>>,
-                     <<0, 1, 0>>, 65, CAMERA_PERSPECTIVE)
+                     <<0, 1, 0>>, Lens, CAMERA_PERSPECTIVE)
 Paint(c) == IF (c[1] + c[2]) % 2 = 0 THEN <<150, 110, 100>> ELSE <<165, 125, 110>>
 
 Draw == <<

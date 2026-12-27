@@ -91,6 +91,15 @@ FUNCTION(rl_InitWindow) {   /* whether there is a window: without a screen rayli
     canvas = LoadRenderTexture(a[0].i, a[1].i);
     return spy_bool(c, 1);
 }
+FUNCTION(rl_ResizeCanvas) {   /* the game's picture has another size now */
+    (void)closure;
+    Arg a[2];
+    if (args(c, argc, argv, kw, "ii", a)) return NULL;
+    UnloadRenderTexture(canvas);
+    canvas = LoadRenderTexture(a[0].i, a[1].i);
+    if (!IsWindowFullscreen()) SetWindowSize(a[0].i, a[1].i);
+    return spy_none(c);
+}
 DOES(BeginCanvas, "", BeginTextureMode(canvas))
 FUNCTION(rl_EndCanvas) {   /* EndCanvas(x, y, width, height): show it in that part of the window */
     (void)closure;
@@ -421,7 +430,7 @@ DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i])
 
 #define F(name) {#name, rl_##name}
 static const Function functions[] = {
-    F(InitWindow), F(CloseWindow), F(BeginCanvas), F(EndCanvas), F(ToggleFullscreen), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
+    F(InitWindow), F(ResizeCanvas), F(CloseWindow), F(BeginCanvas), F(EndCanvas), F(ToggleFullscreen), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
     F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(ImageDifference), F(IsKeyDown),
     F(IsKeyPressed), F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable),
     F(IsGamepadButtonDown), F(GetGamepadAxisMovement), F(GetMouseX), F(GetMouseY), F(ClearBackground), F(BeginMode2D),

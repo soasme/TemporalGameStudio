@@ -124,3 +124,15 @@ test("a .cfg may leave out Init and Next, and a CONSTRAINT bounds a search", asy
   const endless = COUNTER.replace("(n + 1) % 5", "n + 1").replace("Won == n = 3", "Won == n = -1") + "\nFew == n < 9";
   assert.deepEqual(await ask("solve", { game: game(endless, { constraints: ["Few"] }) }), []);
 });
+
+test("what is in a game", async () => {
+  const rules = `VARIABLE n
+Init == n = 0
+Next == \\E k \\in KeysPressed({"left", "right"}) : n' = IF n = 0 THEN IF "left" \\in k THEN 10 ELSE IF "right" \\in k THEN 1 ELSE 0 ELSE IF n \\in 1..2 THEN n + 1 ELSE n
+Draw == <<>>
+Won == n = 3`;
+  const s = await ask("survey", { game: game(rules) });
+  assert.deepEqual(s, { states: 5, starts: 1, steps: 4, deepest: 3, goals: 1, soonest: 3, traps: 1, trap: [{ n: 0 }, { n: 10 }], ends: 1, end: [{ n: 0 }, { n: 10 }], wins: true });
+  assert.equal((await ask("survey", { game: game(rules.replace("Won ==", "Lost ==")) })).wins, false);
+  await assert.rejects(ask("survey", { game: game(rules.replace("n + 1", "nope")) }), /line 5: there is no operator called nope/);
+});

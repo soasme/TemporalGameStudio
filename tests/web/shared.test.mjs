@@ -5,6 +5,7 @@ import test from "node:test";
 import { Stage } from "../../site/effects.js";
 import { keysOf } from "../../site/runtime.js";
 import { synthesize } from "../../site/sound.js";
+import { numbersOf, numbersOfConfig } from "../../web/tune.js";
 import { KEYS, worker } from "./worker.mjs";
 
 const data = JSON.parse(readFileSync(new URL("../shared.json", import.meta.url), "utf8"));
@@ -68,6 +69,11 @@ test("fmt and flatten, through the worker", async () => {
     if (typeof want === "string") await assert.rejects(load, (e) => e.message.includes(want), want);
     else assert.deepEqual((await load).frame, want);
   }
+});
+
+test("numbers to turn", () => {
+  for (const [source, want] of data.numbers) assert.deepEqual(numbersOf(source).map((n) => [n.name, n.value, n.at, n.end, n.about]), want);
+  for (const [source, want] of data["config numbers"]) assert.deepEqual(numbersOfConfig(source).map((n) => [n.name, n.value, n.at, n.end]), want);
 });
 
 function game(body, model = {}) {

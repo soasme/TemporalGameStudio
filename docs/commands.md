@@ -93,6 +93,24 @@ Say what is in a game: how large it is, where a player can get stuck, and what n
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
+## tstudio compare
+
+```sh
+tstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
+```
+
+Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like.
+
+| Option | |
+|-|-|
+| `--show EXPR` | also this expression, on average at the end of random plays |
+| `--runs N` | runs (10) |
+| `--ticks N` | ticks in a run (1000) |
+| `--seed N` | make the dice repeatable |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
 ## tstudio build
 
 ```sh

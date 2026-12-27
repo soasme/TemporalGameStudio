@@ -61,7 +61,7 @@ $(B)/gen/player.py: $(wildcard web/*) tools/pack.py $(SPYC) $(B)/vendor/.done
 	$(B)/spy/bin/spy tools/pack.py player > $@.part && mv $@.part $@
 
 # --- what is fetched: $(call fetch,url,checksum,file)
-fetch = mkdir -p $(dir $(3)) && curl -sSfL -o $(3).part $(1) && echo "$(2)  $(3).part" | $(SHA) -c - >/dev/null && mv $(3).part $(3)
+fetch = mkdir -p $(dir $(3)) && curl -sSfL --retry 5 -o $(3).part $(1) && echo "$(2)  $(3).part" | $(SHA) -c - >/dev/null && mv $(3).part $(3)
 
 $(SPYC):
 	$(call fetch,https://github.com/soasme/small-python/archive/refs/tags/v$(SPY).tar.gz,$(SPY_SHA),$(B)/get/spy.tgz)
@@ -73,8 +73,8 @@ RAW = https://raw.githubusercontent.com/soasme/manyan/v$(MANYAN)
 $(B)/manyan/.done:
 	$(call fetch,$(RAW)/manyan.c,$(MANYAN_SHA),$(B)/manyan/manyan.c)
 	$(call fetch,$(RAW)/manyan-std.c,$(MANYAN_STD_SHA),$(B)/manyan/manyan-std.c)
-	curl -sSfL -o $(B)/manyan/manyan.h $(RAW)/manyan.h
-	curl -sSfL -o $(B)/manyan/manyan-std.h $(RAW)/manyan-std.h
+	curl -sSfL --retry 5 -o $(B)/manyan/manyan.h $(RAW)/manyan.h
+	curl -sSfL --retry 5 -o $(B)/manyan/manyan-std.h $(RAW)/manyan-std.h
 	touch $@
 $(B)/manyan.o: $(B)/manyan/.done
 	$(CC) $(CFLAGS) -DMANYAN_NO_MAIN -c $(B)/manyan/manyan.c -o $(B)/manyan-1.o

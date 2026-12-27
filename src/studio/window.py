@@ -3,7 +3,8 @@ import host
 import raylib as rl
 
 from .errors import explain
-from .files import folder, sources
+from . import config, tune
+from .files import folder, sources, text
 from .effects import Stage
 from .rules import EFFECTS, Screen
 from .values import StudioError, json, show
@@ -28,8 +29,9 @@ def gamepad():
     return down
 
 
-HELP = "F1 state  F2 pause  F3 step  F4 rewind  F5 restart  F6 hint  F7 mute  F11 full"
-F1, F2, F3, F4, F5, F6, F7, F11 = 290, 291, 292, 293, 294, 295, 296, 300
+HELP = "F1 state  F2 pause  F3 step  F4 rewind  F5 restart  F6 hint  F7 mute  F8 tune  F11 full"
+F1, F2, F3, F4, F5, F6, F7, F8, F11 = 290, 291, 292, 293, 294, 295, 296, 297, 300
+MINUS, EQUAL, KP_MINUS, KP_PLUS = 45, 61, 333, 334
 
 
 def wrap(line, width):
@@ -63,6 +65,7 @@ class Window:
         self.clock = host.clock   # that effects and animations go by
         self.problem = None  # (heading, details), shown over a stopped game
         self.hint = ""
+        self.knob = None   # the number that F8 has in hand, by its place in knobs()
 
     def close(self):
         rl.CloseAudioDevice()
@@ -87,6 +90,55 @@ class Window:
                 self.stored = self.game.kept = keep
                 host.mkdir(folder(self.store))
                 host.write(self.store, json(keep))
+
+    # --- tuning
+    def files(self):
+        """The text of all that a game is made of, by path."""
+        cfg = self.game.cfg or config.played(self.game.model.spec)
+        return {**sources(self.game.model.spec), **({cfg: text(cfg)} if host.exists(cfg) else {})}
+
+    def knobs(self):
+        """(path, Number) of every number that can be turned."""
+        spec, cfg = self.game.model.spec, self.game.cfg or config.played(self.game.model.spec)
+        return ([(spec, n) for n in tune.numbers(text(spec))]
+                + ([(cfg, n) for n in tune.config_numbers(text(cfg))] if host.exists(cfg) else []))
+
+    def turn(self):
+        """F8 takes the next number, and - and = change it, in the file that says it."""
+        if rl.IsKeyPressed(F8):
+            self.knob = 0 if self.knob is None else self.knob + 1
+            self.knob = self.knob if self.knob < len(self.knobs()) else None
+        by = sum(d for k, d in ((MINUS, -1), (KP_MINUS, -1), (EQUAL, 1), (KP_PLUS, 1)) if rl.IsKeyPressed(k) or rl.IsKeyPressedRepeat(k))
+        if by and self.knob is not None:
+            path, n = self.knobs()[self.knob]
+            was = text(path)
+            host.write(path, tune.turned(was, n, n.value + by))
+            try:
+                self.renew()
+                self.problem = None
+            except StudioError as err:   # as it was
+                host.write(path, was)
+                self.attempt(self.renew)
+                self.hint = f"{n.name} cannot be {n.value + by}: " + str(err).split("\n")[0]
+            return True
+        return False
+
+    def renew(self):
+        """Go on with the files as they are now."""
+        size = self.game.window["width"], self.game.window["height"]
+        self.game.reload(self.state)
+        w = self.game.window
+        if (w["width"], w["height"]) != size:
+            rl.ResizeCanvas(w["width"], w["height"])
+            self.stage = Stage(w["width"], w["height"])
+        self.refresh()
+
+    def tuner(self):
+        """The numbers, with the one in hand marked."""
+        lines = []
+        for i, (_, n) in enumerate(self.knobs()):
+            lines.append(f"{'>' if i == self.knob else ' '} {n.name} = {n.value}" + (f"   {n.about}" if n.about else ""))
+        return "\n".join(lines)
 
     # --- input
     def poll(self):
@@ -151,6 +203,8 @@ class Window:
         w, h = rl.GetScreenWidth(), rl.GetScreenHeight()
         if self.debug:
             self.panel("State", show(self.state), (0, 0, 0, 190))
+        elif self.knob is not None:
+            self.panel("Tune:  F8 next   - less   = more", self.tuner(), (23, 32, 92, 190))
         if self.problem:
             self.panel(*self.problem, (120, 10, 20, 225))
         status = status or self.hint
@@ -192,24 +246,26 @@ class Window:
             else:
                 self.ray.run(cmd)
 
-    def play(self, watch=False, record=None):
-        """The game loop. `record`, if given, is a list that collects every state."""
+    def play(self, watch=False, record=None, tuning=False):
+        """The game loop. `record`, if given, is a list that collects every state. `tuning` lets F8 change the files."""
         g = self.game
-        tps = g.window["tps"]
         past = []  # (state, frame), a minute of them: states never change, so rewinding is just a list
         rewound = False
-        owed, seen = 0.0, sources(g.model.spec)
+        owed, seen = 0.0, self.files() if watch else None
 
         self.attempt(self.refresh)
         if record is not None:
             record.append(self.state)
         while not rl.WindowShouldClose():
             self.poll()
+            tps = g.window["tps"]
+            if tuning and self.turn():
+                seen, rewound = self.files() if watch else None, False
             if watch:
-                now = sources(g.model.spec)
+                now = self.files()
                 if now != seen:
                     seen, self.problem, rewound = now, None, False
-                    self.attempt(lambda: (g.reload(self.state), self.refresh()))
+                    self.attempt(self.renew)
                     if not self.problem:
                         print("reloaded")
             if rl.IsKeyPressed(F1):

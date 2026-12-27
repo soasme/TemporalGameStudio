@@ -18,7 +18,7 @@ from studio.values import json
 
 DOMAIN = "temporalgamestudio.julin.ai"
 VENDOR = "build/vendor"
-COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
+COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "graph.js", "tune.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
           "vendor/manyan/manyan.mjs": f"{VENDOR}/manyan/manyan.mjs",
           "vendor/manyan/manyan.wasm": f"{VENDOR}/manyan/manyan.wasm",
           **{f"vendor/raylib/{f}": f"{VENDOR}/raylib/{f}"

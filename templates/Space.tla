@@ -15,6 +15,8 @@ Level == <<
 VARIABLES ball, stars
 vars == <<ball, stars>>
 
+High   == 700        \* the camera, over the ball
+Lens   == 45         \* degrees: more is wider
 Window == [title |-> "Space", width |-> 640, height |-> 400, tps |-> 8]
 Walls  == CellsWith(Level, {"#"})
 Won    == stars = {}
@@ -32,7 +34,7 @@ Next ==
 
 \* A cell is 100 by 100 on the ground: x goes right, y goes up, z comes towards you.
 At(c, y) == <<c[1] * 100, y, c[2] * 100>>
-Camera   == Camera3D(Vector3Add(At(ball, 0), <<0, 700, 700>>), At(ball, 0), <<0, 1, 0>>, 45, CAMERA_PERSPECTIVE)
+Camera   == Camera3D(Vector3Add(At(ball, 0), <<0, High, 700>>), At(ball, 0), <<0, 1, 0>>, Lens, CAMERA_PERSPECTIVE)
 
 Draw == <<
     ClearBackground(<<30, 40, 80>>),

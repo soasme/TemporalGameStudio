@@ -19,6 +19,8 @@ VARIABLES man,      \* a rectangle, in units: a cell is 4 by 4
           coins, done
 vars == <<man, v, coins, done>>
 
+Jump   == 6         \* how fast he leaves the ground: 6 is three cells high
+Speed  == 1         \* to the sides, in units a tick
 Cell   == 4
 Zoom   == 8         \* pixels to a unit
 Px     == Cell * Zoom
@@ -34,14 +36,15 @@ Begin == LET r == CellRec(CHOOSE c \in CellsWith(Level, {"@"}) : TRUE, Cell) IN 
 Init  == man = Begin /\ v = 0 /\ coins = CellsWith(Level, {"o"}) /\ done = FALSE
 
 \* The rock near him, and what is outside the level.
-Near == LET reach == Rectangle(man.x - 4, man.y - 4, 11, 11)
+Near == LET far   == Max(Cell, Max(Speed, Jump))
+            reach == Rectangle(man.x - far, man.y - far, 3 + 2 * far, 3 + 2 * far)
         IN  {CellRec(c, Cell) : c \in {c \in CellsUnder(reach, Cell) : c \in Rock \/ c \notin Cells(Cols, Rows)}}
 
 Tick(keys) ==
     LET floor == v >= 0 /\ OnFloor(man, Near)
-        fall  == IF floor THEN IF "up" \in keys THEN -6 ELSE 0        \* a jump is three cells high
+        fall  == IF floor THEN IF "up" \in keys THEN -Jump ELSE 0
                  ELSE Min(6, 1 + IF "up" \in keys THEN v ELSE Max(v, -2))    \* let go, and it is lower
-        dx    == (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0)
+        dx    == Speed * ((IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0))
         to    == Move(man, <<dx, fall \div 2>>, Near)
         under == CellsUnder(to, Cell)
     IN  IF under \cap Spikes # {}
@@ -64,7 +67,7 @@ Draw == <<
     Smooth("man", 50, DrawRectangleRounded(Rectangle(man.x * Zoom, man.y * Zoom, 24, 24), 40, 6, DARKBLUE)),
     IF done THEN DrawTextCentered("there!", (Cols * Px) \div 2, 40, 40, WHITE) ELSE <<>>
   >>
-Sound   == IF coins' # coins THEN PlayTone(990, 80) ELSE IF v' = -6 THEN PlayToneEx("square", 200, 400, 80, 50) ELSE <<>>
+Sound   == IF coins' # coins THEN PlayTone(990, 80) ELSE IF v' = -Jump THEN PlayToneEx("square", 200, 400, 80, 50) ELSE <<>>
 Effects == {Burst(Middle(c), 12, GOLD, 150, 300) : c \in coins \ coins'}
 
 NotInRock == ~Overlaps(man, Near)

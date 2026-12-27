@@ -17,7 +17,7 @@ class Script:
     def __init__(self, frames, before=None):
         self.frames, self.i, self.drawn, self.before, self.now = frames, -1, [], before or {}, []
         self.size, self.mouse = (100, 50), (0, 0)
-        self.codes = {**window.CODES, "F1": 290, "F2": 291, "F3": 292, "F4": 293, "F5": 294, "F6": 295, "F7": 296, "F11": 300}
+        self.codes = {**window.CODES, "F1": 290, "F2": 291, "F3": 292, "F4": 293, "F5": 294, "F6": 295, "F7": 296, "F8": 297, "-": 45, "=": 61, "F11": 300}
 
     def __getattr__(self, name):
         def call(*args):
@@ -162,3 +162,28 @@ def test_the_mouse_in_a_window_of_another_size():
         window.rl.size, window.rl.mouse = (400, 100), (200, 50)
     _, _, ns = play(["", "", ""], spec, before={1: move})
     assert ns[-1] == 50
+
+
+def test_tuning():
+    """F8 takes a number, and - and = change it in its file."""
+    source = SMALL.replace("(n + 1)", "(n + By)").replace("Init ==", "By == 1 \\* a tick\nInit ==").replace("width |-> 100", "width |-> 100 * By")
+    spec = write(source, "INVARIANT Fine")
+    host.write(spec, text(spec).replace("By ==", "Fine == n < 1000\nBy ==", 1))
+    w, rl, states = play(["up", "", "F8", "", "=", "", "=", "up", "F8", "", "-", "", "F8"], spec, tuning=True)
+    assert "By == 3 " in text(spec) and "tps |-> 59" in text(spec), text(spec)
+    assert states[-1] >= 4 and w.game.window["tps"] == 59 and w.knob is None
+    assert ("ResizeCanvas", 300, 50) in [c for f in rl.drawn for c in f]
+    assert "> By = 2   a tick" in rl.texts(5), rl.texts(5)
+
+
+def test_a_number_that_does_not_work_is_put_back():
+    source = SMALL.replace("% 100", "% (100 \\div By)").replace("Init == n = 0", "By == 1\nInit == n = 1 % By")
+    spec = write(source)
+    w, rl, _ = play(["", "F8", "", "-", "", ""], spec, tuning=True)
+    assert "By == 1\n" in text(spec) and w.hint.startswith("By cannot be 0: ") and w.problem is None, (w.hint, w.problem)
+
+
+def test_the_cfg_is_watched_too():
+    spec = write(SMALL.replace("VARIABLE", "CONSTANT By\nVARIABLE").replace("(n + 1)", "(n + By)"), "CONSTANT By = 1")
+    w, rl, states = play(["up", "", "", "", "up", "up"], spec, watch=True, before={2: lambda: host.write(spec.replace(".tla", ".cfg"), "CONSTANT By = 10\nINIT Init\nNEXT Next\n")})
+    assert states[-1] >= 21, states

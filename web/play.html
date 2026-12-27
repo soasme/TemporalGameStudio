@@ -43,6 +43,11 @@
 {{hint}}
     </div>
     <pre id="state" class="listing" tabindex="0" hidden></pre>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec, so what feels right stays.</p>
+      <div id="knobs"></div>
+    </details>
     <p class="keys">{{keys}}.</p>
     <p class="swipes">{{swipes}}</p>
 
@@ -50,9 +55,11 @@
     <p>{{checks}}</p>
     <div class="deck">
       <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
 {{win_button}}
     </div>
     <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
 {{win_why}}
   </section>
 

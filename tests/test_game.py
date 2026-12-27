@@ -2,7 +2,7 @@
 import engine
 import host
 
-from helpers import COUNTER, GAMES, write
+from helpers import COUNTER, GAMES, fails, write
 from studio.game import Dice, Game, RandomPlayer
 from studio.values import fmt, json
 
@@ -102,3 +102,7 @@ def test_functions_over_cells():
     assert len(g.model.eval(g.step, "[c \\in Cells |-> 1]")["#map"]) == 4
     assert dict([(tuple(k), v) for k, v in g.model.eval(g.step, '[Empty EXCEPT ![<<2, 2>>] = "O"]')["#map"]])[2, 2] == "O"
     assert g.draw()[0][1] == {"#map": [[[1, 1], 1], [[1, 2], 1], [[2, 1], 2], [[2, 2], 2]]}
+
+
+def test_a_window_has_a_size():
+    fails("Window: tps is to be a number from 1, not 0", lambda: Game(write(COUNTER + "Window == [tps |-> 0]\n")))

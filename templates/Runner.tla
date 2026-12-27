@@ -10,17 +10,18 @@ VARIABLES y, v,      \* how high, and how fast he rises
 vars == <<y, v, road, run, over>>
 
 Px     == 40
+Jump   == 2          \* how fast he leaves the ground
+Gap    == 3          \* columns that are free after a cactus, or nobody could land
 Window == [title |-> "Runner", width |-> Ahead * Px, height |-> 240, tps |-> 12]
 Won    == run >= Goal
 Flat   == [i \in 1..Ahead |-> 0]
 Init   == y = 0 /\ v = 0 /\ road = Flat /\ run = 0 /\ over = FALSE
 
-\* After a cactus there are always three columns without, or nobody could land.
-Room   == \A i \in Ahead-2..Ahead : road[i] = 0
+Room   == \A i \in Ahead-Gap+1..Ahead : road[i] = 0
 
 Step(keys) ==
     /\ \E new \in IF Room THEN {0, 1} ELSE {0} : road' = Append(Tail(road), new)
-    /\ LET up == IF y = 0 THEN IF "space" \in keys THEN 2 ELSE 0
+    /\ LET up == IF y = 0 THEN IF "space" \in keys THEN Jump ELSE 0
                  ELSE IF v > 0 /\ "space" \in keys THEN v - 1 ELSE Min(v - 1, 0)
        IN  y' = Max(0, y + up) /\ v' = IF y + up <= 0 THEN 0 ELSE up
     /\ over' = (road'[2] = 1 /\ y' = 0)     \* he is in the second column

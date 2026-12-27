@@ -11,11 +11,12 @@ vars == <<ship, shots, rocks, score, lives>>
 
 Px     == 40
 Goal   == 20
+Lives  == 3
 Window == [title |-> "Shooter", width |-> Cols * Px, height |-> Rows * Px, tps |-> 10]
 Won    == score >= Goal
 Over   == Won \/ lives = 0
 
-Init == ship = Cols \div 2 /\ shots = {} /\ rocks = {} /\ score = 0 /\ lives = 3
+Init == ship = Cols \div 2 /\ shots = {} /\ rocks = {} /\ score = 0 /\ lives = Lives
 
 Fly(keys, taps) ==
     LET rise  == {<<s[1], s[2] - 1>> : s \in {s \in shots : s[2] > 0}}
@@ -36,7 +37,7 @@ Next ==
     \E keys \in KeysDown({"left", "right"}), taps \in KeysPressed({"space"}) :
         IF ~Over THEN Fly(keys, taps)
         ELSE /\ "space" \in taps
-             /\ ship' = Cols \div 2 /\ shots' = {} /\ rocks' = {} /\ score' = 0 /\ lives' = 3
+             /\ ship' = Cols \div 2 /\ shots' = {} /\ rocks' = {} /\ score' = 0 /\ lives' = Lives
 
 At(c) == <<c[1] * Px + Px \div 2, c[2] * Px + Px \div 2>>
 Draw == <<
@@ -55,5 +56,5 @@ Effects == << {Burst(At(r), 12, BEIGE, 160, 350) : r \in {r \in rocks : r \in sh
               IF lives' < lives THEN Shake(8, 250) ELSE <<>> >>
 
 InTheWindow == ship \in 0..Cols-1 /\ \A c \in shots \cup rocks : c[1] \in 0..Cols-1 /\ c[2] \in 0..Rows-1
-Fair        == lives \in 0..3
+Fair        == lives \in 0..Lives
 =============================================================================

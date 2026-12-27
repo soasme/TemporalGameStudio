@@ -106,3 +106,26 @@ def test_traces_know_their_constants():
     assert engine.parse(text(f"{here}/a.trace")) == {"cfg": "small/S.cfg", "states": []}
     cli.save(f"{here}/a.trace", f"{here}/small/G.tla", spec[:-4] + ".cfg", [])
     assert engine.parse(text(f"{here}/a.trace"))["cfg"] == "../G.cfg"
+
+
+def test_compare():
+    lines = []
+    spec = write(BOUNDED.replace("Init ==", "To == 4 \\* the goal\nInit ==") + "Won == n = To\nLow == n < 3\n", "INVARIANT Low")
+    before, real = host.read(spec), cli.print_
+    cli.print_ = lines.append
+    try:
+        assert cli.main(["compare", spec, "To=2,4..5,-1", "--show", "n", "--runs", "3"]) == 0
+    finally:
+        cli.print_ = real
+    assert lines[0].split() == "To states furthest win in traps ends breaks n".split()
+    assert [line.split()[:4] for line in lines[1:]] == [["2", "5", "4", "2"], ["4", "5", "4", "4"], ["5", "5", "4", "never"], ["-1", "5", "4", "never"]], lines
+    assert all("Low" in line for line in lines[1:]) and host.read(spec) == before
+    for args in (["To"], ["To=x"], ["To="], ["Nope=1"], []):
+        assert cli.main(["compare", spec, *args]) == 1, args
+    lines.clear()
+    cli.print_ = lines.append
+    try:
+        cli.main(["compare", write("A == 1\nVARIABLE n\nInit == n = 1 \\div A\nNext == n' = n\nDraw == <<>>\n"), "A=0..1"])
+    finally:
+        cli.print_ = real
+    assert "does not work: G.tla, line 5: " in lines[1] and lines[2].split()[:3] == ["1", "1", "0"], lines

@@ -187,3 +187,65 @@ test("every kind of game to start from plays, on the page", { timeout: 200000 },
   await page.waitForFunction(() => /304/.test(document.getElementById("report").textContent));
   assert.deepEqual(page.wrong, []);
 });
+
+/** Put a slider somewhere, as a drag does. */
+const slide = (page, name, to) => page.evaluate(([name, to]) => {
+  const input = [...document.querySelectorAll("#knobs label")].find((l) => l.querySelector("b").textContent === name).querySelector("input");
+  input.max = Math.max(input.max, to);
+  input.value = to;
+  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new Event("change"));
+}, [name, to]);
+
+test("numbers are turned while playing", async () => {
+  const page = await open("new/?template=runner", iphone);
+  await ready(page);
+  await page.tap("#start");
+  await show(page);
+  await until(page, "run = 3");
+  await slide(page, "Jump", 4);
+  await slide(page, "Ahead", 10);
+  await page.waitForFunction(() => document.getElementById("canvas").width === 400);
+  assert.match(await page.inputValue("#spec"), /^Jump   == 4 /m);
+  assert.match(await page.inputValue("#big"), /Ahead = 10/);
+  assert.match(await page.inputValue("#cfg"), /Ahead = 6/, "what is checked stays small");
+  assert.doesNotMatch(await page.textContent("#state"), /run = [012]\n/, "it goes on from where it was");
+  assert.equal(await page.isVisible("#note"), false);
+  await slide(page, "Ahead", 0);   // which does not work
+  await page.waitForFunction(() => /^Ahead = 0 does not work, so it is 10 again/.test(document.getElementById("note").textContent));
+  assert.match(await page.inputValue("#big"), /Ahead = 10/);
+  assert.deepEqual(page.wrong, []);
+});
+
+test("a number that is too much is put back", async () => {
+  const page = await open("new/");
+  await ready(page);
+  await page.fill("#spec", `---- MODULE Mygame ----
+EXTENDS Studio
+VARIABLE n
+Many == 2
+Init == n = Cardinality({s \\in SUBSET (1..Many) : Cardinality(s) = 1})
+Next == n' = n
+Draw == DrawText(n, 0, 0, 20, WHITE)
+====`);
+  await page.fill("#cfg", "");
+  await page.click("#apply");
+  await show(page);
+  await until(page, "n = 2");
+  await slide(page, "Many", 26);
+  await page.waitForFunction(() => /^Many = 26 (makes the game too large|does not work)/.test(document.getElementById("note").textContent), null, { timeout: 15000 });
+  assert.match(await page.inputValue("#spec"), /Many == 2\n/);
+  await slide(page, "Many", 3);
+  await page.waitForFunction(() => document.getElementById("note").hidden);
+});
+
+test("dead ends are found, and shown", async () => {
+  const page = await open("tumble/", iphone);
+  await ready(page);
+  await page.tap("#explore");
+  await page.waitForFunction(() => document.getElementById("explore").textContent !== "Stop", null, { timeout: 60000 });
+  assert.match(await page.textContent("#report"), /^502 states, the furthest 37 ticks away[^]*Won can be reached in 5 ticks\.\nFrom 292 states \(58%\) there is no way to win any more\.[^]*In 292 states nothing can happen/);
+  await page.tap("#ways button");
+  await page.waitForFunction(() => /^After this you cannot win\. State \d+ of/.test(document.getElementById("note").textContent), null, { timeout: 20000 });
+  assert.deepEqual(page.wrong, []);
+});

@@ -7,7 +7,7 @@ answers, the better it is. Here is how to get from an idea to an answer, with an
 
 1. **Say the rule in a sentence.** "You can only move onto tiles of your own colour, and stepping changes your colour."
 2. **Write only what the sentence needs.** Squares and circles will do. No menu, no sound, no levels.
-3. **Play, with `--watch`.** Change numbers while you play. Go back with F4 and try the same moment again.
+3. **Play, and turn the numbers while you do.** F8, or the sliders in the playground. Go back with F4 and try the same moment again.
 4. **Ask.** `explore` says how big the thing is, what the shortest win is, and where it can no longer be won.
 5. **Decide.** Keep the rule, bend it, or throw it away. It took ten minutes.
 
@@ -82,12 +82,46 @@ Two rules tried and judged, in less time than a menu takes elsewhere. Which of t
 
 The first board that we wrote for this page looked fine, and could not be won at all. We would not have known.
 
+## Find the numbers that feel right
+
+Give a name to each number that you wonder about, on a line of its own, and say what it is:
+
+```tla
+Jump   == 6         \* how fast he leaves the ground
+Speed  == 1         \* to the sides, in units a tick
+Window == [title |-> "Mygame", width |-> 640, height |-> 288, tps |-> 20]
+```
+
+Those, `tps`, and the constants of the `.cfg` can be turned while you play. In the [playground](https://temporalgamestudio.julin.ai/new/?template=platformer)
+they are sliders under the game. On your computer, F8 takes the next of them, and - and = change it. The game goes on from where
+it was. What you turn is the text itself, so a number that feels right is already saved. One that does not work is put back, and you are told why.
+
+Your fingers say which numbers feel right. The checker says which are possible:
+
+```sh
+$ tstudio compare Platformer.tla Jump=4..7 Speed=1,2
+ Jump  Speed     states  furthest  win in  traps   ends     breaks
+    4      1        896        40   never   100%      0          -
+    4      2      2,788        48   never   100%      0          -
+    5      1     20,266       112      70     0%      0          -
+    5      2     26,038        64      39     0%      0          -
+    6      1     24,657       113      70     0%      0          -
+    6      2     30,628        63      37     0%      0          -
+    7      1     28,300       113      70     0%      0          -
+    7      2     34,274        64      38     0%      0          -
+```
+
+With a jump of 4 nobody can reach the flag, however well they play, and 7 gives nothing that 6 did not. Each line looked at every play there is.
+*Traps* are the states from which it cannot be won any more, *ends* those where nothing can happen, and *breaks* is
+the invariant that some player can break. `--show score` adds what the score is, on average, after some random plays.
+
 ## What to ask, and when
 
 | You wonder | Ask |
 |---|---|
 | Is this level possible? | `tstudio solve`, with `Won` defined |
 | Are all my levels? | `tstudio solve --each` |
+| Which number is right here? | `tstudio compare Game.tla Jump=4..7`, and `--show` for what a random player gets |
 | Is it too easy? | how long the shortest win is, and how many traps there are: `tstudio explore` |
 | Does this rule ever matter? | `explore` lists the `IF`s that only ever go one way |
 | Can a player break it? | write what must always hold as an invariant, and `tstudio check` |

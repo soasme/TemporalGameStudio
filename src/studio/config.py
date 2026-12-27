@@ -94,14 +94,20 @@ def literal(toks, path):
     raise StudioError(f"{path}: expected a value, found {t or 'the end'}")
 
 
+def played(spec):
+    """The file that says the constants to play with."""
+    play = stem(spec) + ".play.cfg"
+    return play if host.exists(play) else stem(spec) + ".cfg"
+
+
 def for_play(spec):
     """Game.play.cfg if there is one, else Game.cfg.
 
     The model you check is usually smaller than the game you play, so the two
     may give the constants different values. Invariants and the view are shared.
     """
-    small, play = read(stem(spec) + ".cfg"), stem(spec) + ".play.cfg"
-    if not host.exists(play):
+    small, play = read(stem(spec) + ".cfg"), played(spec)
+    if not play.endswith(".play.cfg"):
         return small
     cfg = read(play)
     cfg["invariants"] = cfg["invariants"] or small["invariants"]

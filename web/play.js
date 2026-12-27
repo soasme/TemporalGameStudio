@@ -3,6 +3,7 @@
 import { makeScreen } from "./draw.js";
 import { explain } from "./errors.js";
 import { Input, Kept, Spec, keysOf, tell as write } from "./runtime.js";
+import { numbersOf, numbersOfConfig, rangeOf, turned } from "./tune.js";
 import { mute, playMusic, playSounds, unlockSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,14 @@ function toPlay() {
   return { ...large, invariants: large.invariants.length ? large.invariants : small.invariants, view: large.view || small.view };
 }
 const game = (m = toPlay()) => ({ name: info.name, files: files(), model: m });
+
+/** Where the numbers to turn are written: the spec, and the constants that are played with. */
+const HEAD = "CONSTANTS\n";
+const texts = () => [
+  { find: numbersOf, get: () => spec.value, set: (t) => (spec.value = t) },
+  cfg ? { find: numbersOfConfig, get: () => (big.value.trim() ? big : cfg).value, set: (t) => ((big.value.trim() ? big : cfg).value = t) }
+    : { find: numbersOfConfig, get: () => HEAD + info.model.constants, set: (t) => (info.model.constants = t.slice(HEAD.length)) }];
+const constants = info.model.constants;
 
 /** A .cfg file, as spec.js wants it. */
 function readConfig(text) {
@@ -210,6 +219,7 @@ async function enter(keep) {
   past = [];
   say("");
   if (cfg) input.pad(keysOf(spec.value, info.keyNames));
+  knobs();
   try {
     const v = await live.ask("load", { game: game(), keep, saved: store.saved });
     fit(v.window);
@@ -224,9 +234,76 @@ async function enter(keep) {
 $("apply").onclick = () => enter(film ? undefined : view?.state);
 $("undo").onclick = () => {
   spec.value = info.files[NAME];
+  info.model.constants = constants;
   if (cfg) { cfg.value = info.files[CFG]; big.value = info.big; history.replaceState(null, "", location.pathname + location.search); }
   enter();
 };
+
+// --- tuning: a slider for each number of the game, which changes the text that says it
+
+const PATIENCE = 4000;   // milliseconds for a game to load with a number, before that number is too much
+let known = "";
+
+function knobs() {
+  const all = texts().flatMap((text) => text.find(text.get()).map((n, i) => ({ text, i, n })));
+  const names = all.map(({ n }) => n.name).join();
+  $("tune").hidden = !all.length;
+  const fresh = names !== known;
+  if (fresh) $("knobs").replaceChildren(...all.map(({ text, i, n }) => {
+    const row = document.createElement("label"), name = document.createElement("b"), about = document.createElement("small");
+    const slide = document.createElement("input"), value = document.createElement("output");
+    [name.textContent, about.textContent] = [n.name, n.about];
+    Object.assign(slide, { type: "range", step: 1 });
+    row.append(name, slide, value, about);
+    row.knob = { slide, value };
+    slide.oninput = () => { value.textContent = slide.value; turn(text, i, +slide.value); };
+    slide.onchange = () => $("start").hidden && canvas.focus({ preventScroll: true });   // the arrows play again
+    return row;
+  }));
+  known = names;
+  [...$("knobs").children].forEach(({ knob: { slide, value } }, k) => {
+    const { n } = all[k], [min, max] = rangeOf(n.value);
+    if (fresh || n.value < +slide.min || n.value > +slide.max) [slide.min, slide.max] = [min, max];
+    slide.value = value.textContent = n.value;
+  });
+}
+
+let turning = false, wanted = null;
+/** Write a number, and go on playing with it. */
+async function turn(text, i, to) {
+  wanted = [text, i, to];
+  if (turning) return;
+  turning = true;
+  while (wanted) {
+    const [text, i, to] = wanted, was = text.get();
+    wanted = null;
+    text.set(turned(was, text.find(was)[i], to));
+    await settled();
+    if (film) { film = null; $("start").hidden = true; }
+    busy = true;
+    let late;
+    try {
+      const slow = new Promise((_, no) => { late = setTimeout(() => no(null), PATIENCE); });
+      const v = await Promise.race([slow, live.ask("load", { game: game(), keep: view?.state })]);
+      rewound = false;
+      fit(v.window);
+      if (note.classList.contains("bad") && $("start").hidden) playing = true;   // what had stopped it may be gone
+      say("");
+      show(v);
+      buttons();
+    } catch (e) {
+      const name = text.find(was)[i].name;
+      if (!e) { live.worker.terminate(); live = newSpec(); }
+      text.set(was);
+      knobs();
+      say(`${name} = ${to} ${e ? "does not work" : "makes the game too large to play"}, so it is ${text.find(was)[i].value} again.${e ? "\n" + e.message : ""}`);
+      try { await live.ask("load", { game: game(), keep: view?.state }); } catch (e) { fault(e); }
+    }
+    clearTimeout(late);
+    busy = false;
+  }
+  turning = false;
+}
 
 // --- sharing: the spec, compressed, is the link
 
@@ -302,22 +379,14 @@ async function check(button, { cfg, model, title }) {
   const worker = checking = newSpec();
   const stopped = new Promise((_, reject) => { worker.end = () => { worker.worker.terminate(); reject(null); }; });
   button.textContent = "Stop checking";
-  $("report").hidden = false;
-  $("report").textContent = "Trying every possible player…";
+  tell("Trying every possible player…");
   try {
     const r = await Promise.race([stopped, worker.ask("check", { files: files(), spec: info.name, cfg })]);
     const took = ((performance.now() - clock) / 1000).toFixed(1);
     if (r.status === 0) $("report").textContent = `No player can break it. ${r.distinct.toLocaleString()} states, ${took} seconds.`;
     else if (r.states.length) {
       $("report").textContent = `Found it in ${took} seconds: ${r.violated.join(", ")} is false after ${r.states.length - 1} steps.`;
-      const v = await Promise.race([stopped, worker.ask("frames", { game: game(model), states: r.states })]);
-      await settled();
-      playing = false;
-      $("start").hidden = true;
-      fit(v.window);
-      film = { views: v.views, at: 0, on: true, title };
-      filmTo(0);
-      canvas.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      await watch(r.states, game(model), (op, args) => Promise.race([stopped, worker.ask(op, args)]), title);
     } else $("report").textContent = r.output.trim().split("\n").slice(-12).join("\n");
   } catch (e) {
     $("report").textContent = e ? e.message : "Stopped.";
@@ -347,21 +416,46 @@ async function apart(button, tell, waiting, work) {
   button.textContent = label;
   buttons();
 }
-const tell = (text) => { $("report").hidden = false; $("report").textContent = text; };
+const tell = (text) => { $("report").hidden = false; $("report").textContent = text; $("ways").hidden = true; };
+
+/** Show a play that the checker found. */
+async function watch(states, g, ask, title) {
+  const v = await ask("frames", { game: g, states });
+  await settled();
+  playing = false;
+  $("start").hidden = true;
+  fit(v.window);
+  film = { views: v.views, at: 0, on: true, title };
+  filmTo(0);
+  canvas.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+$("explore").onclick = () => apart($("explore"), tell, "Looking at every state…", async (ask) => {
+  const clock = performance.now(), g = game(cfg ? model() : info.small), s = await ask("survey", { game: g, seconds: 60 });
+  if (!s) return tell("There are too many states to see them all in a minute. Make the world smaller for the checker.");
+  const n = (k, one, many = one + "s") => `${k.toLocaleString()} ${k === 1 ? one : many}`, cut = g.model.constraints?.length ? `, or the ${g.model.constraints.join(" and ")} leaves them out` : "";
+  const out = [`${n(s.states, "state")}, the furthest ${n(s.deepest, "tick")} away. (${((performance.now() - clock) / 1000).toFixed(1)} seconds)`];
+  if (s.wins) out.push(!s.goals ? "Won can never be reached." : `Won can be reached in ${n(s.soonest, "tick")}.\n` + (!s.traps ? "From everywhere there is still a way to win: there are no traps."
+    : `From ${n(s.traps, "state")} (${Math.max(Math.floor(100 * s.traps / s.states), 1)}%) there is no way to win any more${cut}.`));
+  if (s.ends) out.push(`In ${n(s.ends, "state")} nothing can happen any more${cut}.`);
+  else out.push("There is always something that can happen.");
+  tell(out.join("\n\n"));
+  const ways = [[s.goals && s.trap, "Watch the soonest trap", "After this you cannot win."], [s.end, "Watch the soonest end", "After this nothing can happen."]].filter(([way]) => way);
+  $("ways").hidden = !ways.length;
+  $("ways").replaceChildren(...ways.map(([way, label, title]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => apart(b, () => {}, "", (ask) => watch(way, g, ask, title));
+    return b;
+  }));
+});
 
 if ($("win")) $("win").onclick = () => apart($("win"), tell, "Looking for the shortest way to win…", async (ask) => {
   const clock = performance.now(), g = game(info.win?.model ?? (cfg ? model() : info.small));
   const states = await ask("solve", { game: g });
   if (!states.length) return tell("There is no way to win.");
   tell(`Won in ${states.length - 1} steps, found in ${((performance.now() - clock) / 1000).toFixed(1)} seconds.`);
-  const v = await ask("frames", { game: g, states });
-  await settled();
-  playing = false;
-  $("start").hidden = true;
-  fit(v.window);
-  film = { views: v.views, at: 0, on: true, title: "Played by the checker." };
-  filmTo(0);
-  canvas.scrollIntoView({ block: "center" });
+  await watch(states, g, ask, "Played by the checker.");
 });
 
 if ($("hint")) $("hint").onclick = () => apart($("hint"), say, "Thinking…", async (ask) => {
@@ -401,6 +495,7 @@ try {
   const v = await live.ask("load", { game: game(), saved: store.saved });
   fit(v.window);
   show(v);
+  knobs();
   $("start").disabled = false;
   $("start").textContent = "Play";
   requestAnimationFrame(loop);

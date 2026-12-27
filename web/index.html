@@ -46,12 +46,15 @@ Draw == &lt;&lt;
   </div>
   <div>
     <h2>Change it</h2>
-    <p>Save, and the game that you are playing has the new rule. Go back in time and try the same jump again, higher. A mistake is shown with its line.</p>
-<pre class="listing" tabindex="0" aria-label="A mistake, explained">Mygame.tla, line 7: there is no
-operator called sped
+    <p>Slide a number, or write another rule, and the game that you are playing has it. Go back in time and try the same jump again, higher. Then ask which jumps can win:</p>
+<pre class="listing" tabindex="0" aria-label="A platformer with four different jumps, compared">$ tstudio compare Platformer.tla
+    Jump=4..7 Speed=2
 
-  7 |      THEN x + sped ELSE x
-                    ^^^^</pre>
+ Jump   states  win in  traps
+    4    2,788   never   100%
+    5   26,038      39     0%
+    6   30,628      37     0%
+    7   34,274      38     0%</pre>
   </div>
   <div>
     <h2>Question it</h2>

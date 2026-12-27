@@ -15,6 +15,8 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
 
 - **A first version is some fifty lines**, in one file: how it begins, what a tick does, how it looks.
   There are no scenes, components or callbacks to learn, and undo, recording, replay and tests come with it.
+- **Turn the numbers while you play**: sliders in the browser, F8 on your computer. `tstudio compare Game.tla Jump=4..7`
+  then says, for each, whether the game can be won, how soon, and how often a player gets stuck.
 - **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
 - **Hand it to anyone**: one command makes a program, or an HTML5 page that plays on phones.
@@ -88,13 +90,15 @@ tstudio run examples/Tetris.tla
 | `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |
 | `tstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
 | `tstudio explore Game.tla` | say how large a game is, where a player can get stuck, and which rules are never used |
+| `tstudio compare Game.tla Jump=1..4` | try other numbers, and say what each game would be like |
 | `tstudio build Game.tla` | make a program that is the game |
 | `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
 | `tstudio sim Game.tla` | random play with no window, for CI |
 
 While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts,
-F6 gives a hint, F7 mutes, and F11 fills the screen. The window can be any size: the picture is
+F6 gives a hint, F7 mutes, F8 turns a number (`Jump == 6`, on a line of its own) with - and =,
+and F11 fills the screen. The window can be any size: the picture is
 scaled to fit.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.

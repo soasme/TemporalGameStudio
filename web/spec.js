@@ -5,6 +5,7 @@
 
 import createManyan from "./vendor/manyan/manyan.mjs";
 import { explain } from "./errors.js";
+import { survey } from "./graph.js";
 
 const REGISTER = 7777777;
 const FORGET = 600, SLOW = 12, SOONEST = 8;   // see game.py
@@ -284,10 +285,12 @@ async function view(more) {
     violated: step.violated ?? [], ...more };
 }
 
-const windowOf = async () => ({
-  title: game.name, width: 640, height: 480, fps: 60,
-  ...(defines(game.files, "Window") ? await located(() => ask("eval", step.id, "Window"), step.state, "Window") : {}),
-});
+async function windowOf() {
+  const w = { title: game.name, width: 640, height: 480, fps: 60,
+    ...(defines(game.files, "Window") ? await located(() => ask("eval", step.id, "Window"), step.state, "Window") : {}) };
+  for (const k of ["width", "height", "fps", "tps"]) if (k in w && !(Number.isInteger(w[k]) && w[k] > 0)) throw new Error(`Window: ${k} is to be a number from 1, not ${fmt(w[k])}`);
+  return w;
+}
 
 /** Tell the root module what the player is doing. */
 function input(keys, held, tapped, mouse) {
@@ -357,19 +360,43 @@ const ops = {
     throw new Error(errors(r.output));
   },
 
-  /** Model check, as `tstudio check` does. */
-  async check({ files, spec, cfg, options = [] }) {
+  /** What is in the game, as `tstudio explore` says it; null if time runs out. */
+  async survey({ game: g, seconds = 0 }) {
+    game = g;
+    const won = defines(g.files, "Won") ? "Won" : "FALSE", { model } = g;
+    const files = { ...g.files, "Survey.tla": `---- MODULE Survey ----
+EXTENDS ${g.name}
+VARIABLE studio
+SurveyInit == ${model.init} /\\ studio = ${won}
+SurveyNext == ${model.next} /\\ studio' = ${won}${won === "Won" ? "'" : ""}
+====
+`, "Survey.cfg": goalConfig({ model: { ...model, next: "SurveyNext" } }, false).replace("INIT GoalInit", "INIT SurveyInit").replace("INVARIANT GoalNotWon\n", "") };
+    const r = await ops.check({ files, spec: "Survey", cfg: "Survey.cfg", dump: true, options: seconds ? ["-timeout", String(seconds)] : [] });
+    if (r.status === 124 || r.status === 125) return null;
+    if (r.status) throw new SpecError(errors(r.output) || `manyan stopped with exit status ${r.status}`);
+    const s = survey(r.dump);
+    // The states of a way are text: have them as values.
+    const [first] = s.trap || s.end ? await load(g) : [];
+    for (const k of ["trap", "end"]) if (s[k]) s[k] = s[k].map((label) => {
+      const parts = label.split("\n/\\ ").map((p) => p.replace(/^\/\\ /, "")).filter((p) => !p.startsWith("studio = "));
+      return ask("eval", first.id, `[${parts.map((p) => p.replace(" = ", " |-> ")).join(", ")}]`);
+    });
+    return { ...s, wins: won === "Won" };
+  },
+
+  /** Model check, as `tstudio check` does. With `dump`, it gives the graph of the states too. */
+  async check({ files, spec, cfg, options = [], dump = false }) {
     await instance();
     const { FS } = m;
     // A .cfg may leave out Init and Next, as `tstudio check` has it.
     const named = files[cfg].replace(/\\\*.*/g, "").match(/\b(INIT|SPECIFICATION)\b/) ? "" : "\nINIT Init\nNEXT Next\n";
     for (const [f, text] of Object.entries({ ...files, [cfg]: files[cfg] + named })) FS.writeFile("/work/" + f, text);
     const status = attempt(
-      () => m.callMain(["-deadlock", "-noGenerateSpecTE", "-result", "/result.json", ...options, "-config", cfg, spec]),
+      () => m.callMain(["-deadlock", "-noGenerateSpecTE", "-result", "/result.json", ...(dump ? ["-dump", "dot", "/graph.dot"] : []), ...options, "-config", cfg, spec]),
       (s) => s ?? 255);
     const found = FS.analyzePath("/result.json").exists && FS.readFile("/result.json", { encoding: "utf8" });
     const result = found ? JSON.parse(found) : {};
-    return { status, output: output(), states: result.states ?? [], distinct: result.distinct, violated: result.violated ?? [] };
+    return { status, ...(dump && FS.analyzePath("/graph.dot").exists && { dump: FS.readFile("/graph.dot") }), output: output(), states: result.states ?? [], distinct: result.distinct, violated: result.violated ?? [] };
   },
 };
 

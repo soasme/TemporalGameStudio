@@ -3,7 +3,7 @@ import host
 import library
 
 from helpers import place, write
-from studio import cli, harness
+from studio import cli, tune, harness
 from studio.files import text
 from studio.game import Game, RandomPlayer
 from studio.rules import Nothing, Screen
@@ -93,8 +93,16 @@ def test_every_kind_can_be_made_and_passes_its_tests():
 
 
 def test_the_example_of_prototyping():
-    first, second = [p for _, p in pieces("docs/prototyping.md")]
+    first, second, turned = [p for _, p in pieces("docs/prototyping.md")]
     page = text("docs/prototyping.md")
+    assert [n.name for n in tune.numbers(turned)] == ["Jump", "Speed", "tps"]
+    lines, real = [], cli.print_
+    cli.print_ = lines.append
+    try:
+        cli.main(["compare", "templates/Platformer.tla", "Jump=4,6", "Speed=2"])
+    finally:
+        cli.print_ = real
+    assert len(lines) == 3 and all(line in page for line in lines), lines
     a = Game(write(first))
     s = a.survey("Won")
     assert f"{s.states} states, from {s.starts} start, the furthest {s.deepest} ticks away. {s.steps / s.states:.1f} ways on from each." in page, (s.states, s.deepest, s.steps / s.states)

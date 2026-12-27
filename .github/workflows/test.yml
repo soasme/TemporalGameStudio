@@ -1,0 +1,28 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4   # what is downloaded: manyan, raylib, Small Python
+        with:
+          path: build
+          key: build-${{ runner.os }}-${{ hashFiles('Makefile') }}
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri
+      - run: make
+      - run: xvfb-run -a make test
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: xvfb-run -a make test-browser

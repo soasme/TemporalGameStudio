@@ -493,7 +493,7 @@ async function playFrom(start, g) {
 
 // --- the same game with other values of one number, as `tstudio compare` has it
 
-const MOST = 20, EACH = 60;   // values at once, and seconds for each
+const MOST = 20, EACH = 180;   // values at once, and seconds for each
 let compared = null;   // {name, rest, on}: what the table is about, and whether it is still being filled
 
 /** The numbers that the checker's game has: {n, of(value)}, where of gives the game with that value. */
@@ -561,7 +561,7 @@ $("try").onclick = () => apart($("try"), (text) => ($("tried").textContent = tex
       try {
         const s = await ask("survey", { game: one.of(v), seconds: EACH });
         if (s) cells = [s.states.toLocaleString(), ...(wins ? [s.goals ? `${s.soonest}` : "never", share(s.traps, s.states)] : []), s.ends.toLocaleString()];
-        else why = "Too many states to see in a minute.";
+        else why = "Too many states to see in three minutes.";
       } catch (e) {
         if (!e) throw e;   // stopped
         why = `Does not work: ${e.message.replace(/^Error: /, "").split("\n").slice(0, 2).join(" ")}`;

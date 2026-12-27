@@ -16,17 +16,33 @@ a model checker plays it as every possible player, against all dice.
 3. Give each number that is a matter of feel its own line, `Jump == 6   \\* what it does`. The person turns those while playing.
 4. Define `Won` if there is winning, and an invariant for each thing that must always hold. Name the invariants in the .cfg.
 5. Keep the world to be checked small: constants in Game.cfg for the checker, and larger ones in Game.play.cfg to play with.
-6. Then ask, and read the answers: `tstudio check`, `tstudio test`, `tstudio explore`. Say what they answered. Do not say that a game
-   works if you have not checked it, and if you cannot run anything, say that.
+6. Then ask, and read the answers: `tstudio check`, `tstudio test`, `tstudio explore`. With several levels, `tstudio solve --each` says which can be
+   won, and in how many ticks. To choose a number, do not guess: `tstudio compare Game.tla Sight=1..5` says what the game is like with each.
+   Say what they answered. Do not say that a game works if you have not checked it, and if you cannot run anything, say that.
+7. If you can run `tstudio`, begin from the nearest template: `tstudio new --template NAME PATH`, listed under Commands. It has tests that pass.
 
 The files of a game: `Game.tla` (the module's name is the file's), `Game.cfg` (constants and invariants to check with), and if you like `Game.play.cfg`
 (constants to play with), `Game.test`. In the playground, they are three boxes on one page. The least .cfg is empty.
+
+A .cfg knows only numbers, strings, TRUE, FALSE, names, and sets of these. Whatever else, such as a level or a tune, is defined in the module and
+named in the .cfg with an arrow. VIEW too takes a name, not an expression:
+
+```
+CONSTANTS
+  Goal = 5
+  Foes = {"bat", "rat"}
+  Song <- Short                        \\* the module has: Short == <<1, 2, 0, 3>>
+  KeysPressed <- OneAtATime            \\* fewer keys at once, so less to check
+INVARIANTS InTheOpen NeverTwo
+VIEW Seen                              \\* the module has: Seen == <<x, y, over>>, without the score
+```
 
 ## Mistakes that are easily made
 
 - Every way through Next must say what becomes of every variable: `x' = ...` or `UNCHANGED x`. Look at each branch of each IF, CASE and \\/.
 - A definition comes before what uses it. An operator that uses itself needs `RECURSIVE F(_)` before it.
-- Mixed operators need brackets: `1 + (i % 2)`, `(a * 8) \\div 10`, `(UNION S) \\ T`, `(a \\cup b) \\ c`, `a /\\ (b \\/ c)`. It is an error, not a guess.
+- Mixed operators need brackets: `1 + (i % 2)`, `(a * 8) \\div 10`, `(UNION S) \\ T`, `(a \\cup b) \\ c`, `(a /\\ b) \\/ (c /\\ d)`. It is an error, not a guess.
+  On one line, `/\\` and `\\/` never mix without brackets.
 - There are integers only. `\\div` rounds down, also below 0: `(0 - 7) \\div 2` is -4. But `-7 \\div 2` is -3, for it is `-(7 \\div 2)`. Scale, zoom and volume are in percent, angles in degrees, lengths in 3D in hundredths.
 - Sequences count from 1, and so do the cells of Grid: the corner is <<1, 1>>.
 - A string cannot be taken apart with s[i]. Draw levels as rows of text, and use CellsWith(Level, {"#"}) of Grid.
@@ -34,12 +50,18 @@ The files of a game: `Game.tla` (the module's name is the file's), `Game.cfg` (c
   still when nobody presses anything. KeysPressed is the same for keys that went down just now: use it for a jump, a menu, a step.
 - For a game that waits for the player, `\\E taps \\in KeysPressed(K) : \\E k \\in taps : Step(k)` is right: without a key there is no step.
 - Two parts of a \\/ that are both possible are dice. If it was not meant, exclude one: `\\/ ~over /\\ Play \\/ over /\\ Again`.
+- What the keys give is a set, never a key: `"up" \\in keys`, not `keys = "up"`.
+- DrawText takes a text or a number. To join them: `"score " \\o ToString(score)`.
 - Draw, Sound, Effects and Music are values. `IF hit THEN DrawText(...) ELSE <<>>`: nothing is <<>>, never FALSE.
 - Sound and Effects are about the tick just taken, and so may use both x and x'. Draw may not use x'.
 - What is later in Draw lies on top. Begin with ClearBackground.
 - Smooth(id, milliseconds, frame) needs an id of its own for each thing: Smooth(<<"foe", i>>, 80, ...).
 - A set of things that can be in the same place loses one of them. Give each a number: <<id, x, y>>.
 - To the checker, a clock or a score without an end is a world without an end. Stop it at a goal, or leave it out with a VIEW.
+  A clock that only says where things are on their rounds can go round itself: `turn' = (turn + 1) % 40`, where 40 is a multiple of each round.
+- A test begins in one initial state, not in all. If Init chooses a level, write `start level = 2`, and a test for each.
+- If the player can begin again after losing, `always can Won` holds as soon as the game can be won from the beginning. To find traps within a try,
+  look at what `never` and `can` say from a state that you give.
 - Do not invent names. All operators are listed below; those of raylib have its names and order of arguments, but by no means all of raylib is there.
 """
 

@@ -241,8 +241,8 @@ Seen(g, t)  == {At(g, t)} \cup Beside(At(g, t))
 **Then try:**
 
 - A third level: a map, and the guards' cells beside it. `GuardsWalk` fails if one walks into a wall, or if `Round` does not suit his way.
-- Walls that hide you, for guards that see further ([recipe](recipes.md)).
-- A key and a door ([recipe](recipes.md)), or floor that gives way behind you. Then ask for traps.
+- Walls that hide you, for guards that see further.
+- A key and a door, or floor that gives way behind you. Then ask for traps.
 
 ## A ball in 3D
 

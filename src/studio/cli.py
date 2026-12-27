@@ -157,6 +157,11 @@ def check(a):
     if complete != cfg:
         host.remove(complete)
         host.remove(folder(complete))
+    if status == 150:   # the checker could not read the spec, and said so without showing the line
+        try:
+            Game(a["game"], cfg)
+        except StudioError as err:
+            print_(f"\n{err}")
     if states:
         trace = stem(cfg) + ".trace"
         save(trace, a["game"], cfg, states)

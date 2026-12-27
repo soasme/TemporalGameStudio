@@ -1,6 +1,6 @@
 {
  "sources": {
-  "/x/E.tla": "---- MODULE E ----\nEXTENDS Studio\nVARIABLE n\nInit == n = 0\nNext == n' = foo(n) + \"a\"\nDraw == << DrawCircle(1, 2, 3, \"blurple\") >>\nKeys == KeysDown({\"up\", \"upp\"})\n====\n"
+  "/x/E.tla": "---- MODULE E ----\nEXTENDS Studio\nVARIABLE n\nInit == n = 0\nNext == n' = foo(n) + \"a\"\nDraw == << DrawCircle(1, 2, 3, \"blurple\") >>\nKeys == KeysDown({\"up\", \"upp\"})\nSum(a, b) == Sum(b, a)\n====\n"
  },
  "keys": [
   "up"
@@ -226,6 +226,66 @@
     9,
     6,
     12
+   ]
+  },
+  {
+   "report": "line 5, col 14 to line 5, col 16 of module E\nUnknown operator: `Draw'.",
+   "where": null,
+   "message": "E.tla, line 5: there is no operator called Draw yet: it is defined further down, in line 6\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    16
+   ]
+  },
+  {
+   "report": "line 8, col 14 to line 8, col 16 of module E\nUnknown operator: `Sum'.",
+   "where": null,
+   "message": "E.tla, line 8: there is no operator called Sum yet: if it is to use itself, write  RECURSIVE Sum(_, _)  before it\n\n  8 | Sum(a, b) == Sum(b, a)\n                   ^^^",
+   "place": [
+    "E",
+    8,
+    14,
+    8,
+    16
+   ]
+  },
+  {
+   "report": "line 5, col 14 to line 5, col 16 of module E\nCould not find declaration or definition of symbol '/'.\nCouldn't resolve infix operator symbol `/'.",
+   "where": null,
+   "message": "E.tla, line 5: there is no / for numbers: they are whole, and \\div divides them\n\n  5 | Next == n' = foo(n) + \"a\"\n                   ^^^",
+   "place": [
+    "E",
+    5,
+    14,
+    5,
+    16
+   ]
+  },
+  {
+   "report": "Attempted to compare string \"up\" with non-string:\n{\"up\"}\nline 7, col 9 to line 7, col 16 of module E",
+   "where": null,
+   "message": "E.tla, line 7: cannot compare string \"up\" with non-string:\n{\"up\"}\nKeysDown and KeysPressed give a set of keys. Ask  \"up\" \\in keys\n\n  7 | Keys == KeysDown({\"up\", \"upp\"})\n              ^^^^^^^^",
+   "place": [
+    "E",
+    7,
+    9,
+    7,
+    16
+   ]
+  },
+  {
+   "report": "Attempted to check equality of the set {\"up\"} with the value:\n\"up\"\nline 7, col 9 to line 7, col 16 of module E",
+   "where": null,
+   "message": "E.tla, line 7: cannot check equality of the set {\"up\"} with the value:\n\"up\"\nKeysDown and KeysPressed give a set of keys. Ask  \"up\" \\in keys\n\n  7 | Keys == KeysDown({\"up\", \"upp\"})\n              ^^^^^^^^",
+   "place": [
+    "E",
+    7,
+    9,
+    7,
+    16
    ]
   }
  ]

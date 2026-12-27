@@ -52,9 +52,9 @@ Draw == <<
     ClearBackground(<<34, 34, 50>>),
     Fill(Open(level), <<70, 72, 96>>),
     Fill(Watched(level, turn), <<255, 220, 90, 110>>),
-    {DrawCircle(c[1] * Px - 24, c[2] * Px - 24, 5, ORANGE) : c \in Watched(level, turn + 1)},     \* do not step there
     DrawRectangleLinesEx(CellRec(Only(level, ">"), Px), 5, IF gem THEN LIME ELSE GRAY),
     IF gem THEN <<>> ELSE LET c == Only(level, "*") IN DrawPoly(<<c[1] * Px - 24, c[2] * Px - 24>>, 4, 14, 0, SKYBLUE),
+    {DrawCircle(c[1] * Px - 24, c[2] * Px - 24, 5, ORANGE) : c \in Watched(level, turn + 1)},     \* do not step there
     {Smooth(<<"guard", level, g>>, Glide, Man(At(g, turn), RED)) : g \in Guards[level]},
     Smooth(<<"me", level>>, Glide, Man(me, GREEN)),
     DrawTextCentered(IF Won THEN "away with it!" ELSE IF seen THEN "seen! any key" ELSE "arrows, or space to wait", (9 * Px) \div 2, 7 * Px + 5, 20, WHITE)

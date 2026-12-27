@@ -11,7 +11,7 @@ Start a new game: a small one that works, from a template for each kind of game.
 
 | Option | |
 |-|-|
-| `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story |
+| `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story |
 
 ## tstudio run
 

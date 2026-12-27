@@ -23,6 +23,7 @@ function simplify(text) {
       s = `${wanted.startsWith("expected") ? wanted : "expected " + wanted}, but found ${found}`;
     } else s = m[1][0].toLowerCase() + m[1].slice(1);
   } else if ((m = /^Unknown operator: `(.*?)'/.exec(s))) s = `there is no operator called ${m[1]}`;
+  else if (s.startsWith("Could not find declaration or definition of symbol '/'")) s = "there is no / for numbers: they are whole, and \\div divides them";
   else if (s.includes("overridden by the Java method")) {
     const name = /tlc2\.module\.\w+\.(\w+)\(/.exec(s)?.[1] ?? "", op = SIGNS[name] ?? name;
     const cast = /Cannot cast \S*?(\w+) to \S*?(\w+)\s*$/.exec(s), kind = (k) => KINDS[k] ?? "something else";
@@ -45,6 +46,23 @@ function find(sources, word, start = false) {
   return null;
 }
 
+/** What to do about an operator that is defined, but not before the place where it is used; or "". */
+function tooEarly(name, at, sources) {
+  for (const [path, text] of Object.entries(sources)) {
+    if (base(path) !== at[0]) continue;
+    for (const [i, line] of text.split("\n").entries()) {
+      const m = /^(\w+)\s*(?:\(([^)]*)\))?\s*==/.exec(line);
+      if (m?.[1] !== name) continue;
+      if (i + 1 > at[1]) return ` yet: it is defined further down, in line ${i + 1}`;
+      return ` yet: if it is to use itself, write  RECURSIVE ${name}${m[2] === undefined ? "" : `(${m[2].split(",").map(() => "_").join(", ")})`}  before it`;
+    }
+  }
+  return "";
+}
+
+/** The key that is compared with a set of keys, or undefined. */
+const oneKey = (s) => (/^cannot compare string "([^"]*)" with non-string:\n\{/.exec(s) ?? /^cannot check equality of the set \{[^]*?with the value:\n"([^"]*)"/.exec(s))?.[1];
+
 /** [message, place], the place being [module, line, column, end line, end column] or null. */
 export function explain(text, where, sources, keys = []) {
   let [s, at] = simplify(text);
@@ -59,6 +77,8 @@ export function explain(text, where, sources, keys = []) {
     s = s.includes(">>: ") ? s.slice(s.indexOf(">>: ") + 4) : s;
     at = (s[0] === '"' ? find(sources, `"${s.split('"')[1]}"`) : null) ?? find(sources, "Draw", true);
   }
+  else if (s.startsWith("there is no operator called ") && at) s += tooEarly(s.slice(28), at, sources);
+  else if (keys.includes(oneKey(s))) s += `\nKeysDown and KeysPressed give a set of keys. Ask  "${oneKey(s)}" \\in keys`;
   if (at) {
     for (const [path, source] of Object.entries(sources)) {
       const lines = source.split("\n");

@@ -179,6 +179,11 @@ DrawTextureRec(texture, source, position, tint) ==
 DrawTexturePro(texture, source, dest, origin, rotation, tint) ==
     <<"DrawTexturePro", texture, source, dest, origin, rotation, tint>>
 
+\* A picture that is written in the spec, a string for each row. `colors` says the colour of each letter, and
+\* what has none is see-through. Each dot is `scale` pixels wide; with a scale below 0 it is mirrored. Not of raylib.
+DrawPixels(rows, posX, posY, scale, colors) ==
+    <<"DrawPixels", rows, posX, posY, scale, colors>>
+
 \* BeginMode2D: a frame seen by a camera.
 Mode2D(camera, frame) == <<<<"BeginMode2D", camera>>, frame, <<"EndMode2D">>>>
 \* BeginScissorMode: only what is inside this rectangle of a frame.

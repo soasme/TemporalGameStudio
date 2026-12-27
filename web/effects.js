@@ -11,6 +11,7 @@ const between = (a, b, t) => {
 const glided = (a, b, t) => {
   const c = between(a, b, t);
   if (b[0] === "DrawTextureRec" || b[0] === "DrawTexturePro") c[2] = b[2];
+  if (b[0] === "DrawPixels") c[4] = b[4];
   return c;
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

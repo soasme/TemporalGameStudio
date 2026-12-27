@@ -11,7 +11,7 @@ the tests run.
 
 - [Input](#input): [KeysDown](#keysdown), [KeysPressed](#keyspressed), [OneAtATime](#oneatatime), [MousePosition](#mouseposition)
 - [Structures and colours](#structures-and-colours): [Vector2](#vector2), [Rectangle](#rectangle), [Camera2D](#camera2d)
-- [Drawing](#drawing): [ClearBackground](#clearbackground), [DrawPixel](#drawpixel), [DrawLine](#drawline), [DrawLineEx](#drawlineex), [DrawLineBezier](#drawlinebezier), [DrawCircle](#drawcircle), [DrawCircleV](#drawcirclev), [DrawCircleSector](#drawcirclesector), [DrawCircleGradient](#drawcirclegradient), [DrawCircleLines](#drawcirclelines), [DrawEllipse](#drawellipse), [DrawEllipseLines](#drawellipselines), [DrawRing](#drawring), [DrawRingLines](#drawringlines), [DrawRectangle](#drawrectangle), [DrawRectangleV](#drawrectanglev), [DrawRectangleRec](#drawrectanglerec), [DrawRectanglePro](#drawrectanglepro), [DrawRectangleGradientV](#drawrectanglegradientv), [DrawRectangleGradientH](#drawrectanglegradienth), [DrawRectangleLines](#drawrectanglelines), [DrawRectangleLinesEx](#drawrectanglelinesex), [DrawRectangleRounded](#drawrectanglerounded), [DrawRectangleRoundedLines](#drawrectangleroundedlines), [DrawTriangle](#drawtriangle), [DrawTriangleLines](#drawtrianglelines), [DrawPoly](#drawpoly), [DrawPolyLines](#drawpolylines), [DrawPolyLinesEx](#drawpolylinesex), [DrawText](#drawtext), [DrawFPS](#drawfps), [DrawTextCentered](#drawtextcentered), [DrawTexture](#drawtexture), [DrawTextureV](#drawtexturev), [DrawTextureEx](#drawtextureex), [DrawTextureRec](#drawtexturerec), [DrawTexturePro](#drawtexturepro), [Mode2D](#mode2d), [ScissorMode](#scissormode)
+- [Drawing](#drawing): [ClearBackground](#clearbackground), [DrawPixel](#drawpixel), [DrawLine](#drawline), [DrawLineEx](#drawlineex), [DrawLineBezier](#drawlinebezier), [DrawCircle](#drawcircle), [DrawCircleV](#drawcirclev), [DrawCircleSector](#drawcirclesector), [DrawCircleGradient](#drawcirclegradient), [DrawCircleLines](#drawcirclelines), [DrawEllipse](#drawellipse), [DrawEllipseLines](#drawellipselines), [DrawRing](#drawring), [DrawRingLines](#drawringlines), [DrawRectangle](#drawrectangle), [DrawRectangleV](#drawrectanglev), [DrawRectangleRec](#drawrectanglerec), [DrawRectanglePro](#drawrectanglepro), [DrawRectangleGradientV](#drawrectanglegradientv), [DrawRectangleGradientH](#drawrectanglegradienth), [DrawRectangleLines](#drawrectanglelines), [DrawRectangleLinesEx](#drawrectanglelinesex), [DrawRectangleRounded](#drawrectanglerounded), [DrawRectangleRoundedLines](#drawrectangleroundedlines), [DrawTriangle](#drawtriangle), [DrawTriangleLines](#drawtrianglelines), [DrawPoly](#drawpoly), [DrawPolyLines](#drawpolylines), [DrawPolyLinesEx](#drawpolylinesex), [DrawText](#drawtext), [DrawFPS](#drawfps), [DrawTextCentered](#drawtextcentered), [DrawTexture](#drawtexture), [DrawTextureV](#drawtexturev), [DrawTextureEx](#drawtextureex), [DrawTextureRec](#drawtexturerec), [DrawTexturePro](#drawtexturepro), [DrawPixels](#drawpixels), [Mode2D](#mode2d), [ScissorMode](#scissormode)
 - [Drawing in space](#drawing-in-space): [Vector3](#vector3), [Vector3Add](#vector3add), [CAMERA_PERSPECTIVE](#camera_perspective), [CAMERA_ORTHOGRAPHIC](#camera_orthographic), [Camera3D](#camera3d), [Mode3D](#mode3d), [SmoothMode3D](#smoothmode3d), [Turn3D](#turn3d), [DrawLine3D](#drawline3d), [DrawTriangle3D](#drawtriangle3d), [DrawPlane](#drawplane), [DrawCube](#drawcube), [DrawCubeV](#drawcubev), [DrawCubeWires](#drawcubewires), [DrawCubeWiresV](#drawcubewiresv), [DrawSphere](#drawsphere), [DrawCylinder](#drawcylinder), [DrawGrid](#drawgrid), [DrawBillboard](#drawbillboard), [DrawModel](#drawmodel), [DrawModelEx](#drawmodelex)
 - [Sound](#sound): [PlaySound](#playsound), [PlayTone](#playtone), [SetSoundVolume](#setsoundvolume), [SetSoundPitch](#setsoundpitch), [SetSoundPan](#setsoundpan), [PlayToneEx](#playtoneex)
 - [Music](#music): [PlayMusicStream](#playmusicstream), [SetMusicVolume](#setmusicvolume), [PlayTune](#playtune), [MidiNote](#midinote)
@@ -650,6 +650,22 @@ DrawTexturePro("slime.png", SheetRec(3, 4, 16, 16), Rectangle(100, 50, 80, 80), 
 ```
 
 ![DrawTexturePro](api/DrawTexturePro.png)
+
+### DrawPixels
+
+```tla
+DrawPixels(rows, posX, posY, scale, colors)
+```
+
+A picture that is written in the spec, a string for each row. `colors` says the colour of each letter, and what has none is see-through. Each dot is `scale` pixels wide; with a scale below 0 it is mirrored. Not of raylib.
+
+```tla
+LET Bug == << "..k...k..", "...kkk...", "..ggggg..", ".gwkgwkg.", ".ggggggg.", "..ggggg..", ".k.k.k.k." >>
+    Hue == [g |-> LIME, k |-> DARKGREEN, w |-> WHITE]
+IN  << DrawPixels(Bug, 20, 22, 8, Hue), DrawPixels(Bug, 120, 36, -4, [Hue EXCEPT !.g = ORANGE]) >>
+```
+
+![DrawPixels](api/DrawPixels.png)
 
 ### Mode2D
 

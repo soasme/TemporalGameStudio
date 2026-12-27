@@ -57,6 +57,9 @@ Pictures == [
     DrawTexturePro |-> DrawTexturePro("slime.png", SheetRec(3, 4, 16, 16), Rectangle(100, 50, 80, 80), <<40, 40>>, -15, WHITE),
     DrawTiles |-> DrawTiles("slime.png", 4, 16, <<"a b c d a b", " d c b a d ", "a b c d a b">>,
                             [a |-> 0, b |-> 1, c |-> 2, d |-> 3]),
+    DrawPixels |-> LET Bug == << "..k...k..", "...kkk...", "..ggggg..", ".gwkgwkg.", ".ggggggg.", "..ggggg..", ".k.k.k.k." >>
+                       Hue == [g |-> LIME, k |-> DARKGREEN, w |-> WHITE]
+                   IN  << DrawPixels(Bug, 20, 22, 8, Hue), DrawPixels(Bug, 120, 36, -4, [Hue EXCEPT !.g = ORANGE]) >>,
     Mode2D |-> Mode2D(Camera2D(<<100, 50>>, <<20, 10>>, 15, 300),
                       << DrawRectangle(0, 0, 40, 20, LIME), DrawText("near", 9, 6, 10, WHITE) >>),
     ScissorMode |-> ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED)),

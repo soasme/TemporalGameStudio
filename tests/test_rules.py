@@ -3,7 +3,7 @@ import host
 
 from helpers import Recorder
 from studio.rules import MUSIC, RULES, SOUNDS, SPECIAL, Screen
-from studio.values import flatten
+from studio.values import StudioError, flatten
 
 
 def test_rules():
@@ -43,7 +43,24 @@ def test_the_api_is_raylibs():
     assert len(shared) > 45
     for n in shared:
         assert ours[n] == raylib[n], f"{n}: {ours[n]} here, {raylib[n]} in raylib"
-    own = {"DrawTextCentered", "BeginTurn3D", "EndTurn3D", "PlayTone", "PlayToneEx", "PlayTune"}
+    own = {"DrawTextCentered", "DrawPixels", "BeginTurn3D", "EndTurn3D", "PlayTone", "PlayToneEx", "PlayTune"}
     for n, kinds in {**RULES, **SOUNDS, **MUSIC}.items():
         assert n in own or len(kinds) == len(raylib[n]), n
         assert f'"{n}"' in source, n
+
+
+def test_pictures_written_as_rows():
+    rl = Recorder()
+    red, white = (230, 41, 55, 255), (255, 255, 255, 255)
+    Screen(rl).run(["DrawPixels", ["rr.w", "r"], 10, 20, 2, {"r": "red", "w": "white"}])
+    assert rl.calls == [("DrawRectangle", 10, 20, 4, 2, red), ("DrawRectangle", 16, 20, 2, 2, white), ("DrawRectangle", 10, 22, 2, 2, red)]
+    rl.calls.clear()
+    Screen(rl).run(["DrawPixels", ["rr.w"], 10, 20, -2, {"#map": [["r", "red"], ["1", "gold"]]}])
+    assert rl.calls == [("DrawRectangle", 14, 20, 4, 2, red)], "mirrored, in the same place"
+    for rows, colors, wrong in (("rr", {"r": "red"}, "rows of dots"), (["r"], {"red": "red"}, "a colour for each letter"), (["r"], {"r": "rde"}, "not a colour")):
+        try:
+            Screen(rl).run(["DrawPixels", rows, 0, 0, 1, colors])
+        except StudioError as err:
+            assert wrong in str(err), str(err)
+        else:
+            raise AssertionError(wrong)

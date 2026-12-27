@@ -120,3 +120,8 @@ def test_music_and_what_is_kept():
 def test_in_space():
     g = plays("VARIABLE man\nWalls == {<<1, 1>>, <<2, 3>>}\nInit == man = <<3, 3>>\nNext == UNCHANGED man\n" + code("At(c, up) =="))
     assert [c[0] for c in g.draw()] == ["ClearBackground", "BeginMode3D", "DrawPlane", "DrawCube", "DrawCube", "Smooth", "EndMode3D", "DrawText"]
+
+
+def test_pictures_without_files():
+    g = plays("VARIABLES x, y\nInit == x = 5 /\\ y = 5\nNext == UNCHANGED <<x, y>>\n" + code("Ghost =="))
+    assert g.draw()[0][:1] + g.draw()[0][2:5] == ["DrawPixels", 5, 5, 6]

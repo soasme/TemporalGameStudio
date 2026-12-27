@@ -99,7 +99,7 @@ def test_the_example_of_prototyping():
     lines, real = [], cli.print_
     cli.print_ = lines.append
     try:
-        cli.main(["compare", "templates/Platformer.tla", "Jump=4,6", "Speed=2"])
+        cli.main(["compare", "templates/Platformer.tla", "Jump=4", "Speed=1,2"])
     finally:
         cli.print_ = real
     assert len(lines) == 3 and all(line in page for line in lines), lines

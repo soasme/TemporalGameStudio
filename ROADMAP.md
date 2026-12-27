@@ -71,7 +71,7 @@ apply), has a test, and is in the README.
 - [ ] Notes from players: a link that brings back the play that they had
 - [x] Turn numbers while you play (sliders, or F8), and keep the ones that feel right
 - [x] `tstudio compare`: a game with other numbers, side by side: can it be won, how soon, how many traps
-- [ ] Pictures drawn in the spec, as text, so that a sprite needs no other program
+- [x] Pictures drawn in the spec, as text (`DrawPixels`), so that a sprite needs no other program
 
 ## Not planned
 

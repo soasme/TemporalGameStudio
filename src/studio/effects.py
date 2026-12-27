@@ -22,10 +22,12 @@ def between(a, b, t):
 
 
 def glided(a, b, t):
-    """A command, on its way from a to b. Which part of a sheet it shows does not glide."""
+    """A command, on its way from a to b. Which part of a sheet it shows does not glide, nor which way it looks."""
     c = between(a, b, t)
     if b[0] in ("DrawTextureRec", "DrawTexturePro"):
         c[2] = b[2]
+    elif b[0] == "DrawPixels":
+        c[4] = b[4]
     return c
 
 

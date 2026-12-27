@@ -32,12 +32,17 @@ Next ==
     \/ (over \/ Won) /\ \E taps \in KeysPressed({"space"}) :
            "space" \in taps /\ y' = 0 /\ v' = 0 /\ road' = Flat /\ run' = 0 /\ over' = FALSE
 
+\* Pictures, a letter for each dot. He runs on two legs, one after the other.
+Him(legs)  == << "...hhhh", "...hwhh", "...hhhh", "h.hhh..", "hhhhhh.", ".hhhh..", legs >>
+Cactus     == << "..g..", "g.g..", "g.g.g", "ggg.g", "..ggg", "..g..", "..g.." >>
+Paint      == [h |-> IF over THEN GRAY ELSE MAROON, w |-> WHITE, g |-> DARKGREEN]
+
 Draw == <<
     ClearBackground(RAYWHITE),
     DrawRectangle(0, 200, Ahead * Px, 40, BEIGE),
     Smooth("road", 83, {DrawRectangle((i - 1) * Px + 12, 200, 6, 4, BROWN) : i \in 1..Ahead}),
-    {DrawRectangleRounded(Rectangle((i - 1) * Px + 8, 160, 22, 40), 60, 6, DARKGREEN) : i \in {i \in 1..Ahead : road[i] = 1}},
-    Smooth("him", 83, DrawRectangleRounded(Rectangle(Px + 4, 164 - y * 30, 32, 36), 40, 6, IF over THEN GRAY ELSE MAROON)),
+    {DrawPixels(Cactus, (i - 1) * Px + 6, 165, 5, Paint) : i \in {i \in 1..Ahead : road[i] = 1}},
+    Smooth("him", 83, DrawPixels(Him(IF run % 2 = 0 THEN ".h..h.." ELSE "..hh..."), Px, 165 - y * 30, 5, Paint)),
     DrawText(run, 10, 10, 20, DARKGRAY),
     IF Won THEN DrawTextCentered("you made it", (Ahead * Px) \div 2, 60, 30, GOLD)
     ELSE IF over THEN DrawTextCentered("space to run again", (Ahead * Px) \div 2, 60, 20, DARKGRAY) ELSE <<>>

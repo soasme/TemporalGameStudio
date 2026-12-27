@@ -52,9 +52,18 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     }
     return textures.get(file);
   };
+  const rows = (v) => {
+    if (!Array.isArray(v) || v.some((row) => typeof row !== "string")) throw new Error("expected rows of dots, a sequence of strings");
+    return v;
+  };
+  const letters = (v) => {
+    const all = v && typeof v === "object" && ("#map" in v ? v["#map"] : !Array.isArray(v) && !("#set" in v) && Object.entries(v));
+    if (!all || all.some(([k]) => typeof k !== "string" || [...k].length !== 1)) throw new Error("expected a colour for each letter, such as [r |-> RED]");
+    return new Map(all.map(([k, c]) => [k, color(c)]));
+  };
   // The letters of rules.py. `next` gives an unused struct of the kind.
   const convert = {
-    i: integer, f: integer, "%": (v) => integer(v) / 100, c: color, s: text, t: texture,
+    i: integer, f: integer, "%": (v) => integer(v) / 100, c: color, s: text, t: texture, g: rows, k: letters,
     p: (v, next) => point(v, next()),
     r: (v, next) => {
       const [x, y, width, height] = fields(v, ["x", "y", "width", "height"], "Rectangle").map(integer);
@@ -94,6 +103,14 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
       const clockwise = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x) > 0;
       rl.DrawTriangle(v1, clockwise ? v3 : v2, clockwise ? v2 : v3, c);
     },
+    DrawPixels: (rows, x, y, scale, colors) => rows.forEach((row, j) => {   // dots of the same colour beside each other are one rectangle
+      const size = Math.abs(scale), dots = [...row], n = dots.length;
+      for (let i = 0, k; i < n; i = k) {
+        for (k = i + 1; k < n && dots[k] === dots[i];) k++;
+        const c = colors.get(dots[i]);
+        if (c) rl.DrawRectangle(x + (scale < 0 ? n - k : i) * size, y + j * size, (k - i) * size, size, c);
+      }
+    }),
     DrawTextCentered: (s, x, y, size, c) => rl.DrawText(s, x - Math.trunc(rl.MeasureText(s, size) / 2), y, size, c),
   };
 

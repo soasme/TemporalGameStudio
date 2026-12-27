@@ -135,6 +135,15 @@ Walk(keys) ==
 Draw == {DrawRectangleRec(CellRec(c, 32), GRAY) : c \in Walls}
 ```
 
+**Pictures without files.** A picture can be written in the spec, a letter for each dot, and drawn as large as you like:
+
+```tla
+Ghost == << ".ggg.", "gwgwg", "ggggg", "ggggg", "g.g.g" >>
+Draw  == DrawPixels(Ghost, x, y, 6, [g |-> VIOLET, w |-> WHITE])
+```
+
+A letter that has no colour is see-through. A scale of -6 looks the other way. Other colours are another enemy.
+
 With a sheet of tiles, `DrawTiles("tiles.png", 8, 16, Level, [c \in {"#", "."} |-> IF c = "#" THEN 3 ELSE 0])` draws it whole. `Reachable`
 gives what can be walked to, which makes a good invariant: *the door can be reached*.
 

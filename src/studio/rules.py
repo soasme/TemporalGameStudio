@@ -11,6 +11,7 @@ what the arguments are, one letter for each:
     m  Camera2D, [offset, target, rotation, zoom], the zoom in percent
     v  Vector3, <<x, y, z>>, in hundredths      q  Vector2, in hundredths
     M  Camera3D, [position, target, up, fovy, projection]        o  Model, the name of a model's file
+    g  rows of dots, a string for each      k  colours by letter, [r |-> RED]
     w  a kind of wave    n  the notes of a tune
 
 To teach the studio a new command, add a line here, one to raylib.c, and its
@@ -42,7 +43,7 @@ RULES = {
     "DrawLine3D": "vvc", "DrawTriangle3D": "vvvc", "DrawPlane": "vqc", "DrawCube": "v%%%c", "DrawCubeV": "vvc",
     "DrawCubeWires": "v%%%c", "DrawCubeWiresV": "vvc", "DrawSphere": "v%c", "DrawCylinder": "v%%%ic", "DrawGrid": "i%",
     "DrawBillboard": "Mtv%c", "DrawModel": "ov%c", "DrawModelEx": "ovvfvc",
-    "DrawTextCentered": "siiic",   # not of raylib: see Screen
+    "DrawTextCentered": "siiic", "DrawPixels": "giiik",   # not of raylib: see Screen
 }
 
 #: The commands of Sound, and of Music.
@@ -137,7 +138,21 @@ def notes(v):
     return " ".join([str(x) for x in v])
 
 
-CONVERT = {"i": integer, "f": integer, "%": lambda v: integer(v) / 100, "c": color, "p": point, "r": rectangle,
+def rows(v):
+    if type(v) is not list or any(type(row) is not str for row in v):
+        raise StudioError(f"expected rows of dots, a sequence of strings, got {fmt(v)}")
+    return v
+
+
+def letters(v):
+    if type(v) is dict and "#map" in v:   # a function from strings, some of which are no names
+        v = dict([(k, x) for k, x in v["#map"]])
+    if type(v) is not dict or any(type(k) is not str or len(k) != 1 for k in v):
+        raise StudioError(f"expected a colour for each letter, such as [r |-> RED], got {fmt(v)}")
+    return {k: color(c) for k, c in v.items()}
+
+
+CONVERT = {"g": rows, "k": letters, "i": integer, "f": integer, "%": lambda v: integer(v) / 100, "c": color, "p": point, "r": rectangle,
            "s": text, "m": camera, "w": wave, "n": notes, "v": vector, "q": size, "M": camera3}
 
 
@@ -194,6 +209,19 @@ class Screen:
         if (v2[0] - v1[0]) * (v3[1] - v1[1]) - (v2[1] - v1[1]) * (v3[0] - v1[0]) > 0:
             v2, v3 = v3, v2  # raylib only shows counter-clockwise triangles
         self.rl.DrawTriangle(v1, v2, v3, c)
+
+    def pixels(self, rows, x, y, scale, colors):
+        """Dots of the same colour beside each other are one rectangle."""
+        size = abs(scale)
+        for j, row in enumerate(rows):
+            i, n = 0, len(row)
+            while i < n:
+                k = i + 1
+                while k < n and row[k] == row[i]:
+                    k += 1
+                if row[i] in colors:
+                    self.rl.DrawRectangle(x + (n - k if scale < 0 else i) * size, y + j * size, (k - i) * size, size, colors[row[i]])
+                i = k
 
     def centered(self, s, x, y, size, c):
         self.rl.DrawText(s, x - self.rl.MeasureText(s, size) // 2, y, size, c)
@@ -255,7 +283,7 @@ class Screen:
                 self.rl.UpdateMusicStream(stream)
 
 
-SPECIAL = {"DrawTriangle": Screen.triangle, "DrawTextCentered": Screen.centered, "PlayTone": Screen.tone,
+SPECIAL = {"DrawTriangle": Screen.triangle, "DrawTextCentered": Screen.centered, "DrawPixels": Screen.pixels, "PlayTone": Screen.tone,
            "PlayToneEx": Screen.slide,
            **{n: (lambda n: lambda screen, *args: screen.sound(n, *args))(n)
               for n in ("PlaySound", "SetSoundVolume", "SetSoundPitch", "SetSoundPan")}}

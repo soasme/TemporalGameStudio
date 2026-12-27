@@ -233,6 +233,22 @@ Draw == <<ClearBackground(RAYWHITE), DrawRectangleRounded(Button, 40, 8, SKYBLUE
 
 ## Seeing
 
+### A walker drawn in the spec
+
+Two pictures, one for each step, and a scale below 0 when he looks to the left.
+
+```tla
+VARIABLES x, side
+Init == x = 300 /\ side = 1
+Next == \E keys \in KeysDown({"left", "right"}) :
+    LET go == (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0)
+    IN  x' = x + 3 * go /\ side' = IF go = 0 THEN side ELSE go
+Body  == << "..rrr..", ".rrrrr.", "..sks..", "..sss..", ".rbbrr.", "s.bbb.s" >>
+Legs  == << <<"..b.b..", ".kk.kk.">>, <<"...bb..", "...kkk.">> >>
+Paint == [r |-> RED, s |-> BEIGE, k |-> DARKBROWN, b |-> DARKBLUE]
+Draw  == <<ClearBackground(SKYBLUE), DrawPixels(Body \o Legs[1 + ((x \div 12) % 2)], x, 200, 8 * side, Paint)>>
+```
+
 ### A camera that follows, in a world larger than the window
 
 ```tla

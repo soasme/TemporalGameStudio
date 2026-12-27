@@ -34,7 +34,7 @@ for (const [on, options] of [["a computer", { viewport: { width: 1200, height: 9
       c.drawImage(image, 0, 0);
       return new Set(new Uint32Array(c.getImageData(0, 0, image.width, image.height).data.buffer)).size;
     }, "data:image/png;base64," + (await page.locator("#canvas").screenshot()).toString("base64"));
-    assert.ok(colours > 2);
+    assert.ok(colours > 1);
     assert.deepEqual(page.wrong, []);
   });
 

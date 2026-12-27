@@ -5,7 +5,7 @@ from . import config
 from .model import Model, record
 from .errors import explain
 from .files import keys_in, sources
-from .values import StudioError, flatten, fmt, items
+from .values import StudioError, flatten, fmt, items, same
 
 #: every key a game can ask for
 KEYS = [*"abcdefghijklmnopqrstuvwxyz0123456789", "left", "right", "up", "down", "space", "enter", "tab",
@@ -196,11 +196,11 @@ class Game:
 
     def move(self, step, want):
         """The keys that take the game from a step to the state `want`, as text, with a ? if luck is needed too."""
-        want, keys = fmt(want), [k for k in self.keys if not k.startswith("mouse")]
+        want, keys = same(want), [k for k in self.keys if not k.startswith("mouse")]
         pairs = [[a, b] for i, a in enumerate(keys) for b in keys[i + 1:]]
         for down in [[]] + [[k] for k in keys] + pairs:
             steps = self.model.next(step, KEYS, down, down)
-            if any(fmt(s["state"]) == want for s in steps):
+            if any(same(s["state"]) == want for s in steps):
                 return ("+".join(down) or "wait") + ("" if len(steps) == 1 else "?")
         return "?"
 

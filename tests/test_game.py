@@ -4,7 +4,7 @@ import host
 
 from helpers import COUNTER, GAMES, fails, write
 from studio.game import Dice, Game, RandomPlayer
-from studio.values import fmt, json
+from studio.values import fmt, same, json
 
 VALUES = """CONSTANT Red
 VARIABLE v
@@ -65,7 +65,7 @@ def test_forgetting_changes_nothing():
         g.FORGET, g.SLOW = forget, 1e9
         for _ in range(60):
             g.tick(**p())
-            out.append(fmt(g.state))
+            out.append(same(g.state))
         return out
     for name in GAMES:
         assert play(name, 5) == play(name, 10 ** 9), name

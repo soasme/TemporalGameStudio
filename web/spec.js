@@ -344,11 +344,12 @@ const ops = {
 
   /** The keys that take the game from here to the state `want`, as text; with a ? if luck is needed too. */
   async move({ keys, names, want }) {
-    const wanted = fmt(want);
+    const same = (v) => JSON.stringify(plain(v), (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+    const wanted = same(want);   // the fields of a record may come in another order
     for (const down of [[], ...names.map((k) => [k]), ...names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b]))]) {
       input(keys, down, down, [0, 0]);
       const steps = ask("next", step.id).map(open);
-      if (steps.some((s) => fmt(s.state) === wanted)) return (down.join(" + ") || "wait") + (steps.length > 1 ? "?" : "");
+      if (steps.some((s) => same(s.state) === wanted)) return (down.join(" + ") || "wait") + (steps.length > 1 ? "?" : "");
     }
     return "?";
   },

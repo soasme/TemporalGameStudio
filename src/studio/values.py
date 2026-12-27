@@ -57,6 +57,18 @@ def fmt(v):
     return str(v)
 
 
+def same(v):
+    """Text that is the same for equal values, whatever the order in which the fields of a record came."""
+    seq = items(v)
+    if seq is not None:
+        return "<<" + ", ".join([same(x) for x in seq]) + ">>"
+    if type(v) is dict and "#tla" not in v:
+        if "#map" in v or "#set" in v:
+            return "{" + ", ".join(sorted([same(x) for x in (v["#map"] if "#map" in v else v["#set"])])) + "}"
+        return "[" + ", ".join(sorted([f"{k} |-> {same(x)}" for k, x in v.items()])) + "]"
+    return fmt(v)
+
+
 def show(state):
     """A state the way TLC prints one."""
     return "\n".join([f"/\\ {k} = {fmt(v)}" for k, v in state.items()])

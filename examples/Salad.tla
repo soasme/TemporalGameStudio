@@ -209,7 +209,7 @@ Button(k) ==
 Draw == <<
     ClearBackground(<<38, 30, 32>>),
     {DrawRectangle(Corner(c)[1], Corner(c)[2], Px, Px, IF (c[1] + c[2]) % 2 = 0 THEN <<122, 178, 92>> ELSE <<114, 170, 86>>) : c \in Cells(Cols, Rows)},
-    {Tile(Flower, c) : c \in {c \in Lawn : (c[1] * 5 + c[2] * 3) % 7 = 0}},
+    {Tile(Flower, c) : c \in {c \in Lawn \ DOMAIN towers : (c[1] * 5 + c[2] * 3) % 7 = 0}},
     {DrawRectangle(Corner(c)[1], Corner(c)[2], Px, Px + 4, <<92, 134, 70>>) : c \in Range(Road)},
     {DrawRectangle(Corner(c)[1], Corner(c)[2], Px, Px, <<214, 178, 128>>) : c \in Range(Road)},
     {DrawRectangle(Corner(c)[1] + ((c[1] * 17 + c[2] * 29) % 50), Corner(c)[2] + ((c[1] * 31 + c[2] * 13) % 50), 6, 4, <<190, 150, 104>>) : c \in Range(Road)},

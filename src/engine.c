@@ -390,7 +390,7 @@ static const Constant constants[] = {
     {"CAP", MANYAN_OP_CAP}, {"SUBSETEQ", MANYAN_OP_SUBSETEQ}, {"PRIME", MANYAN_OP_PRIME}, {"NOT", MANYAN_OP_NOT},
     {"SET_ENUM", MANYAN_OP_SET_ENUM}, {"TUPLE", MANYAN_OP_TUPLE},
     {"INIT", MANYAN_MODEL_INIT}, {"NEXT", MANYAN_MODEL_NEXT}, {"INVARIANT", MANYAN_MODEL_INVARIANT},
-    {"VIEW", MANYAN_MODEL_VIEW}, {"CHECK_DEADLOCK", MANYAN_MODEL_CHECK_DEADLOCK},
+    {"VIEW", MANYAN_MODEL_VIEW}, {"CONSTRAINT", MANYAN_MODEL_CONSTRAINT}, {"CHECK_DEADLOCK", MANYAN_MODEL_CHECK_DEADLOCK},
 };
 SPY_MODULE int spy_init_engine(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, constants, sizeof constants / sizeof *constants);

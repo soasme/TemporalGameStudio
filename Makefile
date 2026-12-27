@@ -118,10 +118,16 @@ site: $(PYTHON) $(NATIVE) $(GENERATED) $(SPYC) tools/site.py web/index.html $(B)
 deploy: site
 	tools/deploy.sh
 
-test: bin/tstudio
+# make test ONLY=loop runs those with this in the name. The browser's half needs Node.js 22 or later.
+test: test-native test-web
+test-native: bin/tstudio
 	$(SPYC) $(ROOTS) -I tests -I tools -o $(B)/test tests/main.py $(MODULES) $(LINK)
 	$(B)/test $(ONLY)
-	if command -v node >/dev/null; then node tests/errors.mjs; fi
+test-web: site
+	if command -v node >/dev/null; then node --test --test-reporter=spec "tests/web/*.test.mjs"; else echo "skipped tests/web: there is no Node.js"; fi
+# The site, in a real browser: npm install -g playwright && npx playwright install chromium
+test-browser: site
+	NODE_PATH=$$(npm root -g) node --test --test-reporter=spec "tests/browser/*.test.mjs"
 # The pictures of the reference, which are also what drawing is tested against, and the pages made from the source.
 # Needs a display (or xvfb-run).
 pictures: bin/tstudio
@@ -141,5 +147,5 @@ clean:
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test pictures film clean distclean
+.PHONY: all install site deploy test test-native test-web test-browser pictures film clean distclean
 .DELETE_ON_ERROR:

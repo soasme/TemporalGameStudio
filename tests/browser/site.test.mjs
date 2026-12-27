@@ -1,0 +1,120 @@
+// The web site, as a visitor and a phone have it.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, test } from "node:test";
+import { close, iphone, open, ready, state } from "./browser.mjs";
+
+after(close);
+const GAMES = JSON.parse(readFileSync(new URL("../../web/games.json", import.meta.url), "utf8")).map((g) => g.name.toLowerCase());
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+/** Until the state has this in it. */
+const until = (page, text, timeout = 5000) => page.waitForFunction((t) => document.getElementById("state").textContent.includes(t), text, { timeout });
+const show = (page) => page.evaluate(() => { document.getElementById("state").hidden = false; });
+async function swipe(page, dx, dy) {
+  const box = await page.locator("#canvas").boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 4; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 4, y: y + dy * i / 4 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
+for (const [on, options] of [["a computer", { viewport: { width: 1200, height: 900 } }], ["a phone", iphone]])
+  for (const slug of [...GAMES, "new"]) test(`${slug} on ${on}`, async () => {
+    const page = await open(`${slug}/`, options);
+    await ready(page);
+    await page.click("#start");
+    await page.keyboard.press("Space");
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(600);
+    await page.keyboard.up("ArrowRight");
+    assert.equal(await page.isVisible("#note"), false, await page.innerText("#note").catch(() => ""));
+    assert.equal(await wide(page), 0, "nothing sticks out sideways");
+    const colours = await page.evaluate(async (png) => {   // the picture is not blank
+      const image = await createImageBitmap(await (await fetch(png)).blob()), c = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      c.drawImage(image, 0, 0);
+      return new Set(new Uint32Array(c.getImageData(0, 0, image.width, image.height).data.buffer)).size;
+    }, "data:image/png;base64," + (await page.locator("#canvas").screenshot()).toString("base64"));
+    assert.ok(colours > 2);
+    assert.deepEqual(page.wrong, []);
+  });
+
+test("the front page leads to every game", async () => {
+  const page = await open("");
+  for (const slug of [...GAMES, "new"]) assert.ok(await page.locator(`a[href="${slug}/"]`).count(), slug);
+  assert.equal(await wide(page), 0);
+  assert.deepEqual(page.wrong, []);
+});
+
+test("keys, pausing, stepping and rewinding", async () => {
+  const page = await open("sokoban/");
+  await ready(page);
+  await page.click("#start");
+  await show(page);
+  await page.keyboard.press("ArrowRight");
+  await until(page, "man = <<5, 4>>");
+  await page.keyboard.press("ArrowRight");
+  await until(page, "steps = 2");
+  await page.locator("#rewind").hover();
+  await page.mouse.down();
+  await until(page, "steps = 0");
+  await page.mouse.up();
+});
+
+test("a phone: buttons and swipes", async () => {
+  const page = await open("sokoban/", iphone);
+  await ready(page);
+  await page.tap("#start");
+  await show(page);
+  await page.tap('[data-key="right"]');
+  await until(page, "steps = 1");
+  await swipe(page, 40, 0);
+  await until(page, "man = <<6, 4>>");
+});
+
+test("a changed spec goes on from where it is; a mistake is explained; undo", async () => {
+  const page = await open("pong/");
+  await ready(page);
+  await page.click("#start");
+  const spec = await page.inputValue("#spec");
+  await page.fill("#spec", spec.replace("Speed ELSE 0) - ", "Spede ELSE 0) - "));
+  await page.click("#apply");
+  await page.waitForFunction(() => /no operator called Spede/.test(document.getElementById("note").textContent));
+  await page.click("#undo");
+  await page.waitForFunction(() => document.getElementById("note").hidden);
+  assert.equal(await page.inputValue("#spec"), spec);
+});
+
+test("checking, on the page", async () => {
+  const page = await open("pong/");
+  await ready(page);
+  await page.click("#check");
+  await page.waitForFunction(() => /3,?730/.test(document.getElementById("report").textContent), null, { timeout: 30000 });
+});
+
+test("a hint", async () => {
+  const page = await open("sokoban/");
+  await ready(page);
+  await page.click("#start");
+  await page.click("#hint");
+  await page.waitForFunction(() => /23/.test(document.getElementById("note").textContent), null, { timeout: 60000 });
+});
+
+test("a game of one's own, shared as a link", async () => {
+  const page = await open("new/", { viewport: { width: 1200, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  await ready(page);
+  await page.fill("#spec", (await page.inputValue("#spec")).replaceAll("ORANGE", "LIME"));
+  await page.click("#apply");
+  await page.click("#share");
+  await page.waitForFunction(() => location.hash.length > 100);
+  const other = await open(page.url());
+  await ready(other);
+  assert.match(await other.inputValue("#spec"), /LIME/);
+  assert.deepEqual([...page.wrong, ...other.wrong], []);
+});
+
+test("no WebGL, and the page says so", async () => {
+  const page = await open("", {});
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto(page.url() + "pong/");
+  await page.waitForFunction(() => /WebGL/.test(document.getElementById("note").textContent));
+});

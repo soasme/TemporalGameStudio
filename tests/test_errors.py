@@ -31,7 +31,7 @@ def test_drawing_mistakes():
 
 
 def test_errors_show_the_place():
-    """As web/errors.js, which tests/errors.mjs holds to the same answers."""
+    """As web/errors.js, which tests/web/errors.test.mjs holds to the same answers."""
     data = engine.parse(host.read("tests/errors.json").decode())
     for case in data["cases"]:
         message, place = explain(case["report"], case["where"] and tuple(case["where"]), data["sources"], data["keys"])

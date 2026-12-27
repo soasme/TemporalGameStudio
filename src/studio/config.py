@@ -5,8 +5,8 @@ from .files import stem, text
 from .values import StudioError, fmt
 
 SECTIONS = {"CONSTANT": "constants", "CONSTANTS": "constants", "INVARIANT": "invariants",
-            "INVARIANTS": "invariants", "INIT": "init", "NEXT": "next", "VIEW": "view",
-            **dict.fromkeys(["SPECIFICATION", "PROPERTY", "PROPERTIES", "CONSTRAINT", "CONSTRAINTS",
+            "INVARIANTS": "invariants", "INIT": "init", "NEXT": "next", "VIEW": "view", "CONSTRAINT": "constraints", "CONSTRAINTS": "constraints",
+            **dict.fromkeys(["SPECIFICATION", "PROPERTY", "PROPERTIES",
                              "ACTION_CONSTRAINT", "ACTION_CONSTRAINTS", "SYMMETRY", "ALIAS",
                              "CHECK_DEADLOCK", "POSTCONDITION"], "ignored")}
 
@@ -45,7 +45,7 @@ def tokens(s, path):
 
 def read(path):
     """{'constants': {name: value}, 'replace': {name: operator}, 'invariants', 'init', 'next'}"""
-    cfg = {"constants": {}, "replace": {}, "invariants": [], "init": [], "next": [], "view": [], "ignored": []}
+    cfg = {"constants": {}, "replace": {}, "invariants": [], "init": [], "next": [], "view": [], "constraints": [], "ignored": []}
     toks = tokens(text(path), path) if host.exists(path) else []
     toks.reverse()
     section = None
@@ -117,4 +117,5 @@ def for_browser(cfg):
         return str(v) if isinstance(v, ModelValue) else fmt(v)
     return {"constants": "\n".join([f"{k} = {constant(v)}" for k, v in cfg["constants"].items()]
                                    + [f"{k} <- {v}" for k, v in cfg["replace"].items()]),
-            "invariants": cfg["invariants"], "init": cfg["init"][0], "next": cfg["next"][0], "view": (cfg["view"] or [""])[0]}
+            "invariants": cfg["invariants"], "init": cfg["init"][0], "next": cfg["next"][0], "view": (cfg["view"] or [""])[0],
+            "constraints": cfg["constraints"]}

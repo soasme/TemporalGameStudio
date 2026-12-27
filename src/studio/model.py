@@ -139,6 +139,8 @@ class Model:
         ir.model(ir.CHECK_DEADLOCK, "FALSE")
         if self.cfg["view"]:
             ir.model(ir.VIEW, self.cfg["view"][0])
+        for c in self.cfg["constraints"]:
+            ir.model(ir.CONSTRAINT, c)
 
     def configure(self, next_):
         ir.model(ir.INIT, "PlayInit")

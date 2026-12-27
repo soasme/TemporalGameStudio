@@ -165,6 +165,10 @@ test a
     bad("it takes 2 ticks:\n        up up", "test a\n  never n = 2", BOUNDED)
 
 
+def test_a_constraint_bounds_a_search():
+    good("test a\n  never n = -1", COUNTER + "Few == n < 9", "CONSTRAINT Few")
+
+
 def test_checking_invariants():
     good("test a\n  check", BOUNDED + "Five == n < 5", "INVARIANT Five")
     good("test a\n  check Five Five", BOUNDED + "Five == n < 5")

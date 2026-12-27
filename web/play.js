@@ -17,17 +17,17 @@ const game = (m = model()) => ({ name: info.name, files: files(), model: m });
 
 /** A .cfg file, as spec.js wants it. */
 function readConfig(text) {
-  const parts = { constants: "", invariants: "", init: "", next: "", view: "" };
+  const parts = { constants: "", invariants: "", init: "", next: "", view: "", constraint: "" };
   let at = null;
   for (const word of text.replace(/\\\*[^\n]*/g, "").split(/(\s+)/)) {
-    const section = /^(CONSTANT|INVARIANT|INIT|NEXT|VIEW)S?$/.exec(word)?.[1];
+    const section = /^(CONSTANT|INVARIANT|INIT|NEXT|VIEW|CONSTRAINT)S?$/.exec(word)?.[1];
     if (section) at = { CONSTANT: "constants", INVARIANT: "invariants" }[section] ?? section.toLowerCase();
-    else if (/^(SPECIFICATION|PROPERT(Y|IES)|(ACTION_)?CONSTRAINTS?|SYMMETRY|ALIAS|CHECK_DEADLOCK|POSTCONDITION)$/.test(word)) at = null;
+    else if (/^(SPECIFICATION|PROPERT(Y|IES)|ACTION_CONSTRAINTS?|SYMMETRY|ALIAS|CHECK_DEADLOCK|POSTCONDITION)$/.test(word)) at = null;
     else if (at) parts[at] += word;
   }
   const words = (s) => s.split(/\s+/).filter(Boolean);
   return { constants: parts.constants, invariants: words(parts.invariants),
-    init: words(parts.init)[0] ?? "Init", next: words(parts.next)[0] ?? "Next", view: words(parts.view)[0] ?? "" };
+    init: words(parts.init)[0] ?? "Init", next: words(parts.next)[0] ?? "Next", view: words(parts.view)[0] ?? "", constraints: words(parts.constraint) };
 }
 
 const input = new Input(canvas, info.keyNames, {

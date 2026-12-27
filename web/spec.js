@@ -149,7 +149,7 @@ const goalConfig = ({ model }, simple) => `CONSTANTS
 ${model.constants}
 ${simple ? "KeysDown <- OneAtATime\nKeysPressed <- OneAtATime\n" : ""}INIT GoalInit
 NEXT ${model.next}
-${model.view ? `VIEW ${model.view}\n` : ""}INVARIANT GoalNotWon
+${model.view ? `VIEW ${model.view}\n` : ""}${(model.constraints ?? []).map((c) => `CONSTRAINT ${c}\n`).join("")}INVARIANT GoalNotWon
 `;
 
 const rootConfig = ({ model }) => `CONSTANTS
@@ -207,6 +207,7 @@ function errors(out) {
 }
 
 async function load(game, starts) {
+  const used = !!m;
   if (!m) await instance();
   const files = { ...game.files, "Play.tla": rootModule(game, starts), "Play.cfg": rootConfig(game) };
   for (const [f, text] of Object.entries(files)) m.FS.writeFile("/work/" + f, text);
@@ -217,6 +218,10 @@ async function load(game, starts) {
   printed.length = 0;
   const status = attempt(() => m._manyan_explore_args(args.length, argv), (s) => s ?? 255);
   const out = output();
+  if (status && used && !errors(out)) {   // an instance that has run before may stop without a word; a new one speaks
+    m = null;
+    return load(game, starts);
+  }
   if (status) throw new SpecError(errors(out) || `manyan stopped with exit status ${status}`);
   const steps = (await located(() => ask("initial"), starts?.[0])).map(open);
   return starts ? steps.sort((a, b) => a.studio - b.studio) : steps;
@@ -326,7 +331,9 @@ const ops = {
   async check({ files, spec, cfg, options = [] }) {
     await instance();
     const { FS } = m;
-    for (const [f, text] of Object.entries(files)) FS.writeFile("/work/" + f, text);
+    // A .cfg may leave out Init and Next, as `tstudio check` has it.
+    const named = files[cfg].replace(/\\\*.*/g, "").match(/\b(INIT|SPECIFICATION)\b/) ? "" : "\nINIT Init\nNEXT Next\n";
+    for (const [f, text] of Object.entries({ ...files, [cfg]: files[cfg] + named })) FS.writeFile("/work/" + f, text);
     const status = attempt(
       () => m.callMain(["-deadlock", "-noGenerateSpecTE", "-result", "/result.json", ...options, "-config", cfg, spec]),
       (s) => s ?? 255);

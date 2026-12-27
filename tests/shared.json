@@ -1,0 +1,44 @@
+{
+ "about": "What the desktop and the browser must agree on: tests/test_shared.py and tests/web/shared.test.mjs",
+ "text": [
+  [0, "0"], [-7, "-7"], [true, "TRUE"], ["a \"b\" \\ c\nd", "\"a \\\"b\\\" \\\\ c\\nd\""], [[], "<<>>"], [[1, ["x"]], "<<1, <<\"x\">>>>"],
+  [{"a": 1, "b": false}, "[a |-> 1, b |-> FALSE]"], [{"#set": [1, 2]}, "{1, 2}"], [{"#map": [[1, "a"], [2, "b"]]}, "<<\"a\", \"b\">>"],
+  [{"#map": [[2, "b"], [1, "a"]]}, "<<\"a\", \"b\">>"], [{"#map": [[0, 5], [1, 6]]}, "(0 :> 5 @@ 1 :> 6)"], [{"#tla": "Red"}, "Red"]
+ ],
+ "frames": [
+  [[], []], [["DrawFPS", 1, 2], [["DrawFPS", 1, 2]]],
+  [[["DrawFPS", 1, 2], {"#set": [["DrawFPS", 3, 4]]}, [[]]], [["DrawFPS", 1, 2], ["DrawFPS", 3, 4]]],
+  [{"#map": [[2, ["DrawFPS", 3, 4]], [1, ["DrawFPS", 1, 2]]]}, [["DrawFPS", 1, 2], ["DrawFPS", 3, 4]]],
+  [["Smooth", 1, 50, [[["DrawFPS", 1, 2]]]], [["Smooth", 1, 50, [["DrawFPS", 1, 2]]]]],
+  [["Animation", 9, [["DrawFPS", 1, 2], []]], [["Animation", 9, [[["DrawFPS", 1, 2]], []]]]],
+  [5, "not a frame: 5"], [["Smooth", 1, "x", []], "not a frame: <<\"Smooth\", 1, \"x\", <<>>>>"]
+ ],
+ "stage": [
+  {"about": "gliding there, and back from halfway", "at": [
+   [0, [["Smooth", "a", 100, [["DrawPixel", 0, 7, "red"]]]], [["DrawPixel", 0, 7, "red"]]],
+   [1000, [["Smooth", "a", 100, [["DrawPixel", 100, 7, "red"]]]], [["DrawPixel", 0, 7, "red"]]],
+   [1025, [["Smooth", "a", 100, [["DrawPixel", 100, 7, "red"]]]], [["DrawPixel", 25, 7, "red"]]],
+   [1050, [["Smooth", "a", 100, [["DrawPixel", 0, 7, "red"]]]], [["DrawPixel", 50, 7, "red"]]],
+   [1100, [["Smooth", "a", 100, [["DrawPixel", 0, 7, "red"]]]], [["DrawPixel", 25, 7, "red"]]],
+   [1200, [["Smooth", "a", 100, [["DrawPixel", 0, 7, "red"]]]], [["DrawPixel", 0, 7, "red"]]]]},
+  {"about": "records and points glide too; what was gone starts where it is", "at": [
+   [0, [["Smooth", 1, 100, [["DrawRectangleRec", {"x": 0, "y": 10, "width": 5, "height": 5}, "red"], ["DrawCircleV", [0, 0], 4, "red"]]]],
+       [["DrawRectangleRec", {"x": 0, "y": 10, "width": 5, "height": 5}, "red"], ["DrawCircleV", [0, 0], 4, "red"]]],
+   [10, [["Smooth", 1, 100, [["DrawRectangleRec", {"x": 10, "y": 0, "width": 5, "height": 5}, "blue"], ["DrawCircleV", [20, 40], 8, "red"]]]],
+       [["DrawRectangleRec", {"x": 0, "y": 10, "width": 5, "height": 5}, "red"], ["DrawCircleV", [0, 0], 4, "red"]]],
+   [60, [["Smooth", 1, 100, [["DrawRectangleRec", {"x": 10, "y": 0, "width": 5, "height": 5}, "blue"], ["DrawCircleV", [20, 40], 8, "red"]]]],
+       [["DrawRectangleRec", {"x": 5, "y": 5, "width": 5, "height": 5}, "blue"], ["DrawCircleV", [10, 20], 6, "red"]]],
+   [70, [], []],
+   [80, [["Smooth", 1, 100, [["DrawPixel", 1, 1, "red"], ["DrawPixel", 2, 2, "red"]]]], [["DrawPixel", 1, 1, "red"], ["DrawPixel", 2, 2, "red"]]]]},
+  {"about": "an animation goes by the clock", "at": [
+   [0, [["Animation", 100, [[["DrawFPS", 1, 1]], [["DrawFPS", 2, 2]], []]]], [["DrawFPS", 1, 1]]],
+   [199, [["Animation", 100, [[["DrawFPS", 1, 1]], [["DrawFPS", 2, 2]], []]]], [["DrawFPS", 2, 2]]],
+   [200, [["Animation", 100, [[["DrawFPS", 1, 1]], [["DrawFPS", 2, 2]], []]]], []],
+   [300, [["Animation", 100, [[["DrawFPS", 1, 1]], [["DrawFPS", 2, 2]], []]]], [["DrawFPS", 1, 1]]]]}
+ ],
+ "keys": [
+  ["KeysDown({\"left\", \"right\"}) \\* \"z\"", ["left", "right", "z"]],
+  ["[left |-> <<-1, 0>>, x |-> 5] \"r\" \"space\" \"not a key\" \"mouse_left\"", ["left", "space", "r"]],
+  ["DrawText(\"up\", 0, 0)", ["up"]]
+ ]
+}

@@ -7,6 +7,7 @@ from studio import cli
 from studio.files import text
 from studio.game import Game
 from studio.model import record
+from studio.values import StudioError
 
 BOUNDED = COUNTER.replace("n + 1 ELSE n", "(n + 1) % 5 ELSE n")
 
@@ -55,6 +56,55 @@ def test_check_shows_the_line_of_a_mistake():
     finally:
         cli.print_ = real
     assert any("precedence conflict" in s and "^" in s for s in said), said
+
+
+def said(*args):
+    """What the command line answers to a mistake, which has to be a StudioError and not a traceback."""
+    try:
+        f, a = cli.parse([*args])
+        if "game" in a and f is not cli.test:
+            a["game"] = cli.the_game(a["game"])
+        f(a)
+    except StudioError as err:
+        return str(err)
+    raise AssertionError(f"nothing was wrong with {args}")
+
+
+def test_mistakes_are_answered():
+    spec = write(BOUNDED, "INVARIANT Small")
+    here, game = spec[:-6], spec[:-4]
+    for args, want in (
+            (("run", f"{here}/no.tla"), "no such file"), (("explore", f"{here}/no.tla"), "no.tla"), (("sim", ""), "no such file"),
+            (("check", f"{game}.cfg"), "Its game is " + spec), (("sim", TMP), "is a folder, and has no .tla"),
+            (("replay", spec, f"{game}.cfg"), "is not a play"), (("replay", spec, f"{here}/no.trace"), "no such file"),
+            (("sim", "--ticks", "0", spec), "above 0"), (("sim", "--ticks", "x", spec), "needs a number"), (("sim",), "which game?"),
+            (("sim", spec, spec), "one too many"), (("compare", spec), "which numbers?"), (("new", ""), "to be called"),
+            (("test", f"{here}/no"), "no game, and no folder"), (("explore", "--cfg", "no.cfg", spec), "no such file: no.cfg"),
+            (("levels", "--within", "8-12", "--goal", "n = 2", spec), "--within 8..12")):
+        assert want in said(*args), (args, said(*args))
+    assert "no operator called zz" in said("explore", "--goal", "zz", spec)
+    assert "the goal is not" in said("explore", "--goal", "n = ", spec)
+    odd = said("explore", "--goal", 'n = "a"', spec)
+    assert odd.startswith("cannot check equality") and "Error" not in odd, odd
+    broken = said("explore", write("VARIABLE n\nInit == n = 0\nNext == n' = Head(<<>>)\nDraw == <<>>"))
+    assert broken.startswith("G.tla, line 5: cannot apply Head to the empty sequence") and "behavior" not in broken, broken
+    host.write(f"{here}/Bin.tla", b"\xff\xfe\x00")
+    assert "not a text file" in said("sim", f"{here}/Bin.tla")
+    assert "with these games: Bin.tla, G.tla" in said("sim", here)
+    assert "Write  CONSTANT W = 1  in G.cfg" in said("sim", write("CONSTANT W\n" + BOUNDED))
+
+
+def test_a_game_by_a_shorter_name():
+    spec = write(BOUNDED + "Won == n = 4")
+    assert cli.the_game(spec[:-4]) == cli.the_game(spec[:-6]) == cli.the_game(spec[:-5]) == spec
+    assert cli.quoted("a/b-1.tla") == "a/b-1.tla" and cli.quoted("my game/G.tla") == "'my game/G.tla'"
+    host.remove(spec[:-4] + ".cfg")   # which is not needed, if there is nothing to say in it
+    for command in ("check", "solve", "explore", "levels"):
+        assert cli.main([command, spec]) == 0, command
+    host.write(spec, text(spec).replace("% 5", "% W").replace("VARIABLE", "CONSTANT W\nVARIABLE"))
+    host.write(spec[:-4] + ".play.cfg", "CONSTANT W = 5")
+    for command in ("check", "solve", "explore"):
+        assert cli.main([command, spec]) == 0, command
 
 
 def test_check_saves_what_it_finds():

@@ -31,7 +31,10 @@ def stem(path):
 def text(path):
     if not host.exists(path):
         raise StudioError(f"no such file: {path}")
-    return host.read(path).decode()
+    try:
+        return host.read(path).decode()
+    except UnicodeDecodeError:
+        raise StudioError(f"{path} is not a text file") from None
 
 
 def extends(source):

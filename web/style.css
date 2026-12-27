@@ -33,7 +33,8 @@ canvas:focus-visible { outline: none; }
 .listing { background: #fff; border: 1px solid var(--line); padding: 1rem 1.25rem; font-size: .875rem; line-height: 1.6; overflow-x: auto; }
 
 .bar { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; justify-content: space-between; align-items: baseline; padding-block: .9rem; }
-.bar a { color: inherit; }
+.bar a { color: inherit; padding-block: .3rem; }
+.hero .bar span { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 
 /* --- the front page */
 .hero { background: var(--gold); padding-bottom: clamp(2rem, 6vw, 4.5rem); }
@@ -83,6 +84,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem 3rem; }
 .doc article > h3 { font: 600 1.25rem/1.3 var(--code); margin-top: 2.25rem; }
 .doc article > pre { font-size: .8125rem; }
 .doc article ul { padding-left: 1.2rem; }
+.doc article ol { margin-bottom: 0; padding-left: 1.5rem; }
 .doc article li { margin-top: .35rem; overflow-wrap: anywhere; }
 .doc article img { display: block; width: 400px; max-width: 100%; image-rendering: pixelated; border: 1px solid var(--line); }
 .doc [hidden] { display: none; }
@@ -91,6 +93,11 @@ table { border-collapse: collapse; }
 th { text-align: left; }
 th, td { padding: .4rem 1.25rem .4rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 #find { display: block; width: min(24rem, 100%); font: 1.0625rem var(--serif); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: .6rem .8rem; }
+
+/* --- a page that is not there */
+.lost { padding-block: 3rem 5rem; }
+.lost p { margin-top: 1rem; }
+.lost .act { margin-top: 2rem; }
 
 /* --- a game */
 .top { background: var(--gold); }

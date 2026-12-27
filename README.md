@@ -118,6 +118,8 @@ scaled to fit.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.
 
+`Game.tla` can also be said as `Game`, or as the folder that it is in, if there is no other game there.
+
 When something is wrong, the studio says where, whether the spec does not load
 or fails in the middle of a game, and with `--watch` goes on when you have fixed it:
 

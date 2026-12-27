@@ -70,6 +70,12 @@ def cells(line):
     return out + [now.strip()]
 
 
+def numbered(line):
+    """Is it an item of a list with numbers, as `1. this` is?"""
+    n, dot, _ = line.partition(". ")
+    return bool(dot) and n.isdigit() and len(n) < 3
+
+
 def html(source, link):
     """A page of Markdown, as HTML."""
     lines, out, i = source.split("\n"), [], 0
@@ -107,15 +113,15 @@ def html(source, link):
             top = "<thead><tr>" + "".join([f"<th>{inline(c, link)}</th>" for c in head]) + "</tr></thead>" if any(head) else ""
             out.append('<div class="scroll"><table>' + top + "<tbody>" + "".join([f"<tr>{r}</tr>" for r in rows]) + "</tbody></table></div>")
             i = j
-        elif line.startswith("- "):
-            items = []
-            while i < len(lines) and (lines[i].startswith("- ") or (lines[i].startswith("  ") and lines[i].strip())):
-                if lines[i].startswith("- "):
-                    items.append(lines[i][2:])
-                else:
+        elif line.startswith("- ") or numbered(line):
+            items, tag = [], "ul" if line.startswith("- ") else "ol"
+            while i < len(lines) and (lines[i].startswith("- ") or numbered(lines[i]) or (lines[i].startswith("  ") and lines[i].strip())):
+                if lines[i].startswith("  "):
                     items[-1] += " " + lines[i].strip()
+                else:
+                    items.append(lines[i].partition(" ")[2])
                 i += 1
-            out.append("<ul>" + "".join([f"<li>{inline(x, link)}</li>" for x in items]) + "</ul>")
+            out.append(f"<{tag}>" + "".join([f"<li>{inline(x, link)}</li>" for x in items]) + f"</{tag}>")
         else:
             words = []
             while i < len(lines) and lines[i].strip() and lines[i][:2] not in ("- ", "# ", "##", "``") and not lines[i].startswith("|"):

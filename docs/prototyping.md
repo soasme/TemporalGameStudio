@@ -38,15 +38,17 @@ Draw == <<
   >>
 ```
 
-That is all of it. Play it for a minute, and then:
+That is all of it, between `---- MODULE Colours ----`, `EXTENDS Studio` and `====`. Put it into `Colours.tla`, play it for a minute, and then:
 
 ```sh
 $ tstudio explore Colours.tla
 looking at every state...
-16 states, from 1 start, the furthest 8 ticks away. 1.9 ways on from each.
+16 states, from 1 start, the furthest 8 ticks away. 1.9 ways on from each. (0.0 s)
 
 Won can be reached in 8 ticks.
 And from everywhere there is still a way to it: there are no traps.
+
+Every IF of the rules goes both ways in any play.
 ```
 
 This is a finding. The shortest way is eight steps, which is good, but there are no traps: whatever you do, you can still win, so there is
@@ -70,11 +72,15 @@ Draw == <<
 ```
 
 ```
-67 states, from 1 start, the furthest 15 ticks away. 1.0 ways on from each.
+67 states, from 1 start, the furthest 15 ticks away. 1.0 ways on from each. (0.0 s)
 
 Won can be reached in 8 ticks.
 But from 58 states (86%) there is no way to it any more. The soonest of these traps, after 1 ticks:
     right
+    /\ me = <<2, 1>>
+    /\ colour = 2
+    /\ gone = {<<1, 1>>, <<2, 1>>}
+...
 ```
 
 Now it is a puzzle: the shortest win is as long as before, but most of what you can do is wrong, and you do not notice at once.

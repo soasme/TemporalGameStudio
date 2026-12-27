@@ -11,6 +11,15 @@ test he pushes a crate, but not two
   press right
   expect man = <<3, 5>>
 
+test the last push wins
+  given crates = {<<2, 4>>, <<4, 2>>, <<5, 4>>}
+  given man = <<4, 4>>
+  expect draws DrawText("arrows to push, r to restart", 8, Rows * Px + 7, 20, LIGHTGRAY)
+  press right
+  expect Won
+  expect plays PlayTone(880, 400)
+  expect plays Burst
+
 test solved
   given crates = Goals
   expect Won
@@ -19,6 +28,13 @@ test solved
 
 test it can be solved, and in how many steps
   can Won in 23
+
+\* A crate against the bottom wall never comes back up, and there is no goal down there.
+test two steps are enough to lose it
+  config Sokoban.push.cfg
+  can Won
+  press right down
+  never Won
 
 test r starts again
   press right up

@@ -137,6 +137,18 @@ def test_what_went_wrong():
 
 def test_an_expression_over_lines():
     good("test a\n  expect\n      /\\ n = 0\n      /\\ n < 1\n  hold up\n  expect n =\n    1")
+    good("""
+test lists within lists keep their columns
+    expect /\\ n = 0
+           /\\ \\/ n = 1
+              \\/ n = 0 /\\ n < 5
+           /\\ n < 2
+    given n = LET a == 1
+                  b == 2
+              IN  a + b
+    expect n = 3
+    never /\\ n = 1
+          /\\ n = 2""", COUNTER.replace("n + 1 ELSE n", "(n + 1) % 5 ELSE n"))
 
 
 def test_invariants_are_watched():
@@ -163,6 +175,13 @@ test a
     bad("the shortest way takes 4 ticks, not 3:\n        up up up up", "test a\n  can n = 4 in 3", BOUNDED)
     bad("no player can", "test a\n  can n = 5", BOUNDED)
     bad("it takes 2 ticks:\n        up up", "test a\n  never n = 2", BOUNDED)
+
+
+def test_traps():
+    good("test a\n  always can n = 4", BOUNDED)
+    trap = BOUNDED.replace('"space" \\in t THEN 0', '"space" \\in t \\/ n = 9 THEN 9')
+    bad("there is no way on from 1 of 6 states. The soonest is after 1 ticks:\n        space", "test a\n  always can n = 4", trap)
+    bad("write  always can EXPR", "test a\n  always n = 4")
 
 
 def test_a_constraint_bounds_a_search():
@@ -223,7 +242,7 @@ def test_files_of_tests():
     def read(source):
         return [(t.name, [s[1:] for s in t.steps]) for t in harness.read(source, "G.test")]
     assert read("seed 1\ntest a\n wait\n\ntest b \\* second\n hold up\n   2") == [
-        ("a", [["seed", "1"], ["wait", ""]]), ("b", [["seed", "1"], ["hold", "up\n2"]])]
+        ("a", [["seed", "     1"], ["wait", ""]]), ("b", [["seed", "     1"], ["hold", "      up\n   2"]])]
     fails("line 2: a step cannot begin with 'jump'", read, "test a\n  jump 5")
     fails("line 3: a test needs a name of its own", read, "test a\n  wait\ntest a")
     fails("needs a name", read, "test")

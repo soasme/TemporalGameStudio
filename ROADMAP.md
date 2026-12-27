@@ -24,15 +24,15 @@ apply), has a test, and is in the README.
 - [x] Error messages that quote the line of the spec and point at the word
 - [x] A [tutorial](docs/tutorial.md): from an empty file to a checked game in a quarter of an hour
 - [x] A [reference](docs/reference.md), with a picture or an example for every operator
-- [x] **Tests of games**: `tstudio test`, with plays, dice that fall as told, snapshots, and
-      questions to the checker
+- [x] **Tests of games**: `tstudio test`, with plays, dice that fall as told, snapshots,
+      questions to the checker, and coverage
 - [ ] Releases with ready-made executables, for Windows as well
 
 ## 2. The checker as a design tool
 
 - [x] `tstudio solve`: say what winning is, and get the shortest way to do it
 - [x] **Hints**: ask for the next good move while playing
-- [ ] `tstudio explore`: how many states, how deep, which actions never happen,
+- [x] `tstudio explore`: how many states, how deep, which rules are never used,
       where players can get stuck
 - [x] Level checks: every level in a set can be won, and in how many moves
 - [ ] Level making: search for levels whose shortest solution has a given length

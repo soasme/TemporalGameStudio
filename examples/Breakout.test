@@ -14,6 +14,13 @@ test a brick breaks
   expect ball.dy = 5
   expect plays Burst
 
+test the ball comes back from the top
+  given phase = "fly"
+  given bricks = {<<0, 0>>}
+  given ball = [x |-> 300, y |-> 3, dx |-> 5, dy |-> -5]
+  wait
+  expect ball.y = 0 /\ ball.dy = 5
+
 test missing costs a life
   press space
   hold left until phase # "fly"

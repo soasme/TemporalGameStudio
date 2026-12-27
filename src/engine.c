@@ -53,8 +53,6 @@ static SPYValue *node(SPYContext *c, ManyanNode n) {
     const char *why = ir ? manyan_ir_error(ir) : "there is no model";
     return spy_error(c, "RuntimeError", why ? why : "a node could not be made");
 }
-#define STRING(var, i) const char *var = spy_as_string(c, argv[i], NULL); if (!var) return NULL
-#define INT(var, i) int64_t var; if (spy_as_int(c, argv[i], &var)) return NULL
 #define NODES(var, i) List var; if (list_from(c, argv[i], 0, &var)) return NULL
 
 /* --- building a model */
@@ -346,6 +344,20 @@ FUNCTION(where) {   /* where(): the place in the specs of the last error, (modul
     for (int i = 0; i < 5; i++) spy_release(parts[i]);
     return all;
 }
+FUNCTION(report) {   /* report(spec, cfg, seconds): check, and give (exit status, the report) */
+    NEEDS(3);
+    STRING(spec, 0);
+    STRING(cfg, 1);
+    INT(seconds, 2);
+    ManyanOptions o = {.spec = spec, .config = cfg, .no_te_spec = 1, .timeout = (double)seconds};
+    int status;
+    char *text = printed(manyan_check, &o, &status);
+    SPYValue *parts[] = {spy_int(c, status), spy_string(c, text ? text : "", text ? strlen(text) : 0)};
+    SPYValue *all = parts[0] && parts[1] ? spy_tuple(c, 2, parts) : NULL;
+    spy_release(parts[0]), spy_release(parts[1]);
+    free(text);
+    return all;
+}
 FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [violated]); prints the report */
     NEEDS(3);
     STRING(spec, 0);
@@ -360,15 +372,19 @@ FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [viol
 
 static int check_model(const ManyanOptions *o) { return manyan_check_ir(ir, o); }
 
-FUNCTION(search) {   /* search(folder, seconds, workers): check the model built. ((status, states, violated), what it printed) */
-    NEEDS(3);
+/* search(folder, seconds, workers, file): check the model built. ((status, states, violated), what it printed)
+   With a file, not "", the graph of the states goes there. */
+FUNCTION(search) {
+    NEEDS(4);
+    STRING(dump, 3);
     STRING(folder, 0);
     INT(seconds, 1);
     INT(workers, 2);
     char option[4200];
     const char *properties[] = {library_option(folder, option, sizeof option), NULL};
     ManyanResult r = {0};
-    ManyanOptions o = {.properties = properties, .workers = (int)workers, .timeout = (double)seconds, .no_te_spec = 1, .result = &r};
+    ManyanOptions o = {.properties = properties, .workers = (int)workers, .timeout = (double)seconds, .no_te_spec = 1, .result = &r,
+                       .dump = *dump ? dump : NULL};
     int status;
     char *text = printed(check_model, &o, &status);
     SPYValue *parts[] = {found(c, status, &r), spy_string(c, text ? text : "", text ? strlen(text) : 0)};
@@ -383,7 +399,7 @@ static const Function functions[] = {
     {"boolean", boolean}, {"integer", integer}, {"string", string}, {"name", name}, {"model_value", model_value},
     {"field", field}, {"if_", if_}, {"call", call}, {"op", op}, {"record", record}, {"model", model},
     {"assign", assign}, {"replace", replace}, {"parse", parse}, {"provide", provide}, {"explore", explore},
-    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check}, {"search", search}, {"where", where},
+    {"initial", initial}, {"next", next}, {"eval", eval}, {"check", check}, {"search", search}, {"where", where}, {"report", report},
 };
 static const Constant constants[] = {
     {"AND", MANYAN_OP_AND}, {"AND_LIST", MANYAN_OP_AND_LIST}, {"OR_LIST", MANYAN_OP_OR_LIST}, {"EQ", MANYAN_OP_EQ},

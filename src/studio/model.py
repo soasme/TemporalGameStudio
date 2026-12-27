@@ -24,6 +24,7 @@ manyan remembers every state it has found. To let go of them, and to rewind,
 reload or replay, we load the module again with other states as PlayInit.
 """
 import engine as ir
+import graph
 import host
 import library
 
@@ -48,21 +49,26 @@ def ask(f, *args):
 
 class Model:
     goals = 0
+    loaded = None    # the one that the library holds, which holds one
 
     def __init__(self, spec, cfg):
         self.spec, self.cfg = absolute(spec), cfg
         if not host.exists(self.spec):
             raise StudioError(f"no such file: {spec}")
         self.name = base(stem(self.spec))
+        self.leaving = None   # called with a way to evaluate in it, before the library lets go of it
 
     def defines(self, op):
         return defines(sources(self.spec).values(), op)
 
     # --- building the root module
-    def build(self, starts, goal=None, simple=False):
+    def build(self, starts, goal=None, simple=False, survey=False):
         """Build the root module. With a goal, a predicate, it is a model to search rather than to play: any
         player and any dice, and the claim that the goal is never reached, whose counterexample reaches it.
         A `simple` player presses one key at a time."""
+        old, Model.loaded = Model.loaded, None
+        if old and old.leaving:
+            old.leaving(lambda expr: ask(ir.eval, old.first, expr))
         ir.new()
         name, op, call = ir.name, ir.op, ir.call
 
@@ -77,7 +83,7 @@ class Model:
         if goal and not goal.isalnum():   # an expression: give it a name, in a module between
             Model.goals += 1
             between = f"PlayGoal{Model.goals}"
-            ir.provide(between, f"---- MODULE {between} ----\nEXTENDS {self.name}\nPlayWanted ==\n  {goal.strip()}\n====\n")
+            ir.provide(between, f"---- MODULE {between} ----\nEXTENDS {self.name}\nPlayWanted ==\n  {goal if chr(10) in goal else goal.strip()}\n====\n")
             ir.extends(between)
             goal = "PlayWanted"
         else:
@@ -87,7 +93,7 @@ class Model:
             if simple:
                 ir.replace("KeysDown", "OneAtATime")
                 ir.replace("KeysPressed", "OneAtATime")
-            return self.build_search(starts, goal)
+            return self.build_survey(starts, goal) if survey else self.build_search(starts, goal)
         ir.variable("studio")
         for n, field in (("KeysDown", "held"), ("KeysPressed", "tapped")):
             known = op(ir.SUBSETEQ, [name("K"), read("keys")])
@@ -123,7 +129,7 @@ class Model:
         from .game import KEYS
         try:
             self.build(starts, operator or "TRUE")
-            ir.search(folder(self.spec), 2, 1)
+            ir.search(folder(self.spec), 2, 1, "")
             where = ir.where()
         except StudioError:
             where = None
@@ -136,6 +142,24 @@ class Model:
         ir.define("PlayGoal", [], ir.op(ir.NOT, [ir.name(goal) if goal != "TRUE" else ir.boolean(False)]))
         self.configure(self.cfg["next"][0])
         ir.model(ir.INVARIANT, "PlayGoal")
+        self.bound()
+
+    def build_survey(self, starts, goal):
+        """All plays, with a variable that says where the goal is reached."""
+        ir.variable("studio")
+
+        def mark(primed=False):
+            v = ir.name("studio")
+            value = ir.boolean(False) if goal == "FALSE" else ir.name(goal)
+            return ir.op(ir.EQ, [ir.op(ir.PRIME, [v]) if primed else v, ir.op(ir.PRIME, [value]) if primed else value])
+        init = ir.name(self.cfg["init"][0]) if starts is None else ir.op(ir.OR_LIST, [
+            ir.op(ir.AND_LIST, [ir.op(ir.EQ, [ir.name(k), self.node(v)]) for k, v in state.items()]) for state in starts])
+        ir.define("PlayInit", [], ir.op(ir.AND, [init, mark()]))
+        ir.define("PlayNext", [], ir.op(ir.AND, [ir.name(self.cfg["next"][0]), mark(True)]))
+        self.configure("PlayNext")
+        self.bound()
+
+    def bound(self):
         ir.model(ir.CHECK_DEADLOCK, "FALSE")
         if self.cfg["view"]:
             ir.model(ir.VIEW, self.cfg["view"][0])
@@ -193,6 +217,8 @@ class Model:
             steps = [apart(s) for s in ask(ir.initial)]
         except StudioError as err:
             raise self.explain(err, starts) from None
+        if steps:
+            self.first, Model.loaded = steps[0]["id"], self
         if starts is not None:
             steps.sort(key=lambda s: s["studio"])
         return steps
@@ -203,12 +229,28 @@ class Model:
         The library holds one model, so whoever was playing has to load theirs again.
         """
         self.build(starts, goal, simple)
-        (status, states, _), out = ir.search(folder(self.spec), seconds, workers)
+        (status, states, _), out = ir.search(folder(self.spec), seconds, workers, "")
         if status in (0, 12):
             return states
         if status in (124, 125):
             return None
         raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
+
+    def survey(self, starts, goal, seconds=0, workers=1):
+        """What the graph of every state says, as a Survey; None if time ran out."""
+        file = f"{host.tempdir()}/graph.dot"
+        self.build(starts, goal, survey=True)
+        try:
+            (status, _, _), out = ir.search(folder(self.spec), seconds, workers, file)
+            if status in (124, 125):
+                return None
+            if status:
+                raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
+            return Survey(*graph.survey(file))
+        finally:
+            if host.exists(file):
+                host.remove(file)
+            host.remove(folder(file))
 
     def next(self, step, keys, held=(), tapped=(), mouse=(0, 0)):
         """Every state the game can step to, given what the player is doing."""
@@ -228,6 +270,21 @@ class Model:
             if not expr.isalnum():
                 raise
             raise self.explain(err, [step["state"]], expr) from None
+
+
+class Survey:
+    """Every state there is, counted. A way is a list of states, as text; a trap a state from which there is no
+    way to the goal, and an end one from which there is no way at all."""
+
+    def __init__(self, states, starts, steps, deepest, goals, soonest, traps, trap, ends, end):
+        self.states, self.starts, self.steps, self.deepest = states, starts, steps, deepest
+        self.goals, self.soonest, self.traps, self.trap, self.ends, self.end = goals, soonest, traps, trap, ends, end
+
+
+def record(label):
+    """A state as manyan writes it, as an expression for a record."""
+    parts = [p.removeprefix("/\\ ").partition(" = ") for p in label.split("\n/\\ ")]
+    return "[" + ", ".join([f"{k} |-> {v}" for k, _, v in parts if k != "studio"]) + "]"
 
 
 def apart(step):

@@ -10,6 +10,9 @@
 #define NEEDS(n) \
     do { (void)closure; if (kw || argc != (n)) return spy_error(c, "TypeError", "wrong number of arguments"); } while (0)
 
+#define STRING(var, i) const char *var = spy_as_string(c, argv[i], NULL); if (!var) return NULL
+#define INT(var, i) int64_t var; if (spy_as_int(c, argv[i], &var)) return NULL
+
 typedef struct { const char *name; SPYNativeKeywords fn; } Function;
 typedef struct { const char *name; int value; } Constant;
 

@@ -34,7 +34,7 @@ endif
 RAYLIB_FLAGS = -I$(B)/raylib/include $(B)/raylib/lib/libraylib.a $(SYSTEM)
 
 SPYC = $(B)/spy/bin/spyc
-MODULES = src/host.c src/engine.c src/raylib.c
+MODULES = src/host.c src/engine.c src/graph.c src/raylib.c
 NATIVE = $(MODULES) src/native.h $(B)/manyan.o $(B)/raylib/.done
 LINK = -- -Isrc -I$(B)/manyan $(B)/manyan.o $(RAYLIB_FLAGS) -lm
 ROOTS = -I src -I $(B)/gen

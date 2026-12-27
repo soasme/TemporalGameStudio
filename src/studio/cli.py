@@ -7,10 +7,12 @@ import library
 
 
 from . import config, harness
+from .branches import Probes, clipped
 from .effects import Stage
 from .errors import explain
 from .files import absolute, base, folder, keys_in, of_game, sources, stem, text
 from .game import KEYS, Game, RandomPlayer
+from .model import errors
 from .rules import EFFECTS, Nothing, Screen, for_browser
 from .values import StudioError, fmt, json, show
 
@@ -138,7 +140,7 @@ def check(a):
 
 def test(a):
     """run the tests of a game, or of all in a folder"""
-    return 1 if harness.run(a["game"], a["only"], a["seconds"] or 60, a["workers"] or host.cpus(), a["update"]) else 0
+    return 1 if harness.run(a["game"], a["only"], a["seconds"] or 60, a["workers"] or host.cpus(), a["update"], coverage=a["coverage"]) else 0
 
 
 def whole(cfg):
@@ -171,6 +173,75 @@ def solve(a):
     print(f"watch it with  tstudio replay {a['game']} {path}")
     if a["replay"]:
         show_trace(a["game"], cfg, states, a["tps"])
+
+
+def explore(a):
+    """say what is in a game: how large it is, where a player can get stuck, and what never happens"""
+    cfg, seconds = a["cfg"] or stem(a["game"]) + ".cfg", a["seconds"] or 0
+    game = Game(a["game"], cfg)
+    goal = a["goal"] or ("Won" if game.model.defines("Won") else "FALSE")
+    clock = host.clock()
+    print("looking at every state...")
+    s = game.survey(goal, seconds, a["workers"] or host.cpus())
+    if s is None:
+        print(f"There are too many states to see in {seconds} seconds. Make the world in {cfg} smaller.")
+        return 1
+
+    def way(states):
+        moves = game.moves(states)
+        print("    " + (" ".join(moves[:80]) + (" ..." if len(moves) > 80 else "") or "at the start") + "\n"
+              + "\n".join(["    " + line for line in show(states[-1]).split("\n")]))
+    cut = "" if not game.model.cfg["constraints"] else f" (or the {' and '.join(game.model.cfg['constraints'])} of {base(cfg)} leaves them out)"
+    print(f"{s.states:,} states, from {s.starts} {'start' if s.starts == 1 else 'starts'}, the furthest {s.deepest} ticks away. "
+          f"{s.steps / max(s.states, 1):.1f} ways on from each. ({host.clock() - clock:.1f} s)")
+    if goal != "FALSE":
+        if not s.goals:
+            print(f"\n{goal} can never be reached.")
+        else:
+            print(f"\n{goal} can be reached in {s.soonest} ticks.")
+            if s.traps:
+                print(f"But from {s.traps:,} states ({max(100 * s.traps // s.states, 1)}%) there is no way to it any more{cut}. "
+                      f"The soonest of these traps, after {len(s.trap) - 1} ticks:")
+                way(s.trap)
+            else:
+                print("And from everywhere there is still a way to it: there are no traps.")
+    if s.ends:
+        print(f"\nIn {s.ends:,} states nothing can happen any more{cut}. The soonest, after {len(s.end) - 1} ticks:")
+        way(s.end)
+    print_branches(*branches(a["game"], cfg, seconds or 120))
+
+
+def branches(spec, cfg, seconds):
+    """The IFs of the rules that go one way in every play, and how many are never come to; (None, 0) if time ran out."""
+    complete = whole(cfg)
+    c = config.read(cfg)
+    probes = Probes(sources(spec), [], [c["init"][0], c["next"][0]], say=True)
+    try:
+        status, report = engine.report(probes.spec(spec), complete, seconds)
+        if status in (124, 125):
+            return None, 0
+        if status:
+            raise StudioError(explain(errors(report), None, sources(spec))[0])
+        probes.heard(report)
+        return probes.one_way()
+    finally:
+        probes.close()
+        if complete != cfg:
+            host.remove(complete)
+            host.remove(folder(complete))
+
+
+def print_branches(found, never, whose="any play"):
+    if found is None:
+        print("\nThere was no time to see which rules are never used.")
+    elif found or never:
+        print(f"\nWhat never happens in {whose}:")
+        for file, line, code, value in found:
+            print(f"    {file}, line {line}: IF {clipped(code)}   is never {value}")
+        if never:
+            print(f"    and {never} more, that are never come to")
+    else:
+        print(f"\nEvery IF of the rules goes both ways in {whose}.")
 
 
 def solve_each(game, seconds, workers):
@@ -316,6 +387,8 @@ OPTIONS = {   # name -> (kind, help)
     "--tps": ("N", "ticks per second"), "--ticks": ("N", "ticks in a run (1000)"), "--runs": ("N", "runs (10)"),
     "--workers": ("N", "processes that check (one per core)"),
     "--only": ("TEXT", "the tests with this in their name"), "--update": ("", "write the snapshots anew"),
+    "--goal": ("EXPR", "what to reach, instead of Won"),
+    "--coverage": ("", "say which IFs of the spec the tests take only one way"),
     "--each": ("", "from every start by itself, such as each level"),
     "--replay": ("", "show what is found, as a game"),
     "--seconds": ("N", "give up after this long"), "--play": ("", "use the constants for playing, not checking"), "--html": ("", "one HTML5 page, not a program"),
@@ -325,8 +398,9 @@ COMMANDS = {   # name -> (function, arguments, options)
     "new": (new, ["path"], []),
     "run": (run, ["game"], ["--watch", "--record", "--seed", "--tps", "--cfg"]),
     "check": (check, ["game"], ["--replay", "--tps", "--workers", "--cfg"]),
-    "test": (test, ["game"], ["--only", "--update", "--seconds", "--workers"]),
+    "test": (test, ["game"], ["--only", "--update", "--coverage", "--seconds", "--workers"]),
     "solve": (solve, ["game"], ["--each", "--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
+    "explore": (explore, ["game"], ["--goal", "--seconds", "--workers", "--cfg"]),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),
     "sim": (sim, ["game"], ["--ticks", "--runs", "--seed", "--cfg"]),

@@ -9,6 +9,7 @@ import sys
 
 import host
 
+import test_branches
 import test_cli
 import test_effects
 import test_errors
@@ -28,7 +29,7 @@ import test_window
 from helpers import TMP
 
 MODULES = {"values": test_values, "files": test_files, "errors": test_errors, "game": test_game, "rules": test_rules,
-           "effects": test_effects, "shared": test_shared, "library": test_library, "harness": test_harness, "loop": test_loop, "cli": test_cli,
+           "effects": test_effects, "shared": test_shared, "library": test_library, "harness": test_harness, "branches": test_branches, "loop": test_loop, "cli": test_cli,
            "window": test_window, "pictures": test_pictures, "tutorial": test_tutorial, "guide": test_guide, "examples": test_examples}
 
 

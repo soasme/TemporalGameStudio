@@ -33,6 +33,16 @@ test may follow its own tail
   hold right
   expect phase = "play"
 
+test a full board is won
+  given snake = [i \in 1..Cols * Rows - 1 |-> <<(i - 1) % Cols, (i - 1) \div Cols + 1>>]
+  given snake = [i \in DOMAIN snake |-> <<IF snake[i][2] % 2 = 0 THEN snake[i][1] + 1 ELSE Cols - snake[i][1], snake[i][2]>>]
+  given snake = [i \in DOMAIN snake |-> snake[Len(snake) + 1 - i]]
+  given food = CHOOSE c \in Cells : c \notin Range(snake)
+  given dir = "right"
+  hold right
+  expect Won
+  expect draws DrawTextCentered
+
 test the picture
   given food = <<10, 4>>
   snapshot

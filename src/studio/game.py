@@ -2,7 +2,7 @@
 import host
 
 from . import config
-from .model import Model
+from .model import Model, record
 from .errors import explain
 from .files import keys_in, sources
 from .values import StudioError, flatten, fmt
@@ -134,6 +134,14 @@ class Game:
         if states is None:
             raise StudioError(f"no way to win was found in {seconds} seconds")
         return states
+
+    def survey(self, goal, seconds=0, workers=1, here=False):
+        """A Survey of every state, whose ways are states like any other."""
+        found = self.model.survey([self.state] if here else None, goal, seconds, workers)
+        self.jump(self.state)
+        if found:
+            found.trap, found.end = [way and [self.model.eval(self.step, record(s)) for s in way] for way in (found.trap, found.end)]
+        return found
 
     def starts(self):
         """Every state that Init allows, in order."""

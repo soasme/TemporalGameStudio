@@ -69,6 +69,7 @@ tstudio run examples/Tetris.tla
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
 | `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |
 | `tstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
+| `tstudio explore Game.tla` | say how large a game is, where a player can get stuck, and which rules are never used |
 | `tstudio build Game.tla` | make a program that is the game |
 | `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
@@ -130,6 +131,21 @@ how to know that a level is fair. The checker may pick the dice too, and marks
 with a `?` the steps where they must be kind:
 `tstudio solve --cfg examples/Snake.win.cfg examples/Snake.tla` is a perfect game
 of Snake on a 4×4 board.
+
+**Traps.** `explore` looks at every state there is, and says from which of them the goal can no longer be
+reached. Our little Sokoban is easily lost:
+
+```sh
+$ tstudio explore --cfg examples/Sokoban.push.cfg examples/Sokoban.tla
+52,590 states, from 1 start, the furthest 40 ticks away. 23.0 ways on from each. (13.4 s)
+
+Won can be reached in 23 ticks.
+But from 42,073 states (80%) there is no way to it any more. The soonest of these traps, after 2 ticks:
+    right down
+```
+
+It shows the state too, and which `IF` of the rules only ever goes one way. For a platformer a trap is a
+pit that nobody can climb out of, and `always can Won` in a [test](docs/testing.md) sees to it that there is none.
 
 **Hints.** With `Won` defined, F6 (or Hint, on the site) says what to press now
 to win soonest from where you are, or that you no longer can. It thinks for five

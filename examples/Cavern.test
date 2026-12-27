@@ -44,6 +44,8 @@ test the door opens when the gems are gone
   wait
   expect phase = "done"
   snapshot
+  press up
+  expect phase = "done"
   wait
   press up
   expect level = 2 /\ phase = "play"

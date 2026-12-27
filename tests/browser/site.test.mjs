@@ -88,7 +88,7 @@ test("checking, on the page", async () => {
   const page = await open("pong/");
   await ready(page);
   await page.click("#check");
-  await page.waitForFunction(() => /3,?730/.test(document.getElementById("report").textContent), null, { timeout: 30000 });
+  await page.waitForFunction(() => /4,?900/.test(document.getElementById("report").textContent), null, { timeout: 30000 });
 });
 
 test("a hint", async () => {

@@ -14,7 +14,8 @@ import engine
 import host
 
 from . import config
-from .files import folder, stem, text
+from .branches import Probes, clipped
+from .files import folder, sources, stem, text
 from .game import KEYS, Dice, Game, RandomPlayer
 from .rules import EFFECTS, RULES, Nothing, Screen
 from .values import StudioError, flatten, fmt, show
@@ -51,9 +52,11 @@ def read(source, path):
             steps = now.steps
             deep = None
         elif steps and deep is not None and indent > deep:
-            steps[-1][2] += "\n" + words
+            steps[-1][2] += "\n" + line   # in its column, as the lists of TLA+ go by those
         elif verb in STEPS:
-            steps.append([n, verb, rest.strip()])
+            # what it is about, in its column too
+            at = line.index(verb) + len(verb)
+            steps.append([n, verb, " " * at + line[at:] if rest.strip() else ""])
             deep = indent
         else:
             raise StudioError(f"{path}, line {n}: a step cannot begin with {verb!r}; the words are test, {', '.join(STEPS)}")
@@ -78,11 +81,15 @@ def commands(frame):
 class Bench:
     """Runs the tests of one file, sharing what is slow to make."""
 
-    def __init__(self, spec, path, seconds=60, workers=1, update=False):
+    def __init__(self, spec, path, seconds=60, workers=1, update=False, coverage=False):
+        self.screen = Screen(Nothing(), folder(spec))
+        self.probes = None
+        if coverage:
+            self.probes = Probes(sources(spec), [stem(spec) + ".cfg", stem(spec) + ".play.cfg"])
+            spec = self.probes.spec(spec)
         self.spec, self.path, self.seconds, self.workers, self.update = spec, path, seconds, workers, update
         self.games, self.cfg = {}, None
         self.updated = 0
-        self.screen = Screen(Nothing(), folder(spec))
 
     def run(self, test):
         """Run a test. What is wrong, and on which line, or None."""
@@ -96,18 +103,21 @@ class Bench:
                 before = verb
                 STEPS[verb](self, rest)
             except (Failed, StudioError) as err:
-                return line, f"{verb} {rest}".strip(), str(err)
+                return line, written(verb, rest), str(err)
         return None
 
     # --- beginning
     def use(self, cfg):
         """FILE.cfg: use these constants, from the beginning. Without it, the ones for playing"""
+        cfg = cfg and cfg.strip()
         if cfg not in self.games:
             self.games[cfg] = Game(self.spec, cfg and f"{folder(self.path)}/{cfg}", 1)
         else:
             self.games[cfg].dice = Dice(1)
             self.games[cfg].start()
         self.cfg, self.game = cfg, self.games[cfg]
+        if self.probes:
+            self.game.model.leaving = self.probes.ask   # the model that knows is gone after
 
     def seed(self, n):
         """N: these dice, from the beginning. Without it, 1"""
@@ -125,7 +135,7 @@ class Bench:
     def given(self, rest):
         """VARIABLE = EXPR: change the state, as if the game had come to it"""
         name, eq, value = rest.partition("=")
-        name = name.strip()
+        value, name = " " * (len(name) + 1) + value, name.strip()
         if not eq or name not in self.game.state:
             raise StudioError(f"write  given VARIABLE = VALUE, with one of {', '.join(self.game.state)}")
         self.game.jump({**self.game.state, name: self.value(value)})
@@ -215,7 +225,7 @@ class Bench:
     def value(self, expr):
         if not expr.strip():
             raise StudioError("an expression is missing")
-        return self.game.model.eval(self.game.step, expr.strip())
+        return self.game.model.eval(self.game.step, expr if "\n" in expr else expr.strip())
 
     def count(self, expr):
         n = int(expr) if expr.strip().isdigit() else self.value(expr)
@@ -232,6 +242,7 @@ class Bench:
     def expect(self, rest):
         """EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick; the name of a command alone will do. `not draws`, `not plays`"""
         words = rest.split()
+        whole, rest = rest, rest.strip()
         negative = words[:1] == ["not"] and words[1:2] in (["draws"], ["plays"])
         body = rest.partition(" ")[2].strip() if negative else rest
         verb, _, what = body.partition(" ")
@@ -248,7 +259,7 @@ class Bench:
             if found == negative:
                 raise Failed(f"it {verb}:\n" + "\n".join([fmt(c) for c in (near or seen)[:12]] or ["nothing"]))
             return
-        if self.true(rest):
+        if self.true(whole):
             return
         # Of a = b say what a is.
         left, eq, right = rest.partition(" = ")
@@ -264,6 +275,7 @@ class Bench:
     def snapshot(self, rest):
         """[NAME]: the frame is what it was when `tstudio test --update` wrote it down"""
         self.shots += 1
+        rest = rest.strip()
         name = "".join([c if c.isalnum() else "-" for c in self.test.name + (f" {rest}" if rest else f" {self.shots}")])
         path = f"{stem(self.path)}.snapshots/{name}.txt"
         # What is in a set may come in any order.
@@ -314,6 +326,18 @@ class Bench:
         if states:
             raise Failed(f"it takes {len(states) - 1} ticks:\n{self.way(states)}\nand then\n{show(states[-1])}")
 
+    def always(self, rest):
+        """can EXPR: wherever a player can get to from here, it can still be made true: there are no traps"""
+        word, _, goal = rest.strip().partition(" ")
+        if word != "can" or not goal.strip():
+            raise StudioError("write  always can EXPR")
+        found = self.game.survey(goal.strip(), self.seconds, self.workers, here=True)
+        if found is None:
+            raise Failed(f"the checker did not know after {self.seconds} seconds; try a smaller world, with  config FILE.cfg")
+        if found.traps:
+            raise Failed(f"there is no way on from {found.traps} of {found.states} states. The soonest is after {len(found.trap) - 1} ticks:\n"
+                         f"{self.way(found.trap)}\nand then\n{show(found.trap[-1])}")
+
     def check(self, rest):
         """[INVARIANT...]: every play keeps the invariants, those of the .cfg if none are named"""
         invariants = rest.split() or self.game.model.cfg["invariants"]
@@ -325,7 +349,7 @@ class Bench:
 
     def replay(self, rest):
         """FILE: what `tstudio run --record` saved can still be played"""
-        trace = engine.parse(text(f"{folder(self.path)}/{rest}"))
+        trace = engine.parse(text(f"{folder(self.path)}/{rest.strip()}"))
         if trace["cfg"]:
             self.use(trace["cfg"])
         states = trace["states"]
@@ -342,7 +366,7 @@ STEPS = {"config": Bench.use, "seed": Bench.seed, "start": Bench.start, "given":
          "hold": Bench.hold, "press": Bench.press, "wait": Bench.wait, "point": Bench.point, "click": Bench.click,
          "play": Bench.play, "replay": Bench.replay,
          "expect": Bench.expect, "snapshot": Bench.snapshot,
-         "can": Bench.can, "never": Bench.never, "check": Bench.check}
+         "can": Bench.can, "never": Bench.never, "always": Bench.always, "check": Bench.check}
 
 
 def files(path):
@@ -361,16 +385,33 @@ def files(path):
     return pairs
 
 
+def written(verb, rest):
+    """A step as it was written, less what all its lines are in by."""
+    lines = rest.split("\n")
+    deep = min([len(x) - len(x.lstrip()) for x in lines[1:]] or [0])
+    return "\n".join([f"{verb} {lines[0].strip()}".strip()] + ["    " + x[deep:] for x in lines[1:]])
+
+
+def covered(probes, say):
+    found, never = probes.one_way()
+    ways = 2 * len(probes.found)
+    say(f"  {len(probes.seen)} of the {ways} ways that the IFs of the spec can go ({100 * len(probes.seen) // max(ways, 1)}%)")
+    for file, line, code, value in found:
+        say(f"    {file}, line {line}: IF {clipped(code)}   was never {value}")
+    if never:
+        say(f"    and {never} more were never come to")
+
+
 def indented(message):
     return "\n".join(["          " + line for line in message.split("\n")])
 
 
-def run(path, wanted=None, seconds=60, workers=1, update=False, say=print):
+def run(path, wanted=None, seconds=60, workers=1, update=False, say=print, coverage=False):
     """Run them, and say how it went. The number that failed."""
     passed = failed = updated = 0
     for spec, tests in files(path):
         say(tests)
-        bench = Bench(spec, tests, seconds, workers, update)
+        bench = Bench(spec, tests, seconds, workers, update, coverage)
         for t in read(text(tests), tests):
             if wanted and wanted.lower() not in t.name.lower():
                 continue
@@ -388,6 +429,12 @@ def run(path, wanted=None, seconds=60, workers=1, update=False, say=print):
                 if step.split()[0] in ("expect", "hold", "press", "wait", "click", "play"):
                     say("        The state:\n" + indented(show(bench.game.state)))
         updated += bench.updated
+        if bench.probes:
+            bench.game.start()   # leaves the last model
+            for game in bench.games.values():
+                game.model.leaving = None
+            covered(bench.probes, say)
+            bench.probes.close()
     say(f"{passed} passed, {failed} failed" + (f", {updated} snapshots written" if update else ""))
     if not passed + failed:
         raise StudioError("no test has a name like that")

@@ -56,6 +56,10 @@ Next ==
         IF "r" \in taps THEN Restart
         ELSE ~Won /\ \E k \in taps : Walk(Delta[k])
 
+\* Without going back to the start: tstudio explore --cfg Sokoban.push.cfg Sokoban.tla
+\* says from how many positions the puzzle is lost.
+OnlyPush == \E taps \in KeysPressed(DOMAIN Delta) : ~Won /\ \E k \in taps : Walk(Delta[k])
+
 Spec == Init /\ [][Next]_vars
 
 -----------------------------------------------------------------------------

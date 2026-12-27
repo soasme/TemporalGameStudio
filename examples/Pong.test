@@ -37,8 +37,19 @@ test five points win, and space starts again
   wait until phase = "over"
   expect score = <<5, 4>>
   snapshot
+  wait
+  expect phase = "over"
   press space
   expect score = <<0, 0>>
+
+test the other side can win
+  given score = <<0, 4>>
+  given phase = "rally"
+  given left = 0
+  given ball = [x |-> 0, y |-> 300, dx |-> -5, dy |-> 5]
+  wait until phase = "over"
+  expect score = <<0, 5>>
+  expect draws DrawTextCentered
 
 test in a small world either side can win, and nobody wins both
   config Pong.cfg

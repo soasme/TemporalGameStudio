@@ -96,6 +96,7 @@ These look at *every* way to go on from where the test is: every player, and eve
     can Won                        there is a way
     can Won in 23                  and the shortest takes 23 ticks
     never lives < 0                there is no way
+    always can Won                 wherever one can get to from here, there is still a way: no traps
     check                          every play from the beginning keeps the invariants
 
 This is how to hold on to a level's design. From [Cavern](../examples/Cavern.test):
@@ -120,12 +121,34 @@ Mind that `never` means no player at all. If the game can be restarted, a player
 Record one with `tstudio run --record bug.trace Snake.tla`. A trace that `tstudio check` saved
 will do too, though once the bug is fixed the test should then fail.
 
+## What the tests miss
+
+    tstudio test --coverage Snake.tla
+
+```
+  24 of the 26 ways that the IFs of the spec can go (92%)
+    Snake.tla, line 45: IF free = {}   was never TRUE
+    Snake.tla, line 75: IF phase = "won"   was never TRUE
+```
+
+Each `IF` can go two ways. This says which way the tests never went, by playing or drawing: here, that no
+test fills the board. `tstudio explore` asks the same of *every* play, so what it finds can
+never happen at all:
+
+```
+What never happens in any play:
+    Pong.tla, line 59: IF Touches(0, left', x, y)   is never TRUE
+```
+
+That was a mistake of ours. In the small Pong that we checked, the ball went two units at a time, and
+stepped over the paddle. Every invariant held.
+
 ## What to test
 
 - Small steps that you would explain to someone: *a ball past the paddle is a point for the other side*.
 - Claims about all plays, as invariants in the `.cfg`: *nothing is ever inside a wall*. `check` covers those.
 - That good things are possible: `can Won`, `can score[1] = Goal`. An invariant holds easily in a world
-  where nothing happens. This one found that in our own small Pong nobody could ever score.
+  where nothing happens.
 - The screens that matter, with `snapshot`.
 
 Each game in [examples](../examples) has a file of tests to start from. All the words are in the

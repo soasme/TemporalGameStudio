@@ -9,9 +9,9 @@ from studio.game import Game
 from studio.values import fmt
 
 
-def test_every_example_has_tests_that_pass():
+def test_every_example_has_tests():
+    """They are run by test_branches, which looks at what they cover, too."""
     assert [f"examples/{g}.test" for g in GAMES] == [t for _, t in harness.files("examples")]
-    assert harness.run("examples", workers=host.cpus()) == 0
 
 
 def test_solve():
@@ -52,7 +52,7 @@ def test_hints():
 
 
 def test_examples_check():
-    # TLC 2.19 finds the same numbers of distinct states (4165, 33667, ...); `check` prints them.
+    # TLC 2.19 finds the same numbers of distinct states (4900, 33667, ...); `check` prints them.
     for name in ("Pong", "Snake", "Life", "Tetris"):
         assert cli.main(["check", f"examples/{name}.tla"]) == 0
 

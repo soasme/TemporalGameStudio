@@ -43,7 +43,7 @@ Check every possible play.
 ## tstudio test
 
 ```sh
-tstudio test [--only TEXT] [--update] [--seconds N] [--workers N] GAME
+tstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
 ```
 
 Run the tests of a game, or of all in a folder.
@@ -52,6 +52,7 @@ Run the tests of a game, or of all in a folder.
 |-|-|
 | `--only TEXT` | the tests with this in their name |
 | `--update` | write the snapshots anew |
+| `--coverage` | say which IFs of the spec the tests take only one way |
 | `--seconds N` | give up after this long |
 | `--workers N` | processes that check (one per core) |
 
@@ -71,6 +72,21 @@ Find the shortest play that makes the spec's Won true.
 | `--seconds N` | give up after this long |
 | `--workers N` | processes that check (one per core) |
 | `--tps N` | ticks per second |
+| `--cfg FILE` | use this .cfg file |
+
+## tstudio explore
+
+```sh
+tstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+```
+
+Say what is in a game: how large it is, where a player can get stuck, and what never happens.
+
+| Option | |
+|-|-|
+| `--goal EXPR` | what to reach, instead of Won |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
 ## tstudio build
@@ -135,4 +151,5 @@ See [Testing](testing.md) for how they are used.
 | `snapshot` | [NAME]: the frame is what it was when `tstudio test --update` wrote it down |
 | `can` | EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer |
 | `never` | EXPR: from here no player and no dice can make it true |
+| `always` | can EXPR: wherever a player can get to from here, it can still be made true: there are no traps |
 | `check` | [INVARIANT...]: every play keeps the invariants, those of the .cfg if none are named |

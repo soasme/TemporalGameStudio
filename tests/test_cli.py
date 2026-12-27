@@ -5,6 +5,8 @@ import host
 from helpers import COUNTER, TMP, fails, place, write
 from studio import cli
 from studio.files import text
+from studio.game import Game
+from studio.model import record
 
 BOUNDED = COUNTER.replace("n + 1 ELSE n", "(n + 1) % 5 ELSE n")
 
@@ -73,6 +75,27 @@ def test_solve_each():
         .replace("n' =", "level' = level /\\ n' =") + "Won == n = 1 + level"
     assert cli.main(["solve", "--each", write(levels)]) == 0
     assert cli.main(["solve", "--each", write(levels.replace("1 + level", "2 * level"))]) == 1, "the third cannot"
+
+
+def test_explore():
+    trap = BOUNDED.replace('"space" \\in t THEN 0', '"space" \\in t \\/ n = 9 THEN 9') + "Won == n = 4"
+    g = Game(write(trap))
+    s = g.survey("Won")
+    assert (s.states, s.starts, s.deepest, s.goals, s.soonest, s.traps, s.ends) == (6, 1, 4, 1, 4, 1, 1)
+    assert s.trap == [{"n": 0}, {"n": 9}] == s.end
+    s = g.survey("n > 0 /\\ n < 3")
+    assert (s.goals, s.soonest, s.traps) == (2, 1, 1), "an expression will do"
+    g = Game(write(BOUNDED + "Won == FALSE"))
+    s = g.survey("FALSE")
+    assert (s.goals, s.soonest, s.traps, s.ends, s.end) == (0, -1, 5, 0, None)
+    for body in (trap, BOUNDED, BOUNDED + "Won == n = 9"):
+        assert cli.main(["explore", write(body)]) == 0
+    assert cli.main(["explore", "--goal", "n = 2", write(BOUNDED)]) == 0
+
+
+def test_records_from_labels():
+    for label, want in (('/\\ a = 1\n/\\ b = <<"x">>\n/\\ studio = TRUE', '[a |-> 1, b |-> <<"x">>]'), ("studio = FALSE", "[]"), ("a = 5", "[a |-> 5]")):
+        assert record(label) == want, record(label)
 
 
 def test_traces_know_their_constants():

@@ -141,6 +141,9 @@ templates: bin/tstudio
 bench: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/bench tools/bench.py $(MODULES) $(LINK)
 	$(B)/bench
+# And in a browser, as test-browser runs it: ONLY=pong takes one game.
+bench-browser: site
+	NODE_PATH=$$(npm root -g) node tests/bench/browser.mjs
 # Needs ffmpeg, and a display (or xvfb-run).
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
@@ -159,5 +162,5 @@ clean:
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test test-native test-web test-browser bench pictures templates film clean distclean
+.PHONY: all install site deploy test test-native test-web test-browser bench bench-browser pictures templates film clean distclean
 .DELETE_ON_ERROR:

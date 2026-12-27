@@ -1,0 +1,60 @@
+\* The levels were found by a search. The checker holds each to its fewest moves.
+test level 1
+  config Tumble.cfg
+  start level = 1
+  can Won in Best[level]
+
+test level 2
+  config Tumble.cfg
+  start level = 2
+  can Won in Best[level]
+
+test level 3
+  config Tumble.cfg
+  start level = 3
+  can Won in Best[level]
+
+test level 4
+  config Tumble.cfg
+  start level = 4
+  can Won in Best[level]
+
+test it falls over, rolls, and stands up
+  press up
+  expect phase = "fell"
+  press space
+  expect phase = "play" /\ level = 1
+  press right
+  expect block = {<<3, 2>>, <<4, 2>>}
+  press down
+  expect block = {<<3, 3>>, <<4, 3>>}
+  press right
+  expect block = {<<5, 3>>}
+  expect plays PlayToneEx
+  press left
+  expect block = {<<3, 3>>, <<4, 3>>}
+
+test thin floor holds it lying, not standing
+  given level = 4
+  given block = Begin[4]
+  expect \E c \in Thin[4] : ~Holds({c})
+  expect Holds({<<1, 3>>, <<2, 3>>})
+  expect ~Holds({<<9, 9>>})
+  snapshot
+
+test in, and the next level
+  given block = {<<6, 3>>, <<6, 4>>}
+  given moves = 6
+  press down
+  expect Won
+  expect draws DrawTextCentered
+  press space
+  expect level = 2 /\ phase = "play"
+
+test the picture is in space
+  expect draws SmoothMode3D("eye", 400, Eye, <<>>)[1]
+  expect draws DrawCubeWires
+  expect draws DrawCubeV(Vector3Add(At(<<2, 2>>, 0), <<0, 100, 0>>), <<94, 194, 94>>, RED)
+
+test a monkey
+  play 300

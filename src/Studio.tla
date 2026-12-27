@@ -186,6 +186,63 @@ ScissorMode(x, y, width, height, frame) ==
     <<<<"BeginScissorMode", x, y, width, height>>, frame, <<"EndScissorMode">>>>
 
 -----------------------------------------------------------------------------
+(* In space. x goes right, y goes up, and z comes towards you. TLA+ has whole
+   numbers only, so here lengths are in hundredths: 100 is raylib's 1.
+
+   Solids are shaded, with the light from above and a little to the right,
+   so that their sides can be told apart.                                  *)
+
+\* A point in space, or a size.
+Vector3(x, y, z) == <<x, y, z>>
+\* The first plus the second.
+Vector3Add(v1, v2) == <<v1[1] + v2[1], v1[2] + v2[2], v1[3] + v2[3]>>
+\* Things look smaller as they are further away.
+CAMERA_PERSPECTIVE  == 0
+\* Things look as large wherever they are; fovy is then the height of what is seen.
+CAMERA_ORTHOGRAPHIC == 1
+\* An eye at `position` that looks at `target`. fovy is how much it sees from top to bottom, in degrees: 45 is usual.
+Camera3D(position, target, up, fovy, projection) ==
+    [position |-> position, target |-> target, up |-> up, fovy |-> fovy, projection |-> projection]
+\* BeginMode3D: a frame in space, seen by a camera.
+Mode3D(camera, frame) == <<<<"BeginMode3D", camera>>, frame, <<"EndMode3D">>>>
+\* The same, with a camera that glides to where it is to be. Only the camera glides, not the frame.
+SmoothMode3D(id, milliseconds, camera, frame) ==
+    <<<<"Smooth", id, milliseconds, <<"BeginMode3D", camera>>>>, frame, <<"EndMode3D">>>>
+\* A frame turned about a line through `origin` that goes along `axis`. In a Smooth it rolls. Not of raylib.
+Turn3D(origin, axis, degrees, frame) == <<<<"BeginTurn3D", origin, axis, degrees>>, frame, <<"EndTurn3D">>>>
+
+\* A line.
+DrawLine3D(startPos, endPos, color) == <<"DrawLine3D", startPos, endPos, color>>
+\* A triangle, which can be seen from both sides.
+DrawTriangle3D(v1, v2, v3, color) == <<"DrawTriangle3D", v1, v2, v3, color>>
+\* A piece of ground, by its middle. It can be seen from above.
+DrawPlane(centerPos, size, color) == <<"DrawPlane", centerPos, size, color>>
+\* A box, by its middle: width goes along x, height along y, and length along z.
+DrawCube(position, width, height, length, color) == <<"DrawCube", position, width, height, length, color>>
+\* The same, with the size as a point.
+DrawCubeV(position, size, color) == <<"DrawCubeV", position, size, color>>
+\* The edges of a box.
+DrawCubeWires(position, width, height, length, color) ==
+    <<"DrawCubeWires", position, width, height, length, color>>
+\* The same, with the size as a point.
+DrawCubeWiresV(position, size, color) == <<"DrawCubeWiresV", position, size, color>>
+\* A ball.
+DrawSphere(centerPos, radius, color) == <<"DrawSphere", centerPos, radius, color>>
+\* A cylinder that stands on `position`. With a radiusTop of 0 it is a cone, and with 4 slices a pyramid.
+DrawCylinder(position, radiusTop, radiusBottom, height, slices, color) ==
+    <<"DrawCylinder", position, radiusTop, radiusBottom, height, slices, color>>
+\* Lines on the ground, about the middle, to see where things are.
+DrawGrid(slices, spacing) == <<"DrawGrid", slices, spacing>>
+\* A picture that stands in space, and always faces the camera.
+DrawBillboard(camera, texture, position, scale, tint) ==
+    <<"DrawBillboard", camera, texture, position, scale, tint>>
+\* The name of a model's file, beside the spec: .glb, .gltf, .obj, .iqm, .vox or .m3d. Models are not shaded.
+DrawModel(model, position, scale, tint) == <<"DrawModel", model, position, scale, tint>>
+\* A model turned about an axis, and larger or smaller along each.
+DrawModelEx(model, position, rotationAxis, rotationAngle, scale, tint) ==
+    <<"DrawModelEx", model, position, rotationAxis, rotationAngle, scale, tint>>
+
+-----------------------------------------------------------------------------
 (* Sound. Define Sound as a frame of these. It is an action, so it can
    compare x with x'.                                                      *)
 

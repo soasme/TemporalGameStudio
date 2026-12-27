@@ -72,17 +72,32 @@ def strings(source):
     return {part for line in source.split("\n") for part in line.split('"')[1::2]}
 
 
+def letters(source):
+    """The strings of one letter that are keys, not the squares of a level: asked for, as in KeysDown({"z"}), or
+    looked for, as in "z" \\in taps."""
+    out, parts = set(), source.split('"')
+    for i in range(1, len(parts) - 1, 2):
+        if len(parts[i]) == 1 and (parts[i + 1].lstrip().startswith("\\in ") or parts[i - 1].rstrip().endswith("=")):
+            out.add(parts[i])
+    for ask in ("KeysDown(", "KeysPressed("):
+        for part in source.split(ask)[1:]:
+            out |= {x for x in part.partition(")")[0].split('"')[1::2] if len(x) == 1}
+    return out
+
+
 def keys_in(texts, keys):
     """Which of the keys the modules name, words before letters.
 
     A key is named by a string, or by a field, as in [left |-> <<-1, 0>>, ...] whose DOMAIN is the keys;
-    not a letter by a field, as x and y are fields of much else.
+    the arrows also by Toward of Grid. A letter names much else, so see `letters`.
     """
     used = set()
     for t in texts:
-        used |= strings(t)
+        used |= {s for s in strings(t) if len(s) > 1} | letters(t)
         fields = [part.split("[")[-1].split(",")[-1].strip() for part in t.split("|->")[:-1]]
         used |= {f for f in fields if len(f) > 1}
+        if "Toward" in t:
+            used |= {"left", "right", "up", "down"}
     return [k for k in keys if k in used and len(k) > 1] + [k for k in keys if k in used and len(k) == 1]
 
 

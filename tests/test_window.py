@@ -1,4 +1,5 @@
 """The window, where there is a display."""
+import host
 import raylib
 
 from helpers import COUNTER, TMP, write
@@ -20,14 +21,16 @@ def test_window():
     red = [255, 0, 0]
     p, q, r = [40, 40], [90, 60], {"x": 20, "y": 20, "width": 60, "height": 30}
     camera = {"offset": [0, 0], "target": [5, 5], "rotation": 10, "zoom": 150}
-    of = {"i": 9, "f": 12, "%": 50, "c": red, "p": p, "r": r, "s": "hi", "m": camera}
+    of = {"i": 9, "f": 12, "%": 50, "c": red, "p": p, "r": r, "s": "hi", "m": camera, "v": [10, 20, 30], "q": [40, 50],
+          "M": {"position": [300, 300, 300], "target": [0, 0, 0], "up": [0, 1, 0], "fovy": 45, "projection": 0}}
     w.frame = [[n] + [of[k] for k in kinds] for n, kinds in RULES.items()
-               if "t" not in kinds and n != "ClearBackground"]
+               if "t" not in kinds and "o" not in kinds and n != "ClearBackground"]
     w.frame = [["ClearBackground", "raywhite"]] + w.frame + [["DrawTriangle", [0, 0], [9, 0], [0, 9], red], ["DrawLineEx", p, q, 3, red]]
     w.debug = True
     w.shot(f"{TMP}/shot.png")
     assert w.problem is None, w.problem
-    w.frame = [[n] + [of[k] if k != "t" else "shot.png" for k in kinds] for n, kinds in RULES.items() if "t" in kinds]
+    w.frame = [[n] + ["shot.png" if k == "t" else "tree.obj" if k == "o" else of[k] for k in kinds] for n, kinds in RULES.items() if "t" in kinds or "o" in kinds]
+    host.write(f"{TMP}/tree.obj", host.read("docs/api/tree.obj"))
     w.ray.assets = TMP
     w.paint()
     assert w.problem is None, w.problem

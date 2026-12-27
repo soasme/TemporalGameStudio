@@ -61,5 +61,14 @@
    "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Wait"]],
    "small": "Delve.first.cfg",
    "win": {"cfg": "Delve.first.cfg", "label": "Watch the quickest way down", "why": "There is none quicker to the first stairs, whatever the slimes do. The checker picks the dice as well."}
+  },
+  {
+   "name": "Tumble",
+   "say": "Roll the block to the hole. In space.",
+   "keys": "Arrow keys to roll, space to go on",
+   "swipes": "Swipe on the picture to roll, and tap it to go on.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Go on"]],
+   "hint": true,
+   "win": {"cfg": "Tumble.last.cfg", "label": "Watch the hardest level", "why": "Thirty-four moves, and the checker says that there is no shorter way. A search found the level."}
   }
 ]

@@ -4,7 +4,7 @@ from studio.files import text
 
 MODULES = ("Studio", "Grid", "Physics")
 #: a heading for each section of a module, by how its comment begins
-HEADINGS = {"Input.": "Input", "raylib's structures": "Structures and colours", "Drawing.": "Drawing", "Sound.": "Sound", "Music.": "Music",
+HEADINGS = {"Input.": "Input", "raylib's structures": "Structures and colours", "Drawing.": "Drawing", "In space.": "Drawing in space", "Sound.": "Sound", "Music.": "Music",
             "What is seen,": "Effects and animation", "raymath,": "Numbers and vectors", "Collisions.": "Collisions",
             "Cells, and": "Cells and levels", "Between cells": "Between cells and pixels", "Moving,": "Moving among solids"}
 
@@ -59,7 +59,7 @@ def examples():
     for line in text("docs/api/Examples.tla").split("\n"):
         if line.startswith("ASSUME "):
             said = line[7:]
-            words = "".join([c if c.isalnum() else " " for c in said]).split()
+            words = "".join([c if c.isalnum() or c == "_" else " " for c in said]).split()
             left, _, right = said.rpartition(" = ")
             shown = f"{left}   \\* {right}" if left and "\\in" not in left else said
             name = "MousePosition" if "MousePosition" in words else "Around" if "Around" in words else words[0]

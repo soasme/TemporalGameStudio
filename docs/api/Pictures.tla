@@ -13,6 +13,10 @@ Next   == done' = TRUE
 Window == [title |-> "Pictures", width |-> 200, height |-> 100]
 Draw   == ClearBackground(RAYWHITE)
 
+\* What looks at the pictures of space.
+Eye == Camera3D(<<300, 260, 400>>, <<0, 40, 0>>, <<0, 1, 0>>, 40, CAMERA_PERSPECTIVE)
+Space(frame) == Mode3D(Eye, <<DrawGrid(6, 100), frame>>)
+
 Pictures == [
     ClearBackground |-> ClearBackground(SKYBLUE),
     DrawPixel |-> {DrawPixel(10 + x * 6, 10 + y * 6, DARKBLUE) : x \in 0..30, y \in 0..13},
@@ -55,5 +59,23 @@ Pictures == [
                             [a |-> 0, b |-> 1, c |-> 2, d |-> 3]),
     Mode2D |-> Mode2D(Camera2D(<<100, 50>>, <<20, 10>>, 15, 300),
                       << DrawRectangle(0, 0, 40, 20, LIME), DrawText("near", 9, 6, 10, WHITE) >>),
-    ScissorMode |-> ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED)) ]
+    ScissorMode |-> ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED)),
+    Mode3D |-> Mode3D(Camera3D(<<300, 260, 400>>, <<0, 40, 0>>, <<0, 1, 0>>, 40, CAMERA_PERSPECTIVE),
+                      << DrawGrid(6, 100), DrawCube(<<-80, 50, 0>>, 100, 100, 100, RED), DrawSphere(<<80, 50, 0>>, 50, GOLD) >>),
+    SmoothMode3D |-> SmoothMode3D("eye", 200, Camera3D(<<0, 500, 1>>, <<0, 0, 0>>, <<0, 1, 0>>, 400, CAMERA_ORTHOGRAPHIC),
+                                  << DrawGrid(6, 100), DrawCube(<<0, 50, 0>>, 100, 100, 100, RED) >>),
+    Turn3D |-> Space(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE))),
+    DrawLine3D |-> Space(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED)),
+    DrawTriangle3D |-> Space(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET)),
+    DrawPlane |-> Space(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME)),
+    DrawCube |-> Space(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED)),
+    DrawCubeV |-> Space(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE)),
+    DrawCubeWires |-> Space(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON)),
+    DrawCubeWiresV |-> Space(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE)),
+    DrawSphere |-> Space(DrawSphere(<<0, 70, 0>>, 70, GOLD)),
+    DrawCylinder |-> Space(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>),
+    DrawGrid |-> Mode3D(Eye, DrawGrid(6, 100)),
+    DrawBillboard |-> Space(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE)),
+    DrawModel |-> Space(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN)),
+    DrawModelEx |-> Space(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME)) ]
 =============================================================================

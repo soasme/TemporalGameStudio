@@ -22,7 +22,7 @@ def test_what_a_game_is_made_of():
     host.write(spec[:-5] + "cat.png", b"\n\0png")
     files = of_game(spec)
     assert sorted(files) == ["G.cfg", "G.tla", "cat.png"]
-    assert keys_in(["[left |-> 1, x |-> 2]", '"r" "space"'], KEYS) == ["left", "space", "r"]
+    assert keys_in(["[left |-> 1, x |-> 2]", '"r" \\in "space"'], KEYS) == ["left", "space", "r"]
     assert cli.unpack(cli.archive(files, "G")) == ("G", files)
     assert cli.base64(b"\0\1\2\377") == "AAEC/w=="
 

@@ -108,14 +108,18 @@ Act(way) ==
                 /\ phase' = IF health = 0 THEN "dead" ELSE "play"
                 /\ UNCHANGED floor
 
+Play(taps) == \E k \in taps : Act(IF k = "space" THEN <<0, 0>> ELSE Toward[k])
+
 Next ==
     \E taps \in KeysPressed(DOMAIN Toward \cup {"space"}) :
         IF phase = "play"
-        THEN \E k \in taps : Act(IF k = "space" THEN <<0, 0>> ELSE Toward[k])
+        THEN Play(taps)
         ELSE "space" \in taps /\ Enter(1, MaxHp)
 
-\* For the checker: one key at a time, which is all that matters here, and no game after this one.
-OneGame == phase = "play" /\ (Act(<<0, 0>>) \/ \E k \in DOMAIN Toward : Act(Toward[k]))
+\* For the checker, whose Delve.cfg has one key at a time: no game after this one.
+OneGame ==
+    \E taps \in KeysPressed(DOMAIN Toward \cup {"space"}) :
+        phase = "play" /\ Play(taps)
 
 Spec == Init /\ [][Next]_vars
 

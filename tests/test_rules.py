@@ -43,7 +43,7 @@ def test_the_api_is_raylibs():
     assert len(shared) > 45
     for n in shared:
         assert ours[n] == raylib[n], f"{n}: {ours[n]} here, {raylib[n]} in raylib"
-    own = {"DrawTextCentered", "PlayTone", "PlayToneEx", "PlayTune"}
+    own = {"DrawTextCentered", "BeginTurn3D", "EndTurn3D", "PlayTone", "PlayToneEx", "PlayTune"}
     for n, kinds in {**RULES, **SOUNDS, **MUSIC}.items():
         assert n in own or len(kinds) == len(raylib[n]), n
         assert f'"{n}"' in source, n

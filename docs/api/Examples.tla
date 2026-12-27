@@ -13,6 +13,10 @@ ASSUME <<639, 479>> \in MousePosition(640, 480)
 ASSUME Vector2(3, 4) = <<3, 4>>
 ASSUME Rectangle(1, 2, 30, 40) = [x |-> 1, y |-> 2, width |-> 30, height |-> 40]
 ASSUME SheetRec(5, 4, 16, 16) = Rectangle(16, 16, 16, 16)
+ASSUME Vector3(1, 2, 3) = <<1, 2, 3>>
+ASSUME Vector3Add(<<1, 2, 3>>, <<10, 20, 30>>) = <<11, 22, 33>>
+ASSUME CAMERA_PERSPECTIVE = 0
+ASSUME CAMERA_ORTHOGRAPHIC = 1
 ASSUME MidiNote(69) = 440
 ASSUME MidiNote(60) = 261
 ASSUME Min(3, 5) = 3

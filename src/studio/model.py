@@ -93,7 +93,7 @@ class Model:
             if simple:
                 ir.replace("KeysDown", "OneAtATime")
                 ir.replace("KeysPressed", "OneAtATime")
-            return self.build_survey(starts, goal) if survey else self.build_search(starts, goal)
+            return self.build_survey(starts, goal) if survey else self.build_search(starts, goal, simple)
         ir.variable("studio")
         for n, field in (("KeysDown", "held"), ("KeysPressed", "tapped")):
             known = op(ir.SUBSETEQ, [name("K"), read("keys")])
@@ -115,7 +115,7 @@ class Model:
         sound = op(ir.TUPLE, [name(n) for n in ("Sound", "Effects") if self.defines(n)])
         ir.define("PlayNext", [], op(ir.AND, [name(self.cfg["next"][0]), studio(sound, primed=True)]))
 
-        self.configure("PlayNext")
+        self.configure("PlayNext", ("KeysDown", "KeysPressed", "MousePosition"))
         for inv in self.cfg["invariants"]:
             ir.model(ir.INVARIANT, inv)
         for k in ("KeysDown", "KeysPressed", "MousePosition"):
@@ -136,11 +136,11 @@ class Model:
         message, place = explain(str(err), where if where and where[0] != "Play" else None, sources(self.spec), KEYS)
         return StudioError(message, place)
 
-    def build_search(self, starts, goal):
+    def build_search(self, starts, goal, simple=False):
         ir.define("PlayInit", [], ir.name(self.cfg["init"][0]) if starts is None else ir.op(ir.OR_LIST, [
             ir.op(ir.AND_LIST, [ir.op(ir.EQ, [ir.name(k), self.node(v)]) for k, v in state.items()]) for state in starts]))
         ir.define("PlayGoal", [], ir.op(ir.NOT, [ir.name(goal) if goal != "TRUE" else ir.boolean(False)]))
-        self.configure(self.cfg["next"][0])
+        self.configure(self.cfg["next"][0], ("KeysDown", "KeysPressed") if simple else ())
         ir.model(ir.INVARIANT, "PlayGoal")
         self.bound()
 
@@ -166,13 +166,15 @@ class Model:
         for c in self.cfg["constraints"]:
             ir.model(ir.CONSTRAINT, c)
 
-    def configure(self, next_):
+    def configure(self, next_, taken=()):
+        """`taken` are operators that we replace ourselves."""
         ir.model(ir.INIT, "PlayInit")
         ir.model(ir.NEXT, next_)
         for k, v in self.cfg["constants"].items():
             ir.assign(k, self.constant(v))
         for k, v in self.cfg["replace"].items():
-            ir.replace(k, v)
+            if k not in taken:
+                ir.replace(k, v)
 
     def constant(self, v):
         if type(v) is frozenset:

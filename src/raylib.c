@@ -6,7 +6,7 @@
 #include <raylib.h>
 #include <rlgl.h>
 
-typedef union { int i; float f; const char *s; Vector2 p; Color c; Rectangle r; Camera2D m; } Arg;
+typedef union { int i; float f; const char *s; Vector2 p; Color c; Rectangle r; Camera2D m; Vector3 v; Camera3D M; } Arg;
 
 static Texture2D *textures;   /* numbered as they are loaded, and kept until the end */
 static int ntextures;
@@ -25,16 +25,26 @@ static int numbers(SPYContext *c, SPYValue *v, size_t least, size_t most, double
     return -1;
 }
 /* The kinds of studio/rules.py, a rectangle as (x, y, width, height), a camera as
-   (offset x, y, target x, y, rotation, zoom), a texture by its number, and % as f. */
+   (offset x, y, target x, y, rotation, zoom), one in space as eleven numbers, a texture or a
+   model by its number, q as p, and % as f. */
 static int args(SPYContext *c, size_t argc, SPYValue *const *argv, SPYValue *kw, const char *kinds, Arg *out) {
     if (kw || argc != strlen(kinds)) { spy_error(c, "TypeError", "wrong number of arguments"); return -1; }
     for (size_t i = 0; i < argc; i++) {
-        double d[6] = {0, 0, 0, 255, 0, 0};
+        double d[11] = {0, 0, 0, 255};
         int64_t n;
         switch (kinds[i]) {
         case 'i': if (spy_as_int(c, argv[i], &n)) return -1; out[i].i = (int)n; break;
         case 'f': if (spy_as_float(c, argv[i], d)) return -1; out[i].f = (float)d[0]; break;
         case 's': if (!(out[i].s = spy_as_string(c, argv[i], NULL))) return -1; break;
+        case 'v':
+            if (numbers(c, argv[i], 3, 3, d)) return -1;
+            out[i].v = (Vector3){(float)d[0], (float)d[1], (float)d[2]};
+            break;
+        case 'M':
+            if (numbers(c, argv[i], 11, 11, d)) return -1;
+            out[i].M = (Camera3D){{(float)d[0], (float)d[1], (float)d[2]}, {(float)d[3], (float)d[4], (float)d[5]},
+                                  {(float)d[6], (float)d[7], (float)d[8]}, (float)d[9], (int)d[10]};
+            break;
         case 'p': if (numbers(c, argv[i], 2, 2, d)) return -1; out[i].p = (Vector2){(float)d[0], (float)d[1]}; break;
         case 'r':
             if (numbers(c, argv[i], 4, 4, d)) return -1;
@@ -61,6 +71,7 @@ static int args(SPYContext *c, size_t argc, SPYValue *const *argv, SPYValue *kw,
 #define DOES(name, kinds, call) GIVES(name, kinds, ((call), spy_none(c)))
 
 /* the window */
+static int in_space;   /* between BeginMode3D and EndMode3D */
 static RenderTexture2D canvas;   /* the game's picture, at its own size, which is scaled to the window */
 FUNCTION(rl_InitWindow) {
     (void)closure;
@@ -77,6 +88,7 @@ FUNCTION(rl_EndCanvas) {   /* EndCanvas(x, y, width, height): show it in that pa
     (void)closure;
     Arg a[4];
     if (args(c, argc, argv, kw, "iiii", a)) return NULL;
+    if (in_space) EndMode3D(), in_space = 0;   /* a mistake in the frame may have left it open */
     EndTextureMode();
     int w = canvas.texture.width, h = canvas.texture.height;
     int whole = a[2].i % w == 0 && a[3].i % h == 0;   /* keep whole pixels sharp, and smooth the others */
@@ -178,6 +190,112 @@ DOES(DrawTextureV, "tpc", DrawTextureV(textures[a[0].i], a[1].p, a[2].c))
 DOES(DrawTextureEx, "tpffc", DrawTextureEx(textures[a[0].i], a[1].p, a[2].f, a[3].f, a[4].c))
 DOES(DrawTextureRec, "trpc", DrawTextureRec(textures[a[0].i], a[1].r, a[2].p, a[3].c))
 DOES(DrawTexturePro, "trrpfc", DrawTexturePro(textures[a[0].i], a[1].r, a[2].r, a[3].p, a[4].f, a[5].c))
+/* --- solids, as shaded triangles, so that their sides can be told apart. web/solids.js does the same. */
+static struct { Vector3 x, y, z, at; } turns[16] = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}}};
+static int turned;   /* the one that counts now */
+static Vector3 add(Vector3 a, Vector3 b, float k) { return (Vector3){a.x + b.x * k, a.y + b.y * k, a.z + b.z * k}; }
+static Vector3 cross(Vector3 a, Vector3 b) { return (Vector3){a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+static Vector3 placed(Vector3 v) {
+    return add(add(add(turns[turned].at, turns[turned].x, v.x), turns[turned].y, v.y), turns[turned].z, v.z);
+}
+static void face(Vector3 a, Vector3 b, Vector3 c, Color k) {   /* seen from where it goes round anticlockwise */
+    a = placed(a), b = placed(b), c = placed(c);
+    Vector3 n = cross(add(b, a, -1), add(c, a, -1));
+    float size = sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+    if (size == 0) return;
+    float light = 0.72f + 0.28f * (n.x * 0.35f + n.y * 0.80f + n.z * 0.49f) / size;
+    Color shade = {(unsigned char)(k.r * light), (unsigned char)(k.g * light), (unsigned char)(k.b * light), k.a};
+    DrawTriangle3D(a, b, c, shade);
+}
+static void side(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color k) { face(a, b, c, k), face(a, c, d, k); }
+static void edge(Vector3 a, Vector3 b, Color k) { DrawLine3D(placed(a), placed(b), k); }
+static Vector3 corner(Vector3 p, float w, float h, float l, int i) {
+    return (Vector3){p.x + (i & 1 ? w : -w) / 2, p.y + (i & 2 ? h : -h) / 2, p.z + (i & 4 ? l : -l) / 2};
+}
+static void cube(Vector3 p, float w, float h, float l, Color k) {
+    static const int f[6][4] = {{4, 5, 7, 6}, {1, 0, 2, 3}, {5, 1, 3, 7}, {0, 4, 6, 2}, {6, 7, 3, 2}, {0, 1, 5, 4}};
+    for (int i = 0; i < 6; i++)
+        side(corner(p, w, h, l, f[i][0]), corner(p, w, h, l, f[i][1]), corner(p, w, h, l, f[i][2]), corner(p, w, h, l, f[i][3]), k);
+}
+static void cube_wires(Vector3 p, float w, float h, float l, Color k) {
+    for (int i = 0; i < 8; i++)
+        for (int b = 1; b < 8; b *= 2)
+            if (!(i & b)) edge(corner(p, w, h, l, i), corner(p, w, h, l, i | b), k);
+}
+static Vector3 around(Vector3 p, float r, float y, int i, int n) {
+    double t = 2 * 3.14159265358979 * i / n;
+    return (Vector3){p.x + r * (float)sin(t), p.y + y, p.z + r * (float)cos(t)};
+}
+static void cylinder(Vector3 p, float top, float bottom, float h, int n, Color k) {
+    n = n < 3 ? 3 : n > 64 ? 64 : n;
+    for (int i = 0; i < n; i++) {
+        Vector3 a = around(p, bottom, 0, i, n), b = around(p, bottom, 0, i + 1, n), c = around(p, top, h, i + 1, n), d = around(p, top, h, i, n);
+        side(a, b, c, d, k);
+        face((Vector3){p.x, p.y + h, p.z}, d, c, k);
+        face(p, b, a, k);
+    }
+}
+static void sphere(Vector3 p, float r, Color k) {
+    enum { RINGS = 10, SLICES = 16 };
+    for (int j = 0; j < RINGS; j++) {
+        double u = 3.14159265358979 * j / RINGS, v = 3.14159265358979 * (j + 1) / RINGS;
+        float a = r * (float)sin(u), b = r * (float)sin(v), y = r * (float)cos(u), z = r * (float)cos(v);
+        for (int i = 0; i < SLICES; i++)
+            side(around(p, b, z, i, SLICES), around(p, b, z, i + 1, SLICES), around(p, a, y, i + 1, SLICES), around(p, a, y, i, SLICES), k);
+    }
+}
+static void grid(int n, float s) {
+    float e = n / 2 * s;
+    for (int i = -(n / 2); i <= n / 2; i++) {
+        Color k = i ? (Color){190, 190, 190, 255} : (Color){127, 127, 127, 255};
+        edge((Vector3){i * s, 0, -e}, (Vector3){i * s, 0, e}, k), edge((Vector3){-e, 0, i * s}, (Vector3){e, 0, i * s}, k);
+    }
+}
+/* What follows is turned about a line through `at`. */
+static void turn(Vector3 at, Vector3 axis, float degrees) {
+    if (turned == 15) return;
+    float size = sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z), t = degrees * 0.0174532925f, s = sinf(t), c = cosf(t), d = 1 - c;
+    if (size == 0) axis = (Vector3){0, 1, 0}, size = 1;
+    float x = axis.x / size, y = axis.y / size, z = axis.z / size;
+    Vector3 r[3] = {{c + x * x * d, y * x * d + z * s, z * x * d - y * s}, {x * y * d - z * s, c + y * y * d, z * y * d + x * s},
+                    {x * z * d + y * s, y * z * d - x * s, c + z * z * d}};
+    Vector3 to = add(add(add(at, r[0], -at.x), r[1], -at.y), r[2], -at.z), zero = placed((Vector3){0, 0, 0}), n[3];
+    for (int i = 0; i < 3; i++) n[i] = add(placed(r[i]), zero, -1);
+    Vector3 there = placed(to);
+    turned++;
+    turns[turned].x = n[0], turns[turned].y = n[1], turns[turned].z = n[2], turns[turned].at = there;
+}
+DOES(BeginMode3D, "M", (turned = 0, in_space = 1, BeginMode3D(a[0].M)))
+DOES(EndMode3D, "", (in_space = 0, EndMode3D()))
+DOES(BeginTurn3D, "vvf", turn(a[0].v, a[1].v, a[2].f))
+DOES(EndTurn3D, "", turned -= turned > 0)
+DOES(DrawLine3D, "vvc", edge(a[0].v, a[1].v, a[2].c))
+DOES(DrawTriangle3D, "vvvc", (face(a[0].v, a[1].v, a[2].v, a[3].c), face(a[0].v, a[2].v, a[1].v, a[3].c)))
+DOES(DrawPlane, "vpc", side((Vector3){a[0].v.x - a[1].p.x / 2, a[0].v.y, a[0].v.z + a[1].p.y / 2}, (Vector3){a[0].v.x + a[1].p.x / 2, a[0].v.y, a[0].v.z + a[1].p.y / 2},
+                            (Vector3){a[0].v.x + a[1].p.x / 2, a[0].v.y, a[0].v.z - a[1].p.y / 2}, (Vector3){a[0].v.x - a[1].p.x / 2, a[0].v.y, a[0].v.z - a[1].p.y / 2}, a[2].c))
+DOES(DrawCube, "vfffc", cube(a[0].v, a[1].f, a[2].f, a[3].f, a[4].c))
+DOES(DrawCubeV, "vvc", cube(a[0].v, a[1].v.x, a[1].v.y, a[1].v.z, a[2].c))
+DOES(DrawCubeWires, "vfffc", cube_wires(a[0].v, a[1].f, a[2].f, a[3].f, a[4].c))
+DOES(DrawCubeWiresV, "vvc", cube_wires(a[0].v, a[1].v.x, a[1].v.y, a[1].v.z, a[2].c))
+DOES(DrawSphere, "vfc", sphere(a[0].v, a[1].f, a[2].c))
+DOES(DrawCylinder, "vfffic", cylinder(a[0].v, a[1].f, a[2].f, a[3].f, a[4].i, a[5].c))
+DOES(DrawGrid, "if", grid(a[0].i, a[1].f))
+DOES(DrawBillboard, "Mtvfc", DrawBillboard(a[0].M, textures[a[1].i], placed(a[2].v), a[3].f, a[4].c))
+static Model *models;
+static int nmodels;
+FUNCTION(rl_LoadModel) {
+    (void)closure;
+    Arg a[1];
+    if (args(c, argc, argv, kw, "s", a)) return NULL;
+    Model m = LoadModel(a[0].s);
+    if (!m.meshCount || !m.meshes || !m.meshes[0].vertexCount) return spy_error(c, "ValueError", "not a model that raylib can load");
+    models = realloc(models, sizeof *models * (size_t)(nmodels + 1));
+    if (!models) abort();
+    models[nmodels] = m;
+    return spy_int(c, nmodels++);
+}
+DOES(DrawModel, "ivfc", a[0].i >= 0 && a[0].i < nmodels ? DrawModel(models[a[0].i], placed(a[1].v), a[2].f, a[3].c) : (void)0)
+DOES(DrawModelEx, "ivvfvc", a[0].i >= 0 && a[0].i < nmodels ? DrawModelEx(models[a[0].i], placed(a[1].v), a[2].v, a[3].f, a[4].v, a[5].c) : (void)0)
 GIVES(MeasureText, "si", spy_int(c, MeasureText(a[0].s, a[1].i)))
 
 /* pictures and sounds */
@@ -305,7 +423,11 @@ static const Function functions[] = {
     F(DrawRectanglePro), F(DrawRectangleGradientV), F(DrawRectangleGradientH), F(DrawRectangleLines),
     F(DrawRectangleLinesEx), F(DrawRectangleRounded), F(DrawRectangleRoundedLines), F(DrawTriangle),
     F(DrawTriangleLines), F(DrawPoly), F(DrawPolyLines), F(DrawPolyLinesEx), F(DrawText), F(DrawFPS), F(DrawTexture),
-    F(DrawTextureV), F(DrawTextureEx), F(DrawTextureRec), F(DrawTexturePro), F(MeasureText), F(LoadTexture),
+    F(DrawTextureV), F(DrawTextureEx), F(DrawTextureRec), F(DrawTexturePro),
+    F(BeginMode3D), F(EndMode3D), F(BeginTurn3D), F(EndTurn3D), F(DrawLine3D), F(DrawTriangle3D), F(DrawPlane),
+    F(DrawCube), F(DrawCubeV), F(DrawCubeWires), F(DrawCubeWiresV), F(DrawSphere), F(DrawCylinder), F(DrawGrid),
+    F(DrawBillboard), F(LoadModel), F(DrawModel), F(DrawModelEx),
+    F(MeasureText), F(LoadTexture),
     F(InitAudioDevice), F(CloseAudioDevice), F(IsAudioDeviceReady), F(LoadSound), F(LoadTone), F(Synthesize), F(PlaySound),
     F(SetSoundVolume), F(SetSoundPitch), F(SetSoundPan), F(LoadMusicStream), F(LoadTune), F(PlayMusicStream), F(StopMusicStream),
     F(UpdateMusicStream), F(SetMusicVolume), F(SetMasterVolume),

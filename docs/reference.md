@@ -12,6 +12,7 @@ the tests run.
 - [Input](#input): [KeysDown](#keysdown), [KeysPressed](#keyspressed), [OneAtATime](#oneatatime), [MousePosition](#mouseposition)
 - [Structures and colours](#structures-and-colours): [Vector2](#vector2), [Rectangle](#rectangle), [Camera2D](#camera2d)
 - [Drawing](#drawing): [ClearBackground](#clearbackground), [DrawPixel](#drawpixel), [DrawLine](#drawline), [DrawLineEx](#drawlineex), [DrawLineBezier](#drawlinebezier), [DrawCircle](#drawcircle), [DrawCircleV](#drawcirclev), [DrawCircleSector](#drawcirclesector), [DrawCircleGradient](#drawcirclegradient), [DrawCircleLines](#drawcirclelines), [DrawEllipse](#drawellipse), [DrawEllipseLines](#drawellipselines), [DrawRing](#drawring), [DrawRingLines](#drawringlines), [DrawRectangle](#drawrectangle), [DrawRectangleV](#drawrectanglev), [DrawRectangleRec](#drawrectanglerec), [DrawRectanglePro](#drawrectanglepro), [DrawRectangleGradientV](#drawrectanglegradientv), [DrawRectangleGradientH](#drawrectanglegradienth), [DrawRectangleLines](#drawrectanglelines), [DrawRectangleLinesEx](#drawrectanglelinesex), [DrawRectangleRounded](#drawrectanglerounded), [DrawRectangleRoundedLines](#drawrectangleroundedlines), [DrawTriangle](#drawtriangle), [DrawTriangleLines](#drawtrianglelines), [DrawPoly](#drawpoly), [DrawPolyLines](#drawpolylines), [DrawPolyLinesEx](#drawpolylinesex), [DrawText](#drawtext), [DrawFPS](#drawfps), [DrawTextCentered](#drawtextcentered), [DrawTexture](#drawtexture), [DrawTextureV](#drawtexturev), [DrawTextureEx](#drawtextureex), [DrawTextureRec](#drawtexturerec), [DrawTexturePro](#drawtexturepro), [Mode2D](#mode2d), [ScissorMode](#scissormode)
+- [Drawing in space](#drawing-in-space): [Vector3](#vector3), [Vector3Add](#vector3add), [CAMERA_PERSPECTIVE](#camera_perspective), [CAMERA_ORTHOGRAPHIC](#camera_orthographic), [Camera3D](#camera3d), [Mode3D](#mode3d), [SmoothMode3D](#smoothmode3d), [Turn3D](#turn3d), [DrawLine3D](#drawline3d), [DrawTriangle3D](#drawtriangle3d), [DrawPlane](#drawplane), [DrawCube](#drawcube), [DrawCubeV](#drawcubev), [DrawCubeWires](#drawcubewires), [DrawCubeWiresV](#drawcubewiresv), [DrawSphere](#drawsphere), [DrawCylinder](#drawcylinder), [DrawGrid](#drawgrid), [DrawBillboard](#drawbillboard), [DrawModel](#drawmodel), [DrawModelEx](#drawmodelex)
 - [Sound](#sound): [PlaySound](#playsound), [PlayTone](#playtone), [SetSoundVolume](#setsoundvolume), [SetSoundPitch](#setsoundpitch), [SetSoundPan](#setsoundpan), [PlayToneEx](#playtoneex)
 - [Music](#music): [PlayMusicStream](#playmusicstream), [SetMusicVolume](#setmusicvolume), [PlayTune](#playtune), [MidiNote](#midinote)
 - [Effects and animation](#effects-and-animation): [Smooth](#smooth), [Animation](#animation), [SheetRec](#sheetrec), [Burst](#burst), [Shake](#shake), [Flash](#flash)
@@ -678,6 +679,296 @@ ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED))
 ```
 
 ![ScissorMode](api/ScissorMode.png)
+
+## Drawing in space
+
+In space. x goes right, y goes up, and z comes towards you. TLA+ has whole
+numbers only, so here lengths are in hundredths: 100 is raylib's 1.
+
+Solids are shaded, with the light from above and a little to the right,
+so that their sides can be told apart.
+
+### Vector3
+
+```tla
+Vector3(x, y, z)
+```
+
+A point in space, or a size.
+
+```tla
+Vector3(1, 2, 3)   \* <<1, 2, 3>>
+```
+
+### Vector3Add
+
+```tla
+Vector3Add(v1, v2)
+```
+
+The first plus the second.
+
+```tla
+Vector3Add(<<1, 2, 3>>, <<10, 20, 30>>)   \* <<11, 22, 33>>
+```
+
+### CAMERA_PERSPECTIVE
+
+```tla
+CAMERA_PERSPECTIVE
+```
+
+Things look smaller as they are further away.
+
+```tla
+CAMERA_PERSPECTIVE   \* 0
+```
+
+### CAMERA_ORTHOGRAPHIC
+
+```tla
+CAMERA_ORTHOGRAPHIC
+```
+
+Things look as large wherever they are; fovy is then the height of what is seen.
+
+```tla
+CAMERA_ORTHOGRAPHIC   \* 1
+```
+
+### Camera3D
+
+```tla
+Camera3D(position, target, up, fovy, projection)
+```
+
+An eye at `position` that looks at `target`. fovy is how much it sees from top to bottom, in degrees: 45 is usual.
+
+### Mode3D
+
+```tla
+Mode3D(camera, frame)
+```
+
+BeginMode3D: a frame in space, seen by a camera.
+
+```tla
+Mode3D(Camera3D(<<300, 260, 400>>, <<0, 40, 0>>, <<0, 1, 0>>, 40, CAMERA_PERSPECTIVE),
+       << DrawGrid(6, 100), DrawCube(<<-80, 50, 0>>, 100, 100, 100, RED), DrawSphere(<<80, 50, 0>>, 50, GOLD) >>)
+```
+
+![Mode3D](api/Mode3D.png)
+
+### SmoothMode3D
+
+```tla
+SmoothMode3D(id, milliseconds, camera, frame)
+```
+
+The same, with a camera that glides to where it is to be. Only the camera glides, not the frame.
+
+```tla
+SmoothMode3D("eye", 200, Camera3D(<<0, 500, 1>>, <<0, 0, 0>>, <<0, 1, 0>>, 400, CAMERA_ORTHOGRAPHIC),
+             << DrawGrid(6, 100), DrawCube(<<0, 50, 0>>, 100, 100, 100, RED) >>)
+```
+
+![SmoothMode3D](api/SmoothMode3D.png)
+
+### Turn3D
+
+```tla
+Turn3D(origin, axis, degrees, frame)
+```
+
+A frame turned about a line through `origin` that goes along `axis`. In a Smooth it rolls. Not of raylib.
+
+```tla
+Space(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE)))
+```
+
+![Turn3D](api/Turn3D.png)
+
+### DrawLine3D
+
+```tla
+DrawLine3D(startPos, endPos, color)
+```
+
+A line.
+
+```tla
+Space(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED))
+```
+
+![DrawLine3D](api/DrawLine3D.png)
+
+### DrawTriangle3D
+
+```tla
+DrawTriangle3D(v1, v2, v3, color)
+```
+
+A triangle, which can be seen from both sides.
+
+```tla
+Space(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET))
+```
+
+![DrawTriangle3D](api/DrawTriangle3D.png)
+
+### DrawPlane
+
+```tla
+DrawPlane(centerPos, size, color)
+```
+
+A piece of ground, by its middle. It can be seen from above.
+
+```tla
+Space(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME))
+```
+
+![DrawPlane](api/DrawPlane.png)
+
+### DrawCube
+
+```tla
+DrawCube(position, width, height, length, color)
+```
+
+A box, by its middle: width goes along x, height along y, and length along z.
+
+```tla
+Space(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED))
+```
+
+![DrawCube](api/DrawCube.png)
+
+### DrawCubeV
+
+```tla
+DrawCubeV(position, size, color)
+```
+
+The same, with the size as a point.
+
+```tla
+Space(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE))
+```
+
+![DrawCubeV](api/DrawCubeV.png)
+
+### DrawCubeWires
+
+```tla
+DrawCubeWires(position, width, height, length, color)
+```
+
+The edges of a box.
+
+```tla
+Space(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON))
+```
+
+![DrawCubeWires](api/DrawCubeWires.png)
+
+### DrawCubeWiresV
+
+```tla
+DrawCubeWiresV(position, size, color)
+```
+
+The same, with the size as a point.
+
+```tla
+Space(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE))
+```
+
+![DrawCubeWiresV](api/DrawCubeWiresV.png)
+
+### DrawSphere
+
+```tla
+DrawSphere(centerPos, radius, color)
+```
+
+A ball.
+
+```tla
+Space(DrawSphere(<<0, 70, 0>>, 70, GOLD))
+```
+
+![DrawSphere](api/DrawSphere.png)
+
+### DrawCylinder
+
+```tla
+DrawCylinder(position, radiusTop, radiusBottom, height, slices, color)
+```
+
+A cylinder that stands on `position`. With a radiusTop of 0 it is a cone, and with 4 slices a pyramid.
+
+```tla
+Space(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>)
+```
+
+![DrawCylinder](api/DrawCylinder.png)
+
+### DrawGrid
+
+```tla
+DrawGrid(slices, spacing)
+```
+
+Lines on the ground, about the middle, to see where things are.
+
+```tla
+Mode3D(Eye, DrawGrid(6, 100))
+```
+
+![DrawGrid](api/DrawGrid.png)
+
+### DrawBillboard
+
+```tla
+DrawBillboard(camera, texture, position, scale, tint)
+```
+
+A picture that stands in space, and always faces the camera.
+
+```tla
+Space(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE))
+```
+
+![DrawBillboard](api/DrawBillboard.png)
+
+### DrawModel
+
+```tla
+DrawModel(model, position, scale, tint)
+```
+
+The name of a model's file, beside the spec: .glb, .gltf, .obj, .iqm, .vox or .m3d. Models are not shaded.
+
+```tla
+Space(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN))
+```
+
+![DrawModel](api/DrawModel.png)
+
+### DrawModelEx
+
+```tla
+DrawModelEx(model, position, rotationAxis, rotationAngle, scale, tint)
+```
+
+A model turned about an axis, and larger or smaller along each.
+
+```tla
+Space(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME))
+```
+
+![DrawModelEx](api/DrawModelEx.png)
 
 ## Sound
 

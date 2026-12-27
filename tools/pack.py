@@ -62,7 +62,8 @@ def player():
     effects = text("web/effects.js").replace("\nexport ", "\n")
     drawing = without(text("web/draw.js"), 'import raylib_run from "./vendor/raylib/raylib.js";',
                       'import { Stage } from "./effects.js";',
-                      'import { decode } from "./sound.js";').replace("\nexport ", "\n")
+                      'import { makeSolids } from "./solids.js";', 'import { decode } from "./sound.js";').replace("\nexport ", "\n")
+    solids = text("web/solids.js").replace("\nexport ", "\n")
     sound = text("web/sound.js").replace("\nexport ", "\n")
     runtime = text("web/runtime.js").replace("\nexport ", "\n")
     main = without(text("web/player.js"), 'import { makeScreen } from "./draw.js";',
@@ -71,7 +72,7 @@ def player():
     page = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1)
     for mark, part in (("{{worker}}", script(worker)), ("{{manyan.wasm}}", base64(vendor + "manyan/manyan.wasm")),
                        ("{{raylib.wasm}}", base64(vendor + "raylib/raylib.wasm")),
-                       ("{{main}}", script("\n".join([raylib, wrapper, effects, sound, drawing, errors, runtime, main])))):
+                       ("{{main}}", script("\n".join([raylib, wrapper, effects, sound, solids, drawing, errors, runtime, main])))):
         page = page.replace(mark, part, 1)
     return page
 

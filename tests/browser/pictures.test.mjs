@@ -11,13 +11,13 @@ const names = [...text("docs/api/Pictures.tla").split("Pictures == [")[1].matchA
 test("every picture", { timeout: 180000 }, async () => {
   const page = await open("pong/");
   await ready(page);
-  const wrong = await page.evaluate(async ({ names, files, slime }) => {
+  const wrong = await page.evaluate(async ({ names, files, assets }) => {
     const info = JSON.parse(document.getElementById("game").textContent);
     const { Spec } = await import("/runtime.js"), { makeScreen } = await import("/draw.js");
     const canvas = Object.assign(document.createElement("canvas"), { id: "canvas", width: 200, height: 100 });
     document.body.replaceChildren(canvas);
     const spec = new Spec("/spec.js");
-    const screen = await makeScreen(canvas, { ...info.screen, assets: { "slime.png": slime } });
+    const screen = await makeScreen(canvas, { ...info.screen, assets });
     screen.size(200, 100, "");
     const pixels = (image) => {
       const c = new OffscreenCanvas(200, 100).getContext("2d", { willReadFrequently: true });
@@ -39,7 +39,7 @@ test("every picture", { timeout: 180000 }, async () => {
       if (n > 60) out.push(`${name}: ${n} pixels`);
     }
     return out;
-  }, { names, files: { "Pictures.tla": text("docs/api/Pictures.tla") }, slime: readFileSync(root + "docs/api/slime.png").toString("base64") });
+  }, { names, files: { "Pictures.tla": text("docs/api/Pictures.tla") }, assets: Object.fromEntries(["slime.png", "tree.obj"].map((f) => [f, readFileSync(root + "docs/api/" + f).toString("base64")])) });
   assert.deepEqual(wrong, []);
-  assert.ok(names.length > 35);
+  assert.ok(names.length > 50);
 });

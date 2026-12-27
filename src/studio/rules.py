@@ -9,6 +9,8 @@ what the arguments are, one letter for each:
     p  Vector2, <<x, y>>        r  Rectangle, [x, y, width, height]
     s  text, any value          t  Texture2D, the name of a picture's file
     m  Camera2D, [offset, target, rotation, zoom], the zoom in percent
+    v  Vector3, <<x, y, z>>, in hundredths      q  Vector2, in hundredths
+    M  Camera3D, [position, target, up, fovy, projection]        o  Model, the name of a model's file
     w  a kind of wave    n  the notes of a tune
 
 To teach the studio a new command, add a line here, one to raylib.c, and its
@@ -36,6 +38,10 @@ RULES = {
     "DrawText": "siiic", "DrawFPS": "ii",
     "DrawTexture": "tiic", "DrawTextureV": "tpc", "DrawTextureEx": "tpf%c",
     "DrawTextureRec": "trpc", "DrawTexturePro": "trrpfc",
+    "BeginMode3D": "M", "EndMode3D": "", "BeginTurn3D": "vvf", "EndTurn3D": "",
+    "DrawLine3D": "vvc", "DrawTriangle3D": "vvvc", "DrawPlane": "vqc", "DrawCube": "v%%%c", "DrawCubeV": "vvc",
+    "DrawCubeWires": "v%%%c", "DrawCubeWiresV": "vvc", "DrawSphere": "v%c", "DrawCylinder": "v%%%ic", "DrawGrid": "i%",
+    "DrawBillboard": "Mtv%c", "DrawModel": "ov%c", "DrawModelEx": "ovvfvc",
     "DrawTextCentered": "siiic",   # not of raylib: see Screen
 }
 
@@ -103,6 +109,22 @@ def camera(v):
     return (*point(offset), *point(target), integer(rotation), integer(zoom) / 100)
 
 
+def vector(v):
+    if type(v) is not list or len(v) != 3:
+        raise StudioError(f"expected a point in space <<x, y, z>>, got {fmt(v)}")
+    return integer(v[0]) / 100, integer(v[1]) / 100, integer(v[2]) / 100
+
+
+def size(v):
+    x, y = point(v)
+    return x / 100, y / 100
+
+
+def camera3(v):
+    position, target, up, fovy, projection = fields(v, ("position", "target", "up", "fovy", "projection"), "Camera3D")
+    return (*vector(position), *vector(target), *vector(up), integer(fovy) / (100 if projection == 1 else 1), integer(projection))
+
+
 def wave(v):
     if v not in WAVES:
         raise StudioError(f"{fmt(v)} is not a wave; use one of {', '.join([fmt(w) for w in WAVES])}")
@@ -116,7 +138,7 @@ def notes(v):
 
 
 CONVERT = {"i": integer, "f": integer, "%": lambda v: integer(v) / 100, "c": color, "p": point, "r": rectangle,
-           "s": text, "m": camera, "w": wave, "n": notes}
+           "s": text, "m": camera, "w": wave, "n": notes, "v": vector, "q": size, "M": camera3}
 
 
 class Screen:
@@ -151,11 +173,14 @@ class Screen:
             raise StudioError("there is no rule for this command")
         special = SPECIAL.get(name)
         does = (lambda *args: special(self, *args)) if special else getattr(self.rl, name)
-        self.plans[name] = does, [self.texture if k == "t" else CONVERT[k] for k in kinds]
+        self.plans[name] = does, [self.texture if k == "t" else self.model if k == "o" else CONVERT[k] for k in kinds]
         return self.plans[name]
 
     def texture(self, file):
         return self.load(file, self.rl.LoadTexture)
+
+    def model(self, file):
+        return self.load(file, self.rl.LoadModel)
 
     def load(self, file, loader):
         if file not in self.loaded:

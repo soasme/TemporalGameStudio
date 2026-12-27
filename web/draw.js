@@ -3,6 +3,7 @@
 
 import raylib_run from "./vendor/raylib/raylib.js";
 import { Stage } from "./effects.js";
+import { makeSolids } from "./solids.js";
 import { decode } from "./sound.js";
 
 /** `rules` and `colors` are studio/rules.py's; `assets` holds pictures and sounds by name, in base64. */
@@ -68,6 +69,26 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     },
   };
 
+  const vector = (v) => {
+    if (!Array.isArray(v) || v.length !== 3) throw new Error("expected a point in space <<x, y, z>>");
+    return v.map((x) => integer(x) / 100);
+  };
+  const name = (v) => v;
+  const solids = makeSolids(rl, texture, (file) => {
+    if (!(file in assets)) throw new Error(`no such file: ${file}`);
+    return decode(assets[file]);
+  });
+  // The same letters, for the commands of space, which want plain numbers.
+  const inSpace = {
+    i: integer, f: integer, "%": convert["%"], t: name, o: name, v: vector,
+    c: (v) => rgba(v),
+    q: (v) => { if (!Array.isArray(v) || v.length !== 2) throw new Error("expected a point <<x, y>>"); return v.map((x) => integer(x) / 100); },
+    M: (v) => {
+      const [position, target, up, fovy, projection] = fields(v, ["position", "target", "up", "fovy", "projection"], "Camera3D");
+      return [vector(position), vector(target), vector(up), integer(fovy) / (projection === 1 ? 100 : 1), integer(projection)];
+    },
+  };
+
   const special = {
     DrawTriangle: (v1, v2, v3, c) => {   // raylib only shows counter-clockwise triangles
       const clockwise = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x) > 0;
@@ -80,6 +101,7 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     const kinds = rules[name];
     if (kinds === undefined) throw new Error(`there is no rule for ${name}`);
     if (kinds.length !== args.length) throw new Error(`${name} takes ${kinds.length} arguments, given ${args.length}`);
+    if (name in solids.commands) return solids.commands[name](...args.map((a, i) => inSpace[kinds[i]](a)));
     const used = { p: 0, r: 0, m: 0 };
     const given = args.map((a, i) => convert[kinds[i]](a, () => pool[kinds[i]][used[kinds[i]]++]));
     (special[name] ?? rl[name])(...given);
@@ -119,6 +141,7 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
           try { run(cmd); } catch (e) { throw new Error(`<<"${cmd[0]}">>: ${e.message}`); }
         }
       } finally {
+        solids.close();
         rl.EndDrawing();
       }
     },

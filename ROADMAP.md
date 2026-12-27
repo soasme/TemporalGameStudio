@@ -40,8 +40,9 @@ apply), has a test, and is in the README.
 
 - [ ] `Grid`, `Timer`, `Tween` and `Physics` modules, written in TLA+
 - [x] Sprite sheets (`DrawTextureRec`, `DrawTexturePro`)
-- [ ] Animation, and tile maps
-- [ ] Effects (particles, screen shake, easing between ticks) that are drawn but
+- [x] Animation
+- [ ] Tile maps
+- [x] Effects (particles, screen shake, easing between ticks) that are drawn but
       are no part of the state, so that they cost the checker nothing
 - [ ] Music, volume, and tones with a shape
 - [ ] Scenes, and saving between sessions

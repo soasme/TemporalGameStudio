@@ -91,6 +91,9 @@ const show = (state) => Object.entries(state).map(([k, v]) => `/\\ ${k} = ${fmt(
 
 /** A command as draw.js wants it: sequences as arrays, records as objects, and what is written as text as text. */
 function command([name, ...args]) {
+  if (name === "Smooth" && args.length === 3 && Number.isInteger(args[1])) return [name, args[0], args[1], flatten(args[2])];
+  if (name === "Animation" && args.length === 2 && Number.isInteger(args[0]) && items(args[1])) return [name, args[0], items(args[1]).map((f) => flatten(f))];
+  if (name === "Smooth" || name === "Animation") throw new Error(`not a frame: ${fmt([name, ...args])}`);
   const plain = (v) => {
     const seq = items(v);
     if (seq) return seq.map(plain);
@@ -129,7 +132,7 @@ ${only("KeysPressed", "tapped")}
 PlayMousePosition(w, h) == {<<Clamp(${read("x")}, 0, w - 1), Clamp(${read("y")}, 0, h - 1)>>}
 PlayInit ==
 ${init}
-PlayNext == ${model.next} /\\ studio' = ${defines(files, "Sound") ? "Sound" : "<<>>"}
+PlayNext == ${model.next} /\\ studio' = <<${["Sound", "Effects"].filter((n) => defines(files, n)).join(", ")}>>
 ====
 `;
 }

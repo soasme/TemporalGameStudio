@@ -6,12 +6,12 @@ that extends the game and closes it off from the outside world:
 
     ---- MODULE Play ----
     EXTENDS Pong, TLC
-    VARIABLE studio                             \\* the last step's Sound
+    VARIABLE studio                             \\* the last step's Sound and Effects
     PlayKeysDown(K)    == {K \\cap TLCGet(R).held}
     PlayKeysPressed(K) == {K \\cap TLCGet(R).tapped}
     PlayMousePosition(w, h) == {<<Clamp(TLCGet(R).x, 0, w-1), Clamp(TLCGet(R).y, 0, h-1)>>}
     PlayInit == Init /\\ studio = <<>>
-    PlayNext == Next /\\ studio' = Sound
+    PlayNext == Next /\\ studio' = <<Sound, Effects>>
     ====
     CONSTANTS KeysDown <- PlayKeysDown  KeysPressed <- PlayKeysPressed
               MousePosition <- PlayMousePosition
@@ -96,7 +96,7 @@ class Model:
                 op(ir.AND_LIST, [studio(ir.integer(i))] + [op(ir.EQ, [name(k), self.node(v)]) for k, v in state.items()])
                 for i, state in enumerate(starts)])
         ir.define("PlayInit", [], init)
-        sound = name("Sound") if self.defines("Sound") else op(ir.TUPLE, [])
+        sound = op(ir.TUPLE, [name(n) for n in ("Sound", "Effects") if self.defines(n)])
         ir.define("PlayNext", [], op(ir.AND, [name(self.cfg["next"][0]), studio(sound, primed=True)]))
 
         self.configure("PlayNext")

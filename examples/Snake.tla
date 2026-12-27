@@ -67,9 +67,9 @@ Draw == <<
     DrawRectangle(0, 0, Cols * Px, Px, <<38, 46, 38>>),
     DrawText("length " \o ToString(Len(snake)), 6, 3, 20, LIGHTGRAY),
     DrawCircle(X(food) + Px \div 2, Y(food) + Px \div 2, Px \div 2 - 4, RED),
-    [i \in DOMAIN snake |->
+    [i \in DOMAIN snake |-> Smooth(i, 110,      \* glide from cell to cell
         DrawRectangleRounded(Rectangle(X(snake[i]) + 1, Y(snake[i]) + 1, Px - 2, Px - 2), 40, 8,
-            IF phase = "dead" THEN GRAY ELSE IF i = 1 THEN LIME ELSE DARKGREEN)],
+            IF phase = "dead" THEN GRAY ELSE IF i = 1 THEN LIME ELSE DARKGREEN))],
     IF phase = "play" THEN <<>>
     ELSE DrawTextCentered(
         IF phase = "won" THEN "perfect! space to restart" ELSE "space to try again",
@@ -79,6 +79,11 @@ Draw == <<
 Sound ==
     IF phase = "play" /\ phase' = "dead" THEN PlayTone(120, 400)
     ELSE IF Len(snake') > Len(snake) THEN PlayTone(660, 80)
+    ELSE <<>>
+
+Effects ==
+    IF phase = "play" /\ phase' = "dead" THEN Shake(6, 300)
+    ELSE IF Len(snake') > Len(snake) THEN Burst(<<X(food) + Px \div 2, Y(food) + Px \div 2>>, 16, RED, 120, 400)
     ELSE <<>>
 
 -----------------------------------------------------------------------------

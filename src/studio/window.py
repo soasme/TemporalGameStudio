@@ -1,9 +1,11 @@
 """The raylib window: polls input, ticks the game, draws what it says."""
+import host
 import raylib as rl
 
 from .errors import explain
 from .files import folder, sources
-from .rules import Screen
+from .effects import Stage
+from .rules import EFFECTS, Screen
 from .values import StudioError, show
 
 CODES = {**{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
@@ -49,6 +51,7 @@ class Window:
         rl.SetTargetFPS(w["fps"])
         rl.InitAudioDevice()
         self.ray = Screen(rl, folder(game.model.spec))
+        self.stage = Stage(w["width"], w["height"])
         self.taps, self.pad = set(), set()
         self.state, self.frame = game.state, []
         self.debug = self.paused = False
@@ -109,17 +112,20 @@ class Window:
         """Draw the current frame, then any studio chrome on top."""
         if rl.IsKeyPressed(F11):
             rl.ToggleFullscreen()
+        now = host.clock() * 1000
         rl.BeginDrawing()
         rl.ClearBackground((0, 0, 0, 255))
         rl.BeginCanvas()
         try:
             rl.ClearBackground((0, 0, 0, 255))
-            for cmd in self.frame:
+            for cmd in self.stage.resolve(self.frame, now):
                 self.ray.run(cmd)
         except StudioError as err:
             self.frame = []
             self.stop("Error in Draw", explain(str(err), None, sources(self.game.model.spec))[0])
-        rl.EndCanvas(*self.fit())
+        x, y, width, height = self.fit()
+        dx, dy = self.stage.offset(now)
+        rl.EndCanvas(x + dx * width // self.game.window["width"], y + dy * width // self.game.window["width"], width, height)
         w, h = rl.GetScreenWidth(), rl.GetScreenHeight()
         if self.debug:
             self.panel("State", show(self.state), (0, 0, 0, 190))
@@ -151,7 +157,10 @@ class Window:
         if not self.game.tick(**self.input()):
             return False
         for cmd in self.game.sound():
-            self.ray.run(cmd)
+            if cmd[0] in EFFECTS:
+                self.stage.add(cmd, host.clock() * 1000)
+            else:
+                self.ray.run(cmd)
         self.refresh()
         if self.game.violated:
             self.stop(f"Violated: {', '.join(self.game.violated)}", show(self.state))
@@ -199,6 +208,7 @@ class Window:
                 rl.GetFrameTime()
             if rl.IsKeyDown(F4) and past:
                 self.paused, self.problem, rewound = True, None, True
+                self.stage.clear()
                 self.state, self.frame = past.pop()
                 if record and len(record) > 1:
                     record.pop()

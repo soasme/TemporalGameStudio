@@ -49,6 +49,11 @@ Draw == <<
 Sound ==
     IF score' > score THEN PlayTone(660, 80) ELSE IF lives' < lives THEN PlayTone(140, 200) ELSE <<>>
 
+\* Seen, but no part of the game: the checker never has to think of these.
+Effects ==
+    IF score' > score THEN Burst(<<star[1] * Px + 16, star[2] * Px>>, 20, GOLD, 180, 500)
+    ELSE IF lives' < lives THEN Shake(8, 300) ELSE <<>>
+
 \* What winning is, for hints and for the shortest way there.
 Won == score = 10
 

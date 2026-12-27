@@ -78,7 +78,7 @@ Draw == <<
     {DrawRectangle(X(p), Y(p), Px, Px, <<92, 88, 108>>) : p \in Walls},
     {DrawCircle(X(p) + Px \div 2, Y(p) + Px \div 2, 7, RED) : p \in Goals},
     {Crate(p) : p \in crates},
-    Man(man),
+    Smooth("man", 80, Man(man)),
     DrawText(IF Won THEN "solved!  r to play again" ELSE "arrows to push, r to restart",
          8, Rows * Px + 7, 20, IF Won THEN LIME ELSE LIGHTGRAY),
     DrawText(steps, Cols * Px - 44, Rows * Px + 7, 20, LIGHTGRAY)
@@ -89,6 +89,9 @@ Sound ==
     ELSE IF crates' = Goals THEN <<PlayTone(660, 400), PlayTone(880, 400)>>
     ELSE IF crates' # crates THEN PlayTone(200, 60)
     ELSE <<>>
+
+Effects ==
+    {Burst(<<X(p) + Px \div 2, Y(p) + Px \div 2>>, 16, LIME, 120, 500) : p \in (crates' \ crates) \cap Goals}
 
 -----------------------------------------------------------------------------
 NothingInWalls  == ({man} \cup crates) \cap Walls = {}

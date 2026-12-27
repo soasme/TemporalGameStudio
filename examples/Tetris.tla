@@ -124,6 +124,13 @@ Sound ==
     ELSE IF board' # board THEN PlayTone(180, 40)
     ELSE <<>>
 
+\* Rows that go, go with a burst from every tile.
+Going == {r \in 1..Rows : \A c \in 1..Cols : board[r][c] # "" \/ <<c, r>> \in Placed(Fallen(piece))}
+Effects ==
+    IF lines' <= lines THEN <<>>
+    ELSE << Shake(3 * (lines' - lines), 250),
+            {Burst(<<c * Px - Px \div 2, r * Px - Px \div 2>>, 6, GOLD, 200, 500) : c \in 1..Cols, r \in Going} >>
+
 -----------------------------------------------------------------------------
 PieceFits   == phase = "play" => Fits(board, piece)
 NoFullRows  == \A r \in 1..Rows : ~Full(board[r])

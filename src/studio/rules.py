@@ -38,6 +38,9 @@ RULES = {
     "DrawTextCentered": "siiic", "PlayTone": "ii", "PlaySound": "s",   # not of raylib: see Screen
 }
 
+#: The commands of Effects, with the same letters: see effects.py.
+EFFECTS = {"Burst": "picii", "Shake": "ii", "Flash": "ci"}
+
 COLORS = ("LIGHTGRAY GRAY DARKGRAY YELLOW GOLD ORANGE PINK RED MAROON GREEN LIME DARKGREEN SKYBLUE "
           "BLUE DARKBLUE PURPLE VIOLET DARKPURPLE BEIGE BROWN DARKBROWN WHITE BLACK BLANK MAGENTA RAYWHITE").split()
 
@@ -159,4 +162,4 @@ class Nothing:
 
 
 def for_browser():
-    return {"rules": RULES, "colors": PALETTE}
+    return {"rules": RULES, "effects": EFFECTS, "colors": PALETTE}

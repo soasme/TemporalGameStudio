@@ -65,8 +65,12 @@ function select([, line, column, endLine, endColumn]) {
 function show(v) {
   view = v;
   if (!$("state").hidden) $("state").textContent = v.text;
+  repaint();
+}
+
+function repaint() {
   try {
-    screen.paint(v.frame);
+    screen.paint(view.frame);
   } catch (e) {
     const [message, place] = explain(e.message, null, files());
     fault(Object.assign(new Error(message), { place }));
@@ -94,7 +98,7 @@ async function tick() {
     if (past.length > 60 * tps) past.shift();
     if (!note.hidden && v.text !== before.text) say("");   // a hint, that has been taken or passed by
     show(v);
-    playSounds(v.sound, info.assets);
+    playSounds(screen.start(v.sound), info.assets);
     if (v.violated.length) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
   } catch (e) {
     if (from === live) fault(e);
@@ -106,6 +110,7 @@ async function tick() {
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.1);
+  if (view && screen.moving) repaint();
   last = now;
   if (film) {
     if (film.on && (owed += dt * 6) >= 1) {
@@ -114,7 +119,7 @@ function loop(now) {
       else { film.on = false; buttons(); }
     }
   } else if (rewinding && !busy) {
-    if (past.length) { show(past.pop()); rewound = true; say(""); }
+    if (past.length) { screen.calm(); show(past.pop()); rewound = true; say(""); }
   } else if (playing && !busy) {
     owed = Math.min(owed + dt * tps, 2);
     if (owed >= 0.98) { owed = Math.max(owed - 1, 0); tick(); }

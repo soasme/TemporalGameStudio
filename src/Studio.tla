@@ -148,6 +148,26 @@ PlaySound(sound) == <<"PlaySound", sound>>          \* the name of a file
 PlayTone(frequency, milliseconds) == <<"PlayTone", frequency, milliseconds>>    \* not of raylib
 
 -----------------------------------------------------------------------------
+(* What is seen, but is no part of the state, so that the checker never has
+   to think of it. None of this is of raylib.
+
+   Two more kinds of frame for Draw. Smooth glides from where the frame with
+   the same id was drawn last to where it is now. Animation shows its frames
+   one after another, for ever.                                            *)
+
+Smooth(id, milliseconds, frame) == <<"Smooth", id, milliseconds, frame>>
+Animation(milliseconds, frames) == <<"Animation", milliseconds, frames>>   \* each for so long
+SheetRec(index, columns, width, height) ==      \* a picture in a sprite sheet, for DrawTextureRec
+    Rectangle((index % columns) * width, (index \div columns) * height, width, height)
+
+(* Define Effects as a frame of these. Like Sound, it is an action.        *)
+
+Burst(position, count, color, speed, milliseconds) ==       \* speed in pixels a second
+    <<"Burst", position, count, color, speed, milliseconds>>
+Shake(pixels, milliseconds) == <<"Shake", pixels, milliseconds>>
+Flash(color, milliseconds)  == <<"Flash", color, milliseconds>>
+
+-----------------------------------------------------------------------------
 (* raymath, and what TLA+ leaves out.                                      *)
 
 Min(a, b)              == IF a < b THEN a ELSE b

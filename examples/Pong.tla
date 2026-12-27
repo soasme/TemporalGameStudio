@@ -105,6 +105,12 @@ Sound ==
     ELSE IF phase = "rally" /\ ball'.dy # ball.dy THEN PlayTone(390, 40)
     ELSE <<>>
 
+Effects ==
+    IF score' # score THEN Shake(6, 250)
+    ELSE IF phase = "rally" /\ ball'.dx # ball.dx
+         THEN Burst(<<ball'.x + Ball \div 2, ball'.y + Ball \div 2>>, 10, RAYWHITE, 140, 300)
+    ELSE <<>>
+
 -----------------------------------------------------------------------------
 PaddlesOnCourt == left \in 0..(H - PaddleH) /\ right \in 0..(H - PaddleH)
 BallOnCourt    == ball.x \in (-Ball)..W /\ ball.y \in 0..(H - Ball)

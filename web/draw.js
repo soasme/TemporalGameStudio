@@ -2,9 +2,10 @@
 // compiled to WebAssembly. The table of rules comes with the game.
 
 import raylib_run from "./vendor/raylib/raylib.js";
+import { Stage } from "./effects.js";
 
 /** `rules` and `colors` are studio/rules.py's; `assets` holds pictures and sounds by name, in base64. */
-export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
+export async function makeScreen(canvas, { rules, effects, colors, wasm, assets = {} }) {
   const test = document.createElement("canvas");
   if (!test.getContext("webgl2") && !test.getContext("webgl"))
     throw new Error("This browser has WebGL turned off, and the games need it to draw. Turn on hardware acceleration in its settings, or try another browser.");
@@ -84,17 +85,36 @@ export async function makeScreen(canvas, { rules, colors, wasm, assets = {} }) {
   }
 
   let open = false;
+  const stage = new Stage(), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const rgba = (v) => { color(v); const c = typeof v === "string" ? colors[v.toUpperCase()] : v; return [c[0], c[1], c[2], c[3] ?? 255]; };
   return {
+    /** The commands of Sound and Effects: starts the effects, and gives back the sounds. */
+    start(cmds) {
+      return cmds.filter(([name, ...args]) => {
+        const kinds = effects[name];
+        if (kinds === undefined) return true;
+        if (kinds.length !== args.length) throw new Error(`<<"${name}">>: takes ${kinds.length} arguments, given ${args.length}`);
+        const given = args.map((a, i) => (kinds[i] === "c" ? rgba(a) : kinds[i] === "p" ? a.map(integer) : integer(a)));
+        if (!(still.matches && name !== "Burst")) stage.add([name, ...given], performance.now());
+        return false;
+      });
+    },
+    calm: () => stage.clear(),
+    /** Would the same frame look different a moment later? */
+    get moving() { return stage.moving; },
     size(w, h, title) {
       if (open) rl.SetWindowSize(w, h);
       else rl.InitWindow(w, h, title);
       open = true;
+      stage.size = [w, h];
       canvas.style.aspectRatio = `${w} / ${h}`;
     },
     paint(frame) {
+      const now = performance.now(), [dx, dy] = stage.offset(now), scale = canvas.clientWidth / canvas.width;
+      canvas.style.transform = dx || dy ? `translate(${dx * scale}px, ${dy * scale}px)` : "";
       rl.BeginDrawing();
       try {
-        for (const cmd of frame) {
+        for (const cmd of stage.resolve(frame, now)) {
           try { run(cmd); } catch (e) { throw new Error(`<<"${cmd[0]}">>: ${e.message}`); }
         }
       } finally {

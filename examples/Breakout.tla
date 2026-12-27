@@ -110,6 +110,12 @@ Sound ==
     ELSE IF phase = "fly" /\ ball'.dy # ball.dy THEN PlayTone(300, 40)
     ELSE <<>>
 
+Effects == <<
+    {Burst(<<Brick(b).x + BrickW \div 2, Brick(b).y + BrickH \div 2>>, 14,
+           Palette[(b[2] % Len(Palette)) + 1], 160, 500) : b \in bricks \ bricks'},
+    IF lives' < lives THEN Shake(8, 300) ELSE <<>>
+  >>
+
 -----------------------------------------------------------------------------
 PadOnScreen  == pad \in 0..(W - PadW)
 BallOnScreen == ball.x \in 0..(W - Ball) /\ ball.y \in 0..H

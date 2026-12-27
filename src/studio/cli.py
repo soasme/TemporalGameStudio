@@ -6,10 +6,11 @@ import host
 import library
 
 from . import config
+from .effects import Stage
 from .errors import explain
 from .files import absolute, base, folder, keys_in, of_game, sources, stem, text
 from .game import KEYS, Game, RandomPlayer
-from .rules import Nothing, Screen, for_browser
+from .rules import EFFECTS, Nothing, Screen, for_browser
 from .values import StudioError, json, show
 
 VERSION = "0.2.0"
@@ -89,10 +90,11 @@ def sim(a):
     seed, ticks, runs = a["seed"] or 0, a["ticks"] or 1000, a["runs"] or 10
     game, player, screen = Game(a["game"], a["cfg"], seed), RandomPlayer(seed), Screen(Nothing(), folder(a["game"]))
     for n in range(runs):
+        stage = Stage(game.window["width"], game.window["height"])
         if n:
             game.start()
         for i in range(ticks + 1):
-            for cmd in game.draw():
+            for cmd in stage.resolve(game.draw(), i * 20):
                 try:
                     screen.run(cmd)
                 except StudioError as err:
@@ -102,7 +104,10 @@ def sim(a):
                 return 1
             if i < ticks and game.tick(**player()):
                 for cmd in game.sound():
-                    screen.run(cmd)
+                    if cmd[0] in EFFECTS:
+                        stage.add(cmd, i * 20)
+                    else:
+                        screen.run(cmd)
     print(f"ok: {runs} run(s) of {ticks} ticks, invariants: {', '.join(game.model.cfg['invariants']) or 'none'}")
 
 

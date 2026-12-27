@@ -31,7 +31,8 @@ try {
   document.body.style.setProperty("--shape", width / height);
   screen.size(width, height, title);
   const game = { name: info.name, files: info.files, model: info.model };
-  screen.paint((await spec.ask("load", { game })).frame);
+  let frame = (await spec.ask("load", { game })).frame;
+  screen.paint(frame);
   $("start").textContent = "Play";
   $("start").disabled = false;
 
@@ -40,8 +41,9 @@ try {
     try {
       const v = await spec.ask("tick", input.take());
       if (!v.still) {
-        screen.paint(v.frame);
-        playSounds(v.sound, info.assets);
+        frame = v.frame;
+        playSounds(screen.start(v.sound), info.assets);
+        screen.paint(frame);
         if (v.violated.length) throw new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`);
       }
     } catch (e) {
@@ -53,6 +55,7 @@ try {
     requestAnimationFrame(loop);
     owed = Math.min(owed + Math.min((now - last) / 1000, 0.1) * tps, 2);
     last = now;
+    if (screen.moving && $("note").hidden) try { screen.paint(frame); } catch (e) { stop(e); }
     if (playing && !busy && owed >= 0.98) { owed = Math.max(owed - 1, 0); tick(); }
   };
   requestAnimationFrame(loop);

@@ -75,6 +75,17 @@ def json(v):
     return str(v)
 
 
+def command(seq):
+    """A command, with the frames inside it, if it is one that holds some, as lists of commands."""
+    if seq[0] == "Smooth" and len(seq) == 4 and type(seq[2]) is int:
+        return [*seq[:3], flatten(seq[3])]
+    if seq[0] == "Animation" and len(seq) == 3 and type(seq[1]) is int and items(seq[2]) is not None:
+        return [*seq[:2], [flatten(f) for f in items(seq[2])]]
+    if seq[0] in ("Smooth", "Animation"):
+        raise StudioError(f"not a frame: {fmt(seq)}")
+    return seq
+
+
 def flatten(frame):
     """The commands in a frame: a command, a sequence of frames, or a set of frames."""
     out = []
@@ -83,7 +94,7 @@ def flatten(frame):
         seq = items(f)
         if seq is not None:
             if seq and type(seq[0]) is str:
-                out.append(seq)
+                out.append(command(seq))
             else:
                 for x in seq:
                     go(x)

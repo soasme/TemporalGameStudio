@@ -115,7 +115,7 @@ class Game:
             raise StudioError(*explain(str(err), None, sources(self.model.spec))) from None
 
     def sound(self):
-        """The sounds of the step just taken."""
+        """The sounds and effects of the step just taken."""
         return self.commands(self.step["studio"])
 
     def reload(self, state):

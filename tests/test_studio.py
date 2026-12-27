@@ -8,6 +8,7 @@ import engine
 import host
 
 from studio import cli, config
+from studio.effects import Stage
 from studio.errors import explain
 from studio.files import extends, keys_in, of_game
 from studio.game import KEYS, Dice, Game, RandomPlayer
@@ -274,6 +275,34 @@ def test_rules():
                         ("DrawText", "[a |-> TRUE]", 0, 0, 10, (255, 255, 255, 255)), ("EndMode2D",)]
     import raylib
     assert all(hasattr(raylib, name) for name in RULES if name not in SPECIAL) and all(s in RULES for s in SPECIAL)
+
+
+def test_effects():
+    g = Game(write("""VARIABLE n
+Init == n = 0
+Next == n' = n + 1
+Draw == <<Smooth("it", 100, {DrawRectangle(n * 100, 0, 10, 10, RED)}),
+          Animation(50, <<DrawPixel(1, 1, RED), <<>>, DrawPixel(2, 2, RED)>>)>>
+Sound == PlayTone(440, 10)
+Effects == <<Shake(5, 100), IF n' = 1 THEN Burst(<<50, 60>>, 7, GOLD, 100, 200) ELSE <<>>, Flash(WHITE, 100)>>
+"""), None, 1)
+    stage = Stage(200, 100)
+    assert stage.resolve(g.draw(), 0) == [["DrawRectangle", 0, 0, 10, 10, "red"], ["DrawPixel", 1, 1, "red"]]
+    g.tick()
+    assert [c[0] for c in g.sound()] == ["PlayTone", "Shake", "Burst", "Flash"]
+    # gliding: at the old place, then between, then there
+    seen = [[c[1:3] for c in stage.resolve(g.draw(), t) if c[0] == "DrawRectangle"] for t in (1000, 1050, 1100, 1200)]
+    assert seen == [[[0, 0]], [[50, 0]], [[100, 0]], [[100, 0]]], seen
+    assert stage.resolve(g.draw(), 1260)[1:] == [], "the empty frame of the animation"
+    for cmd in g.sound()[1:]:
+        stage.add(cmd, 2000)
+    assert len(stage.resolve(g.draw(), 2010)) == 1 + 7 + 1
+    assert any(stage.offset(2010 + i) != (0, 0) for i in range(5))
+    assert len(stage.resolve(g.draw(), 2190)) == 1 + 7
+    assert len(stage.resolve(g.draw(), 2400)) == 2 and stage.offset(2400) == (0, 0)
+    fails("takes 2 arguments", stage.add, ["Shake", 1], 0)
+    fails("not a colour", stage.add, ["Flash", "octarine", 1], 0)
+    fails("not a frame", flatten, ["Smooth", "it", "soon", []])
 
 
 def signatures(source, start):

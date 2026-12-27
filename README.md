@@ -144,6 +144,7 @@ A game is a module that `EXTENDS Studio` and defines:
 | `Draw` | a frame, from the current state |
 | `Window` | optional: a record with any of `title`, `width`, `height`, `fps`, and `tps`, the ticks per second (by default `fps`) |
 | `Sound` | optional: a frame of sound commands. It is an action, so it can compare `x` with `x'` |
+| `Effects` | optional: a frame of `Burst`, `Shake` and `Flash`, over a step like `Sound` |
 
 **Input.** Each is a set to quantify over.
 
@@ -211,6 +212,26 @@ the invariants are watched in the big one.
 - For a set that shrinks during play, begin with `{<<x, y>> : x \in A, y \in B}`,
   not `A \X B`. TLC keeps the latter as a formula, and `s' = s \ {x \in s : P(x)}`
   then costs twice as much at every step.
+
+### Seen, but no part of the state
+
+A particle is not worth a state. These are played by the clock on the wall, so
+a game has as many states with them as without:
+
+```tla
+Draw == <<
+    ClearBackground(BLACK),
+    Smooth("hero", 80, DrawCircle(x, y, 9, GOLD)),   \* glides there in 80 ms
+    Animation(120, <<Walk(1), Walk(2), Walk(3)>>)    \* each for 120 ms, for ever
+  >>
+
+Effects ==
+    IF lives' < lives THEN Shake(8, 300)
+    ELSE IF score' > score THEN Burst(<<x, y>>, 20, GOLD, 180, 500) ELSE <<>>
+```
+
+In a browser, `Shake` and `Flash` are left out for people who have asked their
+system for less motion.
 
 ## How it works
 

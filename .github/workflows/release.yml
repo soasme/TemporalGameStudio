@@ -4,7 +4,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-    branches: [release-dry-run]
   workflow_dispatch:
 permissions:
   contents: read

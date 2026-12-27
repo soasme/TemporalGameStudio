@@ -5,7 +5,7 @@
 
 import createManyan from "./vendor/manyan/manyan.mjs";
 import { explain } from "./errors.js";
-import { survey } from "./graph.js";
+import { levels, survey } from "./graph.js";
 
 const REGISTER = 7777777;
 const FORGET = 600, SLOW = 12, SOONEST = 8;   // see game.py
@@ -360,8 +360,9 @@ const ops = {
     throw new Error(errors(r.output));
   },
 
-  /** What is in the game, as `tstudio explore` says it; null if time runs out. */
-  async survey({ game: g, seconds = 0 }) {
+  /** What is in the game, as `tstudio explore` says it; null if time runs out. With `best`, and more than one start,
+      `levels` are that many of the starts that take longest to win, as `tstudio levels` has them. */
+  async survey({ game: g, seconds = 0, best = 0 }) {
     game = g;
     const won = defines(g.files, "Won") ? "Won" : "FALSE", { model } = g;
     const files = { ...g.files, "Survey.tla": `---- MODULE Survey ----
@@ -375,12 +376,18 @@ SurveyNext == ${model.next} /\\ studio' = ${won}${won === "Won" ? "'" : ""}
     if (r.status === 124 || r.status === 125) return null;
     if (r.status) throw new SpecError(errors(r.output) || `manyan stopped with exit status ${r.status}`);
     const s = survey(r.dump);
-    // The states of a way are text: have them as values.
-    const [first] = s.trap || s.end ? await load(g) : [];
-    for (const k of ["trap", "end"]) if (s[k]) s[k] = s[k].map((label) => {
-      const parts = label.split("\n/\\ ").map((p) => p.replace(/^\/\\ /, "")).filter((p) => !p.startsWith("studio = "));
-      return ask("eval", first.id, `[${parts.map((p) => p.replace(" = ", " |-> ")).join(", ")}]`);
-    });
+    const all = best && s.goals && s.starts > 1 ? levels(r.dump, best) : [], can = all.filter((l) => l.ticks >= 0);
+    // The states are text: have them as values.
+    const [first] = s.trap || s.end || can.length ? await load(g) : [];
+    const parts = (label) => label.split("\n/\\ ").map((p) => p.replace(/^\/\\ /, "")).filter((p) => !p.startsWith("studio = "));
+    const value = (label) => ask("eval", first.id, `[${parts(label).map((p) => p.replace(" = ", " |-> ")).join(", ")}]`);
+    for (const k of ["trap", "end"]) if (s[k]) s[k] = s[k].map(value);
+    if (can.length) {
+      const one = parts(all[0].start), differ = one.map(() => false);   // the variables that make one start another
+      for (const l of all) parts(l.start).forEach((p, i) => { if (p !== one[i]) differ[i] = true; });
+      s.levels = { won: can.length, least: can.at(-1).ticks, most: can[0].ticks,
+        best: can.slice(0, best).map((l) => ({ ...l, start: value(l.start), text: parts(l.start).filter((_, i) => differ[i]).join(", ") })) };
+    }
     return { ...s, wins: won === "Won" };
   },
 

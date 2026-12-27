@@ -115,6 +115,9 @@ With a jump of 4 nobody can reach the flag, however well they play, and 7 gives 
 *Traps* are the states from which it cannot be won any more, *ends* those where nothing can happen, and *breaks* is
 the invariant that some player can break. `--show score` adds what the score is, on average, after some random plays.
 
+The playground asks the same under *Check it*: open *Compare numbers*, choose one, and say from what to what. The table fills row by row, a tap on
+a value puts it into your game, and *Stop* keeps the rows that are there. It tries one number at a time, at most 20 values, and gives each of them up to three minutes.
+
 ## Levels that nobody drew
 
 A level is what `Init` begins with. Leave it open, and there are as many levels as you like:
@@ -138,6 +141,9 @@ Levels == <<
 
 What it prints is TLA+, to put into your spec. All six levels of [Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](../examples/Glide.tla)) were found like this,
 in half a minute. `--seed 2` looks at five thousand others.
+
+In the playground, *Find dead ends* does this too, where `Won` is defined and `Init` allows more than one start: under its answer are the five starts that
+take longest to win, each with a *Play* button that begins there.
 
 ## What to ask, and when
 

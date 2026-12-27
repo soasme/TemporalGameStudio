@@ -57,6 +57,12 @@ def test_pictures_written_as_rows():
     rl.calls.clear()
     Screen(rl).run(["DrawPixels", ["rr.w"], 10, 20, -2, {"#map": [["r", "red"], ["1", "gold"]]}])
     assert rl.calls == [("DrawRectangle", 14, 20, 4, 2, red)], "mirrored, in the same place"
+    rl.calls.clear()
+    for scale in (2, -2):
+        Screen(rl).run(["DrawPixels", ["rrw", "rrw", ".rr", "r"], 10, 20, scale, {"r": "red", "w": "white"}])
+    assert rl.calls == [("DrawRectangle", 10, 20, 4, 4, red), ("DrawRectangle", 14, 20, 2, 4, white), ("DrawRectangle", 12, 24, 4, 2, red), ("DrawRectangle", 10, 26, 2, 2, red),
+                        ("DrawRectangle", 12, 20, 4, 4, red), ("DrawRectangle", 10, 20, 2, 4, white), ("DrawRectangle", 10, 24, 4, 2, red), ("DrawRectangle", 10, 26, 2, 2, red)], \
+        "the same dots below each other are one rectangle, if they begin and end together"
     for rows, colors, wrong in (("rr", {"r": "red"}, "rows of dots"), (["r"], {"red": "red"}, "a colour for each letter"), (["r"], {"r": "rde"}, "not a colour")):
         try:
             Screen(rl).run(["DrawPixels", rows, 0, 0, 1, colors])

@@ -1,7 +1,6 @@
 // Drawing in space, as src/raylib.c does it: solids as shaded triangles, so that their sides can be told apart.
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const corner = ([x, y, z], w, h, l, i) => [x + (i & 1 ? w : -w) / 2, y + (i & 2 ? h : -h) / 2, z + (i & 4 ? l : -l) / 2];
 const FACES = [[4, 5, 7, 6], [1, 0, 2, 3], [5, 1, 3, 7], [0, 4, 6, 2], [6, 7, 3, 2], [0, 1, 5, 4]];
 const around = ([x, y, z], r, up, i, n) => { const t = 2 * Math.PI * i / n; return [x + r * Math.sin(t), y + up, z + r * Math.cos(t)]; };
@@ -9,26 +8,41 @@ const around = ([x, y, z], r, up, i, n) => { const t = 2 * Math.PI * i / n; retu
 /** The commands of space. `rl` is raylib, `texture` and `file` load what the game has. */
 export function makeSolids(rl, texture, bytes) {
   const { mod } = rl, room = mod._malloc(80), eye = mod._malloc(44);   // three points and a colour; a camera
-  const LINE = "DrawLine3D", TRIANGLE = "DrawTriangle3D";
   const native = (name, n) => mod.cwrap(name, "void", Array(n).fill("pointer"));
-  const triangle = native(TRIANGLE, 4), line = native(LINE, 3);
   const billboard = mod.cwrap("DrawBillboard", "void", ["pointer", "pointer", "pointer", "number", "pointer"]);
-  const put = (at, v) => v.forEach((x, i) => mod.setValue(at + 4 * i, x, "float"));
-  const paint = (at, c) => c.forEach((x, i) => mod.setValue(at + i, x, "i8"));
+  const put = (at, v) => v.forEach((x, i) => (mod.HEAPF32[(at >> 2) + i] = x));
+  const paint = (at, c) => c.forEach((x, i) => (mod.HEAPU8[at + i] = x));
   let turns = [];
   const placed = (v) => { const [x, y, z, at] = turns.at(-1); return add(add(add(at, x, v[0]), y, v[1]), z, v[2]); };
-  const face = (a, b, c, k) => {
-    [a, b, c] = [placed(a), placed(b), placed(c)];
-    const n = cross(add(b, a, -1), add(c, a, -1)), size = Math.hypot(...n);
-    if (!size) return;
-    const light = 0.72 + 0.28 * (n[0] * 0.35 + n[1] * 0.80 + n[2] * 0.49) / size;
-    put(room, a); put(room + 12, b); put(room + 24, c);
-    paint(room + 36, [k[0] * light, k[1] * light, k[2] * light, k[3]].map(Math.trunc));
-    triangle(room, room + 12, room + 24, room + 36);
+  // The corners of what is being drawn, where the turns put them. A game draws thousands of triangles in each frame, so
+  // from here on there are plain numbers in one place, and no arrays that have to be thrown away.
+  const P = new Float64Array(24);
+  const corners = (i, x, y, z) => {
+    const [a, b, c, at] = turns[turns.length - 1];
+    P[i] = at[0] + a[0] * x + b[0] * y + c[0] * z;
+    P[i + 1] = at[1] + a[1] * x + b[1] * y + c[1] * z;
+    P[i + 2] = at[2] + a[2] * x + b[2] * y + c[2] * z;
   };
-  const side = (a, b, c, d, k) => { face(a, b, c, k); face(a, c, d, k); };
-  const edge = (a, b, k) => { put(room, placed(a)); put(room + 12, placed(b)); paint(room + 36, k); line(room, room + 12, room + 36); };
-  const cube = (p, w, h, l, k) => { for (const f of FACES) side(...f.map((i) => corner(p, w, h, l, i)), k); };
+  /** The triangle of three corners, by where they are in P. */
+  const shaded = (a, b, c, k) => {
+    const ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2], cx = P[c], cy = P[c + 1], cz = P[c + 2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, size = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (!size) return;
+    const light = 0.72 + 0.28 * (nx * 0.35 + ny * 0.80 + nz * 0.49) / size, F = mod.HEAPF32, C = mod.HEAPU8, f = room >> 2;
+    F[f] = ax; F[f + 1] = ay; F[f + 2] = az; F[f + 3] = bx; F[f + 4] = by; F[f + 5] = bz; F[f + 6] = cx; F[f + 7] = cy; F[f + 8] = cz;
+    C[room + 36] = k[0] * light; C[room + 37] = k[1] * light; C[room + 38] = k[2] * light; C[room + 39] = k[3];
+    mod._DrawTriangle3D(room, room + 12, room + 24, room + 36);
+  };
+  const face = (a, b, c, k) => { corners(0, ...a); corners(3, ...b); corners(6, ...c); shaded(0, 3, 6, k); };
+  const quad = (k) => { shaded(0, 3, 6, k); shaded(0, 6, 9, k); };
+  const side = (a, b, c, d, k) => { corners(0, ...a); corners(3, ...b); corners(6, ...c); corners(9, ...d); quad(k); };
+  const edge = (a, b, k) => { put(room, placed(a)); put(room + 12, placed(b)); paint(room + 36, k); mod._DrawLine3D(room, room + 12, room + 36); };
+  const cube = ([x, y, z], w, h, l, k) => {
+    for (let i = 0; i < 8; i++) corners(3 * i, x + (i & 1 ? w : -w) / 2, y + (i & 2 ? h : -h) / 2, z + (i & 4 ? l : -l) / 2);
+    for (const [a, b, c, d] of FACES) { shaded(3 * a, 3 * b, 3 * c, k); shaded(3 * a, 3 * c, 3 * d, k); }
+  };
+  const SIXTEENTHS = Array.from({ length: 17 }, (_, i) => [Math.sin(2 * Math.PI * i / 16), Math.cos(2 * Math.PI * i / 16)]);
   const wires = (p, w, h, l, k) => {
     for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) edge(corner(p, w, h, l, i), corner(p, w, h, l, i | b), k);
   };
@@ -73,7 +87,14 @@ export function makeSolids(rl, texture, bytes) {
     DrawSphere(p, r, k) {
       for (let j = 0; j < 10; j++) {
         const u = Math.PI * j / 10, v = Math.PI * (j + 1) / 10, a = r * Math.sin(u), b = r * Math.sin(v), y = r * Math.cos(u), z = r * Math.cos(v);
-        for (let i = 0; i < 16; i++) side(around(p, b, z, i, 16), around(p, b, z, i + 1, 16), around(p, a, y, i + 1, 16), around(p, a, y, i, 16), k);
+        for (let i = 0; i < 16; i++) {
+          const [s, c] = SIXTEENTHS[i], [s2, c2] = SIXTEENTHS[i + 1];
+          corners(0, p[0] + b * s, p[1] + z, p[2] + b * c);
+          corners(3, p[0] + b * s2, p[1] + z, p[2] + b * c2);
+          corners(6, p[0] + a * s2, p[1] + y, p[2] + a * c2);
+          corners(9, p[0] + a * s, p[1] + y, p[2] + a * c);
+          quad(k);
+        }
       }
     },
     DrawCylinder(p, top, bottom, h, slices, k) {

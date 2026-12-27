@@ -1,0 +1,59 @@
+\* A search found the levels. The checker holds each to its fewest slides.
+test level 1
+  config Glide.cfg
+  start level = 1
+  can Won in Best[level]
+
+test level 2
+  config Glide.cfg
+  start level = 2
+  can Won in Best[level]
+
+test level 3
+  config Glide.cfg
+  start level = 3
+  can Won in Best[level]
+
+test level 4
+  config Glide.cfg
+  start level = 4
+  can Won in Best[level]
+
+test level 5
+  config Glide.cfg
+  start level = 5
+  can Won in Best[level]
+
+test level 6
+  config Glide.cfg
+  start level = 6
+  can Won in Best[level]
+
+test he goes on until something stops him
+  press down
+  expect man = <<1, 2>>
+  expect plays PlayToneEx("noise", 900, 300, 120, 40)
+  press right
+  expect man = <<4, 2>> /\ side = 1
+  press left
+  expect man = <<1, 2>> /\ side = -1
+  snapshot
+  press left
+  expect slides = 3
+
+test to the fish, and the next level
+  given man = <<6, 1>>
+  given slides = 3
+  press down
+  expect Won
+  press left
+  expect Won
+  press space
+  expect level = 2 /\ man = Home /\ slides = 0
+
+test a random board to look at
+  config Glide.search.cfg
+  expect level = 0 /\ Home \notin rocks /\ Fish \notin rocks
+
+test a monkey
+  play 300

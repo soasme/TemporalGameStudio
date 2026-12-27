@@ -182,6 +182,12 @@ class Game:
             found.trap, found.end = [way and [self.model.eval(self.step, record(s)) for s in way] for way in (found.trap, found.end)]
         return found
 
+    def levels(self, goal, seconds=0, workers=1, seed=0):
+        """(state, ticks to the soonest win or -1, how many states it leads to, how many of them are traps), for every start."""
+        found = self.model.levels(goal, seconds, workers, seed)
+        self.jump(self.state)
+        return found and [(self.model.eval(self.step, record(s)), *more) for s, *more in found]
+
     def starts(self):
         """Every state that Init allows, in order."""
         states = [s["state"] for s in self.model.load()]

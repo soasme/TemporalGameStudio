@@ -22,7 +22,7 @@ def test_window():
     p, q, r = [40, 40], [90, 60], {"x": 20, "y": 20, "width": 60, "height": 30}
     camera = {"offset": [0, 0], "target": [5, 5], "rotation": 10, "zoom": 150}
     of = {"i": 9, "f": 12, "%": 50, "c": red, "p": p, "r": r, "s": "hi", "m": camera, "v": [10, 20, 30], "q": [40, 50],
-          "M": {"position": [300, 300, 300], "target": [0, 0, 0], "up": [0, 1, 0], "fovy": 45, "projection": 0}}
+          "g": ["ab.", "bba"], "k": {"a": red, "b": [0, 0, 255]}, "M": {"position": [300, 300, 300], "target": [0, 0, 0], "up": [0, 1, 0], "fovy": 45, "projection": 0}}
     w.frame = [[n] + [of[k] for k in kinds] for n, kinds in RULES.items()
                if "t" not in kinds and "o" not in kinds and n != "ClearBackground"]
     w.frame = [["ClearBackground", "raywhite"]] + w.frame + [["DrawTriangle", [0, 0], [9, 0], [0, 9], red], ["DrawLineEx", p, q, 3, red]]

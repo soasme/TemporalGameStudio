@@ -115,12 +115,37 @@ With a jump of 4 nobody can reach the flag, however well they play, and 7 gives 
 *Traps* are the states from which it cannot be won any more, *ends* those where nothing can happen, and *breaks* is
 the invariant that some player can break. `--show score` adds what the score is, on average, after some random plays.
 
+## Levels that nobody drew
+
+A level is what `Init` begins with. Leave it open, and there are as many levels as you like:
+
+```
+EXTENDS Studio, Grid, Randomization
+Init == man = Home /\ rocks \in RandomSetOfSubsets(5000, 13, Cells(9, 7) \ {Home, Fish})
+```
+
+That is five thousand boards with some thirteen rocks each. Most of them are bad: many cannot be won, and most of the others are too easy. The checker
+plays each to the end, in every way there is, and picks:
+
+```sh
+$ tstudio levels --cfg Glide.search.cfg --within 8..12 --best 3 Glide.tla
+5,000 levels, and 2,237 can be won, in 2 to 16 ticks.
+252 of them in 8..12.
+
+Levels == <<
+    [rocks |-> {<<1, 6>>, <<1, 7>>, ...}],   \* 12 ticks, 22 states, 0% traps
+```
+
+What it prints is TLA+, to put into your spec. All six levels of [Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](../examples/Glide.tla)) were found like this,
+in half a minute. `--seed 2` looks at five thousand others.
+
 ## What to ask, and when
 
 | You wonder | Ask |
 |---|---|
 | Is this level possible? | `tstudio solve`, with `Won` defined |
 | Are all my levels? | `tstudio solve --each` |
+| Where do I get more of them? | `tstudio levels`, with an `Init` that leaves the level open |
 | Which number is right here? | `tstudio compare Game.tla Jump=4..7`, and `--show` for what a random player gets |
 | Is it too easy? | how long the shortest win is, and how many traps there are: `tstudio explore` |
 | Does this rule ever matter? | `explore` lists the `IF`s that only ever go one way |

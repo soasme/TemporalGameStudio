@@ -1,5 +1,14 @@
 [
   {
+   "name": "Glide",
+   "say": "Slide to the fish. A search made the levels.",
+   "keys": "Arrow keys to slide, space to go on",
+   "swipes": "Swipe on the picture to slide, and tap it to go on.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Go on"]],
+   "hint": true,
+   "win": {"cfg": "Glide.last.cfg", "label": "Watch the hardest level", "why": "Sixteen slides, and there is no shorter way. It is the longest among five thousand random boards."}
+  },
+  {
    "name": "Tumble",
    "say": "Roll the block to the hole. In space.",
    "keys": "Arrow keys to roll, space to go on",

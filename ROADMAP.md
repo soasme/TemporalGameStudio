@@ -35,7 +35,7 @@ apply), has a test, and is in the README.
 - [x] `tstudio explore`: how many states, how deep, which rules are never used,
       where players can get stuck
 - [x] Level checks: every level in a set can be won, and in how many moves
-- [ ] Level making: search for levels whose shortest solution has a given length
+- [x] Level making (`tstudio levels`): search for levels whose shortest solution has a given length
 - [x] Traces as tests: a recorded play that must stay possible
 
 ## 3. What games can be made of

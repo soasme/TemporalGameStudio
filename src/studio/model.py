@@ -129,7 +129,7 @@ class Model:
         from .game import KEYS
         try:
             self.build(starts, operator or "TRUE")
-            ir.search(folder(self.spec), 2, 1, "")
+            ir.search(folder(self.spec), 2, 1, "", 0)
             where = ir.where()
         except StudioError:
             where = None
@@ -231,7 +231,7 @@ class Model:
         The library holds one model, so whoever was playing has to load theirs again.
         """
         self.build(starts, goal, simple)
-        (status, states, _), out = ir.search(folder(self.spec), seconds, workers, "")
+        (status, states, _), out = ir.search(folder(self.spec), seconds, workers, "", 0)
         if status in (0, 12):
             return states
         if status in (124, 125):
@@ -240,15 +240,22 @@ class Model:
 
     def survey(self, starts, goal, seconds=0, workers=1):
         """What the graph of every state says, as a Survey; None if time ran out."""
+        return self.graph(starts, goal, seconds, workers, 0, lambda file: Survey(*graph.survey(file)))
+
+    def levels(self, goal, seconds=0, workers=1, seed=0):
+        """[(a start, as text, ticks to the soonest goal or -1, the states it leads to, the traps among them)]; None if time ran out."""
+        return self.graph(None, goal, seconds, workers, seed, graph.levels)
+
+    def graph(self, starts, goal, seconds, workers, seed, read):
         file = f"{host.tempdir()}/graph.dot"
         self.build(starts, goal, survey=True)
         try:
-            (status, _, _), out = ir.search(folder(self.spec), seconds, workers, file)
+            (status, _, _), out = ir.search(folder(self.spec), seconds, workers, file, seed)
             if status in (124, 125):
                 return None
             if status:
                 raise StudioError(errors(out) or f"manyan stopped with exit status {status}")
-            return Survey(*graph.survey(file))
+            return read(file)
         finally:
             if host.exists(file):
                 host.remove(file)

@@ -19,6 +19,7 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
   then says, for each, whether the game can be won, how soon, and how often a player gets stuck.
 - **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
+- **Let it find your levels.** Say what a level can be, and `tstudio levels` gives you those that can be won, as hard as you like.
 - **Hand it to anyone**: one command makes a program, or an HTML5 page that plays on phones.
 - 2D and 3D, sprites from files or drawn in the spec, cameras, sound, music, particles, gamepads and touch.
 
@@ -39,6 +40,11 @@ million triangles. When an idea outgrows it, the spec says exactly what the big 
 | [Play Tetris](https://temporalgamestudio.julin.ai/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://temporalgamestudio.julin.ai/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://temporalgamestudio.julin.ai/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
 | [![Cavern](docs/img/Cavern.gif)](https://temporalgamestudio.julin.ai/cavern/) | [![Delve](docs/img/Delve.gif)](https://temporalgamestudio.julin.ai/delve/) | [![Tumble](docs/img/Tumble.gif)](https://temporalgamestudio.julin.ai/tumble/) |
 | [Play Cavern](https://temporalgamestudio.julin.ai/cavern/) ([spec](examples/Cavern.tla)), a platformer whose every level the checker has finished | [Play Delve](https://temporalgamestudio.julin.ai/delve/) ([spec](examples/Delve.tla)), a dungeon to go down, turn by turn | [Play Tumble](https://temporalgamestudio.julin.ai/tumble/) ([spec](examples/Tumble.tla)), a puzzle in 3D |
+
+[![Glide](docs/img/Glide.gif)](https://temporalgamestudio.julin.ai/glide/)
+
+[Play Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](examples/Glide.tla)). Nobody drew its levels: `tstudio levels` looked at five thousand
+random boards, and this one takes the most slides. Its pictures are in the spec, too.
 
 ## The idea
 
@@ -91,6 +97,7 @@ tstudio run examples/Tetris.tla
 | `tstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
 | `tstudio explore Game.tla` | say how large a game is, where a player can get stuck, and which rules are never used |
 | `tstudio compare Game.tla Jump=1..4` | try other numbers, and say what each game would be like |
+| `tstudio levels Game.tla` | search what `Init` allows for the levels that take longest to win, or `--within 8..12` ticks |
 | `tstudio build Game.tla` | make a program that is the game |
 | `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |

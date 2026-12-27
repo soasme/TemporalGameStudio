@@ -58,7 +58,7 @@ FILMS = {"Pong": (pong, 4, 420, 3), "Snake": (snake, 5, 130, 1), "Breakout": (br
 # what `tstudio solve` found: its .cfg, keep every nth frame, and frames to rest at the end
 SOLVED = {"Sokoban": (None, 1, 6), "Cavern": ("Cavern.first.cfg", 1, 12),
           "Delve": ("Delve.first.cfg", 1, 4),
-          "Tumble": ("Tumble.last.cfg", 1, 4)}
+          "Tumble": ("Tumble.last.cfg", 1, 4), "Glide": ("Glide.last.cfg", 1, 4)}
 
 
 def main(name):
@@ -78,6 +78,12 @@ def main(name):
         window.clock = lambda: now
         frames = [*game.frames(states)]
         for i, frame in enumerate(frames + frames[-1:] * rest):
+            if name == "Glide":   # turn by turn: on the way, and there
+                now, window.frame = i, frame
+                window.paint()
+                for now in (i + 0.1, i + 0.5):
+                    shot()
+                continue
             now = i / game.window["tps"]
             window.frame = frame
             window.paint()

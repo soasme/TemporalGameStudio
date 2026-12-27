@@ -179,7 +179,51 @@ done:
     return answer;
 }
 
-static const Function functions[] = {{"survey", survey}};
+FUNCTION(levels) {   /* levels(file) -> [(start, ticks to the soonest goal or -1, states it leads to, how many of them are traps)] */
+    NEEDS(1);
+    STRING(path, 0);
+    FILE *f = fopen(path, "r");
+    if (!f) return spy_error(c, "OSError", path);
+    Graph g = {0};
+    read_graph(&g, f);
+    size_t *out = NULL, *in = NULL;
+    int32_t *to = NULL, *of = NULL, *queue = malloc(((size_t)g.n + 1) * sizeof *queue);
+    SPYValue *all = NULL;
+    if (g.failed || !queue || by_node(&g, 0, &out, &to) || by_node(&g, 1, &in, &of) || !(all = spy_list(c))) {
+        if (!all) spy_error(c, "MemoryError", "the graph of states");
+        goto done;
+    }
+    int32_t head = 0, tail = 0;
+    for (int32_t i = 0; i < g.n; i++)   /* depth is now how far the goal is */
+        if (g.nodes[i].goal) g.nodes[i].depth = 0, queue[tail++] = i;
+    while (head < tail) {
+        int32_t i = queue[head++];
+        for (size_t k = in[i]; k < in[i + 1]; k++)
+            if (g.nodes[of[k]].depth < 0) g.nodes[of[k]].depth = g.nodes[i].depth + 1, queue[tail++] = of[k];
+    }
+    for (int32_t s = 0; s < g.n; s++) {
+        if (!g.nodes[s].start) continue;
+        int32_t traps = 0;
+        head = tail = 0;
+        queue[tail++] = s, g.nodes[s].from = s;   /* from is the start that came here last */
+        while (head < tail) {
+            int32_t i = queue[head++];
+            traps += g.nodes[i].depth < 0;
+            for (size_t k = out[i]; k < out[i + 1]; k++)
+                if (g.nodes[to[k]].from != s) g.nodes[to[k]].from = s, queue[tail++] = to[k];
+        }
+        SPYValue *parts[] = {label(c, &g, f, s), spy_int(c, g.nodes[s].depth), spy_int(c, tail), spy_int(c, traps)};
+        SPYValue *one = parts[0] ? spy_tuple(c, 4, parts) : NULL;
+        for (int i = 0; i < 4; i++) spy_release(parts[i]);
+        if (append_owned(c, all, one)) { spy_release(all), all = NULL; break; }
+    }
+done:
+    free(g.nodes), free(g.edges), free(g.slots), free(out), free(to), free(in), free(of), free(queue);
+    fclose(f);
+    return all;
+}
+
+static const Function functions[] = {{"survey", survey}, {"levels", levels}};
 SPY_MODULE int spy_init_graph(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, NULL, 0);
 }

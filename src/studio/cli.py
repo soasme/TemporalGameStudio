@@ -304,6 +304,37 @@ def compare(a):
     host.remove(here)
 
 
+def levels(a):
+    """search all that Init allows for the levels that take longest to win, or as long as you say"""
+    cfg, seconds = a["cfg"] or stem(a["game"]) + ".cfg", a["seconds"] or 0
+    game = Game(a["game"], cfg if host.exists(cfg) else None)
+    if not a["goal"] and not game.model.defines("Won"):
+        raise StudioError(f"{game.model.name} does not say what winning is: define  Won == ...")
+    low, high = 0, 1 << 30
+    if a["within"]:
+        ticks = spread(a["within"], "--within " + a["within"])
+        low, high = min(ticks), max(ticks)
+    found = game.levels(a["goal"] or "Won", seconds, a["workers"] or host.cpus(), a["seed"] or 0)
+    if found is None:
+        print(f"There are too many states to see in {seconds} seconds. Let Init allow fewer levels, or smaller ones.")
+        return 1
+    won = [x for x in found if x[1] >= 0]
+    print_(f"{len(found):,} levels, and {len(won):,} can be won" + (f", in {min([x[1] for x in won])} to {max([x[1] for x in won])} ticks." if won else "."))
+    fit = sorted([x for x in won if low <= x[1] <= high], key=lambda x: (-x[1], -x[3] * 1000 // x[2]))
+    if a["within"]:
+        print_(f"{len(fit):,} of them in {a['within']}.")
+    if not fit:
+        return 1
+    first = found[0][0]
+    differ = [k for k in first if any(s[k] != first[k] for s, *_ in found)] or list(first)
+    print_("\nLevels == <<")
+    best = fit[:a["best"] or 5]
+    for i, (state, ticks, states, traps) in enumerate(best):
+        print_("    [" + ", ".join([f"{k} |-> {fmt(state[k])}" for k in differ]) + "]" + ("," if i < len(best) - 1 else "")
+               + f"   \\* {ticks} ticks, {states:,} states, {100 * traps // states}% traps")
+    print_("  >>")
+
+
 def spread(values, change):
     """The numbers that  1..4  or  2,3,5  says."""
     out = []
@@ -526,6 +557,7 @@ OPTIONS = {   # name -> (kind, help)
     "--goal": ("EXPR", "what to reach, instead of Won"),
     "--coverage": ("", "say which IFs of the spec the tests take only one way"),
     "--template": ("NAME", "what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story"),
+    "--within": ("A..B", "only levels whose shortest win takes this many ticks"), "--best": ("N", "how many to show (5)"),
     "--show": ("EXPR", "also this expression, on average at the end of random plays"),
     "--each": ("", "from every start by itself, such as each level"),
     "--replay": ("", "show what is found, as a game"),
@@ -539,6 +571,7 @@ COMMANDS = {   # name -> (function, arguments, options)
     "test": (test, ["game"], ["--only", "--update", "--coverage", "--seconds", "--workers"]),
     "solve": (solve, ["game"], ["--each", "--replay", "--play", "--seconds", "--workers", "--tps", "--cfg"]),
     "explore": (explore, ["game"], ["--goal", "--seconds", "--workers", "--cfg"]),
+    "levels": (levels, ["game"], ["--within", "--best", "--seed", "--goal", "--seconds", "--workers", "--cfg"]),
     "compare": (compare, ["game", "changes..."], ["--show", "--runs", "--ticks", "--seed", "--seconds", "--workers", "--cfg"]),
     "build": (build, ["game"], ["--html", "-o"]),
     "replay": (replay, ["game", "trace"], ["--tps", "--cfg"]),

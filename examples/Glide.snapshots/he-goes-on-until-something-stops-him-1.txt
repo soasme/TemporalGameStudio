@@ -1,0 +1,80 @@
+<<"ClearBackground", <<24, 28, 48>>>>
+<<"DrawRectangle", 0, 0, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 0, 60, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 0, 120, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 0, 180, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 0, 240, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 0, 300, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 0, 360, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 60, 0, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 60, 60, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 60, 120, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 60, 180, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 60, 240, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 60, 300, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 60, 360, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 120, 0, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 120, 60, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 120, 120, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 120, 180, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 120, 240, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 120, 300, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 120, 360, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 180, 0, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 180, 60, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 180, 120, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 180, 180, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 180, 240, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 180, 300, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 180, 360, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 240, 0, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 240, 60, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 240, 120, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 240, 180, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 240, 240, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 240, 300, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 240, 360, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 300, 0, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 300, 60, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 300, 120, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 300, 180, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 300, 240, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 300, 300, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 300, 360, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 360, 0, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 360, 60, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 360, 120, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 360, 180, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 360, 240, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 360, 300, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 360, 360, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 420, 0, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 420, 60, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 420, 120, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 420, 180, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 420, 240, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 420, 300, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 420, 360, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 480, 0, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 480, 60, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 480, 120, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 480, 180, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 480, 240, 60, 60, <<206, 232, 246>>>>
+<<"DrawRectangle", 480, 300, 60, 60, <<196, 225, 242>>>>
+<<"DrawRectangle", 480, 360, 60, 60, <<206, 232, 246>>>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 5, 125, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 65, 365, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 125, 305, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 185, 185, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 245, 65, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 245, 185, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 305, 245, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 305, 365, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 365, 125, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 365, 185, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 425, 5, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "....gggg..", "..gglllgg.", ".gglllgggg", ".gllgggggg", "ggggggggdg", "gggggggddg", "ggggdddddg", ".gggddddd.", "..........">>, 485, 185, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"DrawPixels", <<"..........", "..........", "b...bbbb..", "bb.bbbbbb.", ".bbbbbbwbb", ".bbbbbbbbb", "bb.bbbbbb.", "b...bbbb..", "..........", "..........">>, 305, 185, 5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>
+<<"Smooth", <<"man", 1>>, 200, <<<<"DrawPixels", <<"...kkkk...", "..kkkkkk..", "..kkwkwk..", "..kkkkoo..", ".kkkwwwk..", "kkkwwwwkk.", "kkkwwwwkk.", "k.kwwwwk.k", "..kwwwwk..", "...oo.oo..">>, 5, 65, -5, [w |-> "white", l |-> <<160, 176, 206>>, d |-> <<76, 88, 124>>, k |-> <<24, 28, 48>>, o |-> "orange", b |-> <<250, 120, 90>>, g |-> <<110, 126, 160>>]>>>>>>
+<<"DrawText", "level 1", 12, 431, 20, "white">>
+<<"DrawText", "slides 3  of 4", 300, 431, 20, "gold">>

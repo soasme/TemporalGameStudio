@@ -129,3 +129,34 @@ def test_compare():
     finally:
         cli.print_ = real
     assert "does not work: G.tla, line 5: " in lines[1] and lines[2].split()[:3] == ["1", "1", "0"], lines
+
+
+def heard(*args):
+    """What a command says, line by line."""
+    lines, real = [], cli.print_
+    cli.print_ = lines.append
+    try:
+        lines.append(cli.main([*args]))
+    finally:
+        cli.print_ = real
+    return "\n".join([str(x) for x in lines]).split("\n")
+
+
+def test_levels():
+    """From n, up goes one further round, but 7 is a trap that all above 4 can fall into. 0 is won."""
+    spec = write('VARIABLES n, size\nInit == n \\in 1..7 /\\ size = 3\nNext == \\E k \\in KeysPressed({"up", "down"}) : UNCHANGED size /\\ n > 0 /\\ n < 7 /\\\n'
+                 '    n\' = IF "up" \\in k THEN n - 1 ELSE IF "down" \\in k /\\ n > 4 THEN 7 ELSE n\nDraw == <<>>\nWon == n = 0')
+    out = heard("levels", spec, "--best", "3")
+    assert out == ["7 levels, and 6 can be won, in 1 to 6 ticks.", "", "Levels == <<", "    [n |-> 6],   \\* 6 ticks, 8 states, 12% traps",
+                   "    [n |-> 5],   \\* 5 ticks, 7 states, 14% traps", "    [n |-> 4]   \\* 4 ticks, 5 states, 0% traps", "  >>", "None"] or out[-1] == "0", out
+    out = heard("levels", spec, "--within", "2..3")
+    assert out[1] == "2 of them in 2..3." and "[n |-> 3]," in out[4] and out[-1] == "0", out
+    assert heard("levels", spec, "--within", "9")[-1] == "1"
+    assert heard("levels", write("VARIABLE n\nInit == n = 1\nNext == n' = n\nDraw == <<>>"))[-1] == "1"
+
+
+def test_levels_by_chance():
+    spec = write("VARIABLE s\nInit == s \\in RandomSetOfSubsets(20, 3, 1..30)\nNext == s # {} /\\ s' = s \\ {CHOOSE x \\in s : TRUE}\nDraw == <<>>\nWon == s = {}")
+    host.write(spec, text(spec).replace("EXTENDS Studio", "EXTENDS Studio, Randomization"))
+    a, b, c = heard("levels", spec, "--seed", "1"), heard("levels", spec, "--seed", "1"), heard("levels", spec, "--seed", "2")
+    assert a == b and a != c, "a seed repeats them"

@@ -372,10 +372,11 @@ FUNCTION(check) {   /* check(spec, cfg, workers) -> (exit status, [state], [viol
 
 static int check_model(const ManyanOptions *o) { return manyan_check_ir(ir, o); }
 
-/* search(folder, seconds, workers, file): check the model built. ((status, states, violated), what it printed)
+/* search(folder, seconds, workers, file, seed): check the model built. ((status, states, violated), what it printed)
    With a file, not "", the graph of the states goes there. */
 FUNCTION(search) {
-    NEEDS(4);
+    NEEDS(5);
+    INT(seed, 4);   /* of random sets, in a spec that makes its levels */
     STRING(dump, 3);
     STRING(folder, 0);
     INT(seconds, 1);
@@ -383,7 +384,7 @@ FUNCTION(search) {
     char option[4200];
     const char *properties[] = {library_option(folder, option, sizeof option), NULL};
     ManyanResult r = {0};
-    ManyanOptions o = {.properties = properties, .workers = (int)workers, .timeout = (double)seconds, .no_te_spec = 1, .result = &r,
+    ManyanOptions o = {.properties = properties, .workers = (int)workers, .timeout = (double)seconds, .no_te_spec = 1, .result = &r, .seed = seed, .seed_given = seed != 0,
                        .dump = *dump ? dump : NULL};
     int status;
     char *text = printed(check_model, &o, &status);

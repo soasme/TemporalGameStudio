@@ -93,6 +93,24 @@ Say what is in a game: how large it is, where a player can get stuck, and what n
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
+## tstudio levels
+
+```sh
+tstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+```
+
+Search all that Init allows for the levels that take longest to win, or as long as you say.
+
+| Option | |
+|-|-|
+| `--within A..B` | only levels whose shortest win takes this many ticks |
+| `--best N` | how many to show (5) |
+| `--seed N` | make the dice repeatable |
+| `--goal EXPR` | what to reach, instead of Won |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
 ## tstudio compare
 
 ```sh

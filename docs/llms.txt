@@ -33,6 +33,12 @@ INVARIANTS InTheOpen NeverTwo
 VIEW Seen                              \* the module has: Seen == <<x, y, over>>, without the score
 ```
 
+## Before you invent a trick
+
+There are 272 recipes, each a whole small game: https://temporalgamestudio.julin.ai/recipes/recipes.json lists them with what they are also called
+(coyote time, hit stop, fog of war, deck, hexagons, pathfinding), and `/recipes/coyote-time.tla` is the source of one. They use `EXTENDS Kit`, which
+has pictures and helpers (DrawHero, DrawThing, Approach, EaseOut, Say) for a first version that is not all boxes.
+
 ## Mistakes that are easily made
 
 - Every way through Next must say what becomes of every variable: `x' = ...` or `UNCHANGED x`. Look at each branch of each IF, CASE and \/.
@@ -47,7 +53,7 @@ VIEW Seen                              \* the module has: Seen == <<x, y, over>>
 - For a game that waits for the player, `\E taps \in KeysPressed(K) : \E k \in taps : Step(k)` is right: without a key there is no step.
 - Two parts of a \/ that are both possible are dice. If it was not meant, exclude one: `\/ ~over /\ Play \/ over /\ Again`.
 - What the keys give is a set, never a key: `"up" \in keys`, not `keys = "up"`.
-- DrawText takes a text or a number. To join them: `"score " \o ToString(score)`.
+- DrawText takes a text, a number, or several with a space between: `<<"score", score>>`. To join without one: `"x" \o ToString(n)`.
 - Draw, Sound, Effects and Music are values. `IF hit THEN DrawText(...) ELSE <<>>`: nothing is <<>>, never FALSE.
 - Sound and Effects are about the tick just taken, and so may use both x and x'. Draw may not use x'.
 - What is later in Draw lies on top. Begin with ClearBackground.
@@ -343,6 +349,46 @@ EXTENDS Studio brings the integers, sequences, finite sets, and all of this. Gri
 - `Move(rec, velocity, solids)`: Both: sideways, then up or down, so that it slides along walls and floors.
 - `Overlaps(rec, solids)`: Is it in one of them?
 - `OnFloor(rec, solids)`: Does it stand on one of them?
+
+### Feel in whole numbers (EXTENDS Kit)
+
+- `Axis(keys, less, more)`: -1, 0 or 1: which of two keys is held.
+- `One(condition)`: 1 if a condition holds, and 0 if not: to count with, or to multiply by.
+- `Approach(value, goal, by)`: From value towards a goal, by no more than `by`.
+- `Sin(degrees)`: The sine of an angle in degrees, in thousandths.
+- `Cos(degrees)`: The cosine, in thousandths.
+- `Polar(from, degrees, far)`: The point that is `far` from another, in a direction in degrees: 0 is to the right, and 90 down.
+- `Sqrt(n)`: The square root of a whole number, rounded down.
+- `Distance(a, b)`: How far one point is from another.
+- `StepTo(from, to, length)`: A step of a length from one point towards another, and no further than there.
+- `EaseOut(a, b, t, n)`: The way from a to b at time t of n, quick at first: for what arrives.
+- `EaseIn(a, b, t, n)`: The same, slow at first: for what leaves.
+- `EaseBoth(a, b, t, n)`: The same, slow at both ends: for a camera, and all that goes from place to place.
+- `EaseBack(a, b, t, n)`: The same, a little too far and back: for what celebrates.
+- `Scatter(n)`: A number from 0 to 99 that looks like chance, and is always the same for the same n: for scenery.
+
+### Pictures to begin with (EXTENDS Kit)
+
+- `Paint`: The colours of the pictures, by letter.
+- `Things`: Pictures of things, by name.
+- `DrawThing(name, x, y, scale)`: One of the Things, with its middle at x, y, and each dot `scale` pixels wide; below 0 it looks to the left.
+- `DrawShape(name, x, y, scale, color)`: The same all in one colour: a shadow, a flash, or a thing not yet found.
+- `DrawHero(x, y, side, pose)`: The hero of the recipes, 36 pixels high, with the feet at x, y. The side is 1 or -1, and the pose "stand", "run1", "run2", "jump" or "hurt".
+- `DrawHeroShape(x, y, side, pose, color)`: The hero all in one colour.
+- `Man(x, y)`: The rectangle that a hero is, for Move and the like, by its top left corner.
+- `DrawMan(man, side, v)`: The hero in such a rectangle, in the pose that goes with falling at a speed of v, or with walking.
+
+### Scenery and gauges (EXTENDS Kit)
+
+- `Meadow`: A day in the hills.
+- `Night`: The same place at night.
+- `Room`: The inside of somewhere.
+- `Field`: A floor seen from above.
+- `Space`: Outer space.
+- `DrawSolids(solids)`: Ground to stand on, for each of some rectangles.
+- `DrawBar(x, y, width, height, value, most, color)`: A gauge that is value out of most full.
+- `DrawHearts(x, y, value, most)`: So many hearts, out of so many.
+- `Say(text)`: A line of text at the top, that can be read on any ground.
 
 Colours: LIGHTGRAY, GRAY, DARKGRAY, YELLOW, GOLD, ORANGE, PINK, RED, MAROON, GREEN, LIME, DARKGREEN, SKYBLUE, BLUE, DARKBLUE, PURPLE, VIOLET, DARKPURPLE, BEIGE, BROWN, DARKBROWN, WHITE, BLACK, BLANK, MAGENTA, RAYWHITE, or <<r, g, b>> or <<r, g, b, a>> from 0 to 255.
 

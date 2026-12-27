@@ -31,7 +31,7 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     if (!Number.isInteger(v)) throw new Error(`expected an integer, got ${JSON.stringify(v)}`);
     return v;
   };
-  const text = (v) => (typeof v === "string" ? v : JSON.stringify(v));
+  const text = (v) => (typeof v === "string" ? v : Array.isArray(v) ? v.map(text).join(" ") : JSON.stringify(v));   // several things, one after the other
   // Structs are reused, as each one is allocated in raylib's memory.
   const pool = { p: [0, 1, 2].map(() => new rl.Vector2()), r: [0, 1].map(() => new rl.Rectangle()), m: [new rl.Camera2D()] };
   const fields = (v, names, kind) => {

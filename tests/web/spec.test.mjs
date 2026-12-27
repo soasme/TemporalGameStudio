@@ -100,7 +100,7 @@ test("mistakes say where", async () => {
 
 // The numbers of states are TLC's.
 const STATES = { pong: 4900, snake: 33667, life: 1024, tetris: 14331, sokoban: 52590, breakout: 97583 };
-const slugs = readdirSync(new URL("../../site/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !["vendor", "fonts", "img", "docs", "new"].includes(d.name)).map((d) => d.name);
+const slugs = readdirSync(new URL("../../site/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !["vendor", "fonts", "img", "docs", "new", "recipes"].includes(d.name)).map((d) => d.name);
 
 for (const slug of slugs) test(`${slug} plays 200 ticks`, async () => {
   const g = info(slug);

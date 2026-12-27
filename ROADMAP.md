@@ -24,6 +24,7 @@ apply), has a test, and is in the README.
 - [x] Error messages that quote the line of the spec and point at the word
 - [x] A [tutorial](docs/tutorial.md): from an empty file to a checked game in a quarter of an hour
 - [x] A [reference](docs/reference.md), with a picture or an example for every operator
+- [x] **[Recipes](https://temporalgamestudio.julin.ai/recipes/)**: 272 tricks and mechanics to play, turn and take apart, and `Kit`, pictures to begin with
 - [x] **Tests of games**: `tstudio test`, with plays, dice that fall as told, snapshots,
       questions to the checker, and coverage
 - [ ] Releases with ready-made executables, for Windows as well

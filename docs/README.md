@@ -9,7 +9,8 @@ Begin here:
 While you write:
 
 - [Writing a game](guide.md): input, frames, levels, walls, cameras, 3D, sprites, music, effects.
-- [Recipes](recipes.md): timers, enemies, menus, scores: small pieces that run.
+- [272 recipes](https://temporalgamestudio.julin.ai/recipes/): what makes a game feel good, and whole mechanics, each to be played.
+- [Small pieces](recipes.md): timers, enemies, menus, scores.
 - [With an assistant](assistant.md): what to give an AI, and what to ask of it.
 - [TLA⁺ for game makers](tla.md): the language, by what you want to say.
 - [Reference](reference.md): every command and function, with a picture or an example of nearly every one.

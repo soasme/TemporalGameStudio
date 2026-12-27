@@ -1,5 +1,15 @@
 # Changes
 
+## Not released yet
+
+- [272 recipes](https://temporalgamestudio.julin.ai/recipes/) in 17 chapters: what makes a game feel good, and whole mechanics. Each is a small game to play, with its
+  numbers to turn. 72 have a switch for with and without, and 41 make a claim that the checker tries to break. The idea of such a catalogue is from
+  [Second Nature](https://github.com/threepointone/second-nature) by Sunil Pai.
+- `Kit`, a fourth module: pictures of a hero, foes and things, backdrops, easing, angles and other small helpers, so that a first version has something to look at.
+- `DrawText(<<"score", n>>, ...)` puts several things after one another, with a space between.
+- `Reachable` of Grid no longer runs out of memory in a wide open space.
+- On a phone, keys that are single letters get their buttons also where they are defined elsewhere, as in `Keys == {"z", "x"}`.
+
 ## 0.1.0 (27 December 2026)
 
 The first release. A game is one TLA⁺ module: a state, what a tick may do, and a picture that is a value. raylib draws it, and

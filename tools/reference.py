@@ -2,11 +2,12 @@
 from studio import cli, harness
 from studio.files import text
 
-MODULES = ("Studio", "Grid", "Physics")
+MODULES = ("Studio", "Grid", "Physics", "Kit")
 #: a heading for each section of a module, by how its comment begins
 HEADINGS = {"Input.": "Input", "raylib's structures": "Structures and colours", "Drawing.": "Drawing", "In space.": "Drawing in space", "Sound.": "Sound", "Music.": "Music",
             "What is seen,": "Effects and animation", "raymath,": "Numbers and vectors", "Collisions.": "Collisions",
-            "Cells, and": "Cells and levels", "Between cells": "Between cells and pixels", "Moving,": "Moving among solids"}
+            "Cells, and": "Cells and levels", "Between cells": "Between cells and pixels", "Moving,": "Moving among solids",
+            "Sums that": "Feel in whole numbers", "Pictures, written": "Pictures to begin with", "Scenery,": "Scenery and gauges"}
 
 
 def operators(source):

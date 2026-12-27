@@ -17,6 +17,8 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
   There are no scenes, components or callbacks to learn, and undo, recording, replay and tests come with it.
 - **Turn the numbers while you play**: sliders in the browser, F8 on your computer. `tstudio compare Game.tla Jump=4..7`
   then says, for each, whether the game can be won, how soon, and how often a player gets stuck.
+- **Make it feel good.** [272 recipes](https://temporalgamestudio.julin.ai/recipes/), each a small game in the browser: hit stop, coyote time, drift, parry,
+  inventories, mazes, hexagons, dice. Many have a switch that takes the trick away again, so that your hands can compare.
 - **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
 - **Let it find your levels.** Say what a level can be, and `tstudio levels` gives you those that can be won, as hard as you like.
@@ -200,7 +202,8 @@ does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 | [Tutorial](docs/tutorial.md) | from nothing to a checked game, in a quarter of an hour |
 | [Writing a game](docs/guide.md) | input, frames, levels, walls, cameras, sprites, effects |
 | [Templates](docs/templates.md) | a game to start from for each kind: how it works, and changes to try |
-| [Recipes](docs/recipes.md) | timers, enemies, menus, cameras, scores: small pieces that run |
+| [272 recipes](https://temporalgamestudio.julin.ai/recipes/) | from coyote time to a deck of cards, each a small game to play and take apart ([as text](recipes/README.md)) |
+| [Small pieces](docs/recipes.md) | timers, enemies, menus, cameras, scores |
 | [TLA⁺ for game makers](docs/tla.md) | the language, by what you want to say |
 | [Reference](docs/reference.md) | every command and function, nearly all with a picture or an example |
 | [Testing](docs/testing.md) | tests of a game, that can ask whether a level can be finished |

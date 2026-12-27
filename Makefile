@@ -134,6 +134,11 @@ pictures: bin/tstudio
 	$(SPYC) $(ROOTS) -I tools -o $(B)/pictures tools/pictures.py $(MODULES) $(LINK)
 	$(B)/pictures
 # A picture of each starting game, for the site.
+# A picture of each recipe, or of those of one chapter: make covers ONLY=11
+covers: bin/tstudio
+	$(SPYC) $(ROOTS) -I tools -o $(B)/covers.bin tools/covers.py $(MODULES) $(LINK)
+	for c in $(or $(ONLY),$(patsubst recipes/%.md,%,$(wildcard recipes/*.md))); do $(B)/covers.bin $$c || exit 1; done   # GLFW does not open hundreds of windows in one go
+
 templates: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/templates tools/templates.py $(MODULES) $(LINK)
 	$(B)/templates
@@ -162,5 +167,5 @@ clean:
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test test-native test-web test-browser bench bench-browser pictures templates film clean distclean
+.PHONY: all install site deploy test test-native test-web test-browser bench bench-browser pictures covers templates film clean distclean
 .DELETE_ON_ERROR:

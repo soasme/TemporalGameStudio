@@ -1,6 +1,6 @@
 ------------------------------ MODULE Examples ------------------------------
 (* What the reference says the functions give, for the checker to confirm.  *)
-EXTENDS Studio, Grid, Physics
+EXTENDS Studio, Grid, Physics, Kit
 
 VARIABLE done
 Init == done = FALSE
@@ -54,4 +54,32 @@ ASSUME MoveY(Rectangle(0, 0, 10, 10), 50, {}) = Rectangle(0, 50, 10, 10)
 ASSUME Move(Rectangle(0, 0, 10, 10), <<5, 9>>, {Rectangle(0, 12, 99, 9)}) = Rectangle(5, 2, 10, 10)
 ASSUME Overlaps(Rectangle(0, 0, 10, 10), {Rectangle(5, 5, 9, 9)}) = TRUE
 ASSUME OnFloor(Rectangle(0, 0, 10, 10), {Rectangle(0, 10, 99, 9)}) = TRUE
+ASSUME Axis({"left"}, "left", "right") = -1
+ASSUME One(3 > 2) = 1
+ASSUME Approach(10, 0, 3) = 7
+ASSUME Approach(1, 0, 3) = 0
+ASSUME Sin(30) = 500
+ASSUME Cos(180) = -1000
+ASSUME Polar(<<100, 100>>, 90, 50) = <<100, 150>>
+ASSUME Sqrt(17) = 4
+ASSUME Distance(<<0, 0>>, <<3, 4>>) = 5
+ASSUME StepTo(<<0, 0>>, <<30, 40>>, 10) = <<6, 8>>
+ASSUME StepTo(<<0, 0>>, <<3, 4>>, 10) = <<3, 4>>
+ASSUME EaseOut(0, 100, 1, 4) = 43
+ASSUME EaseOut(0, 100, 2, 4) = 75
+ASSUME EaseOut(0, 100, 3, 4) = 93
+ASSUME EaseOut(0, 100, 4, 4) = 100
+ASSUME EaseIn(0, 100, 1, 4) = 6
+ASSUME EaseIn(0, 100, 2, 4) = 25
+ASSUME EaseIn(0, 100, 3, 4) = 56
+ASSUME EaseIn(0, 100, 4, 4) = 100
+ASSUME EaseBoth(0, 100, 1, 4) = 12
+ASSUME EaseBoth(0, 100, 2, 4) = 50
+ASSUME EaseBoth(0, 100, 3, 4) = 87
+ASSUME EaseBoth(0, 100, 4, 4) = 100
+ASSUME EaseBack(0, 100, 4, 4) = 100
+ASSUME Scatter(1) = 9
+ASSUME Scatter(2) = 27
+ASSUME Scatter(3) = 67
+ASSUME Paint["w"] = WHITE
 =============================================================================

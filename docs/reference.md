@@ -21,6 +21,9 @@ the tests run.
 - [Cells and levels](#cells-and-levels) (Grid): [Cells](#cells), [CellsWith](#cellswith), [Toward](#toward), [Beside](#beside), [Around](#around), [Steps](#steps), [Reachable](#reachable)
 - [Between cells and pixels](#between-cells-and-pixels) (Grid): [CellRec](#cellrec), [CellAt](#cellat), [CellsUnder](#cellsunder), [DrawTiles](#drawtiles)
 - [Moving among solids](#moving-among-solids) (Physics): [MoveX](#movex), [MoveY](#movey), [Move](#move), [Overlaps](#overlaps), [OnFloor](#onfloor)
+- [Feel in whole numbers](#feel-in-whole-numbers) (Kit): [Axis](#axis), [One](#one), [Approach](#approach), [Sin](#sin), [Cos](#cos), [Polar](#polar), [Sqrt](#sqrt), [Distance](#distance), [StepTo](#stepto), [EaseOut](#easeout), [EaseIn](#easein), [EaseBoth](#easeboth), [EaseBack](#easeback), [Scatter](#scatter)
+- [Pictures to begin with](#pictures-to-begin-with) (Kit): [Paint](#paint), [Things](#things), [DrawThing](#drawthing), [DrawShape](#drawshape), [DrawHero](#drawhero), [DrawHeroShape](#drawheroshape), [Man](#man), [DrawMan](#drawman)
+- [Scenery and gauges](#scenery-and-gauges) (Kit): [Meadow](#meadow), [Night](#night), [Room](#room), [Field](#field), [Space](#space), [DrawSolids](#drawsolids), [DrawBar](#drawbar), [DrawHearts](#drawhearts), [Say](#say)
 
 ## Input
 
@@ -135,7 +138,7 @@ Define Draw as a frame, which is one of
 - a sequence of frames, drawn in order
 - a set of frames, drawn in no particular order
 A texture is the name of a picture's file, beside the spec. The text of
-DrawText may be any value. What raylib puts between a Begin and an End
+DrawText may be any value: DrawText(&lt;&lt;"score", n>>, ...) is score 7. What raylib puts between a Begin and an End
 is here a frame within a frame.
 
 ### ClearBackground
@@ -799,7 +802,7 @@ Turn3D(origin, axis, degrees, frame)
 A frame turned about a line through `origin` that goes along `axis`. In a Smooth it rolls. Not of raylib.
 
 ```tla
-Space(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE)))
+InSpace(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE)))
 ```
 
 ![Turn3D](api/Turn3D.png)
@@ -813,7 +816,7 @@ DrawLine3D(startPos, endPos, color)
 A line.
 
 ```tla
-Space(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED))
+InSpace(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED))
 ```
 
 ![DrawLine3D](api/DrawLine3D.png)
@@ -827,7 +830,7 @@ DrawTriangle3D(v1, v2, v3, color)
 A triangle, which can be seen from both sides.
 
 ```tla
-Space(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET))
+InSpace(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET))
 ```
 
 ![DrawTriangle3D](api/DrawTriangle3D.png)
@@ -841,7 +844,7 @@ DrawPlane(centerPos, size, color)
 A piece of ground, by its middle. It can be seen from above.
 
 ```tla
-Space(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME))
+InSpace(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME))
 ```
 
 ![DrawPlane](api/DrawPlane.png)
@@ -855,7 +858,7 @@ DrawCube(position, width, height, length, color)
 A box, by its middle: width goes along x, height along y, and length along z.
 
 ```tla
-Space(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED))
+InSpace(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED))
 ```
 
 ![DrawCube](api/DrawCube.png)
@@ -869,7 +872,7 @@ DrawCubeV(position, size, color)
 The same, with the size as a point.
 
 ```tla
-Space(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE))
+InSpace(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE))
 ```
 
 ![DrawCubeV](api/DrawCubeV.png)
@@ -883,7 +886,7 @@ DrawCubeWires(position, width, height, length, color)
 The edges of a box.
 
 ```tla
-Space(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON))
+InSpace(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON))
 ```
 
 ![DrawCubeWires](api/DrawCubeWires.png)
@@ -897,7 +900,7 @@ DrawCubeWiresV(position, size, color)
 The same, with the size as a point.
 
 ```tla
-Space(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE))
+InSpace(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE))
 ```
 
 ![DrawCubeWiresV](api/DrawCubeWiresV.png)
@@ -911,7 +914,7 @@ DrawSphere(centerPos, radius, color)
 A ball.
 
 ```tla
-Space(DrawSphere(<<0, 70, 0>>, 70, GOLD))
+InSpace(DrawSphere(<<0, 70, 0>>, 70, GOLD))
 ```
 
 ![DrawSphere](api/DrawSphere.png)
@@ -925,7 +928,7 @@ DrawCylinder(position, radiusTop, radiusBottom, height, slices, color)
 A cylinder that stands on `position`. With a radiusTop of 0 it is a cone, and with 4 slices a pyramid.
 
 ```tla
-Space(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>)
+InSpace(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>)
 ```
 
 ![DrawCylinder](api/DrawCylinder.png)
@@ -953,7 +956,7 @@ DrawBillboard(camera, texture, position, scale, tint)
 A picture that stands in space, and always faces the camera.
 
 ```tla
-Space(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE))
+InSpace(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE))
 ```
 
 ![DrawBillboard](api/DrawBillboard.png)
@@ -967,7 +970,7 @@ DrawModel(model, position, scale, tint)
 The name of a model's file, beside the spec: .glb, .gltf, .obj, .iqm, .vox or .m3d. Models are not shaded.
 
 ```tla
-Space(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN))
+InSpace(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN))
 ```
 
 ![DrawModel](api/DrawModel.png)
@@ -981,7 +984,7 @@ DrawModelEx(model, position, rotationAxis, rotationAngle, scale, tint)
 A model turned about an axis, and larger or smaller along each.
 
 ```tla
-Space(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME))
+InSpace(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME))
 ```
 
 ![DrawModelEx](api/DrawModelEx.png)
@@ -1572,3 +1575,438 @@ Does it stand on one of them?
 ```tla
 OnFloor(Rectangle(0, 0, 10, 10), {Rectangle(0, 10, 99, 9)})   \* TRUE
 ```
+
+## Feel in whole numbers
+
+`EXTENDS Studio, Kit`
+
+Sums that games need, in whole numbers.
+
+### Axis
+
+```tla
+Axis(keys, less, more)
+```
+
+-1, 0 or 1: which of two keys is held.
+
+```tla
+Axis({"left"}, "left", "right")   \* -1
+```
+
+### One
+
+```tla
+One(condition)
+```
+
+1 if a condition holds, and 0 if not: to count with, or to multiply by.
+
+```tla
+One(3 > 2)   \* 1
+```
+
+### Approach
+
+```tla
+Approach(value, goal, by)
+```
+
+From value towards a goal, by no more than `by`.
+
+```tla
+Approach(10, 0, 3)   \* 7
+Approach(1, 0, 3)   \* 0
+```
+
+### Sin
+
+```tla
+Sin(degrees)
+```
+
+The sine of an angle in degrees, in thousandths.
+
+```tla
+Sin(30)   \* 500
+```
+
+### Cos
+
+```tla
+Cos(degrees)
+```
+
+The cosine, in thousandths.
+
+```tla
+Cos(180)   \* -1000
+```
+
+### Polar
+
+```tla
+Polar(from, degrees, far)
+```
+
+The point that is `far` from another, in a direction in degrees: 0 is to the right, and 90 down.
+
+```tla
+Polar(<<100, 100>>, 90, 50)   \* <<100, 150>>
+```
+
+### Sqrt
+
+```tla
+Sqrt(n)
+```
+
+The square root of a whole number, rounded down.
+
+```tla
+Sqrt(17)   \* 4
+```
+
+### Distance
+
+```tla
+Distance(a, b)
+```
+
+How far one point is from another.
+
+```tla
+Distance(<<0, 0>>, <<3, 4>>)   \* 5
+```
+
+### StepTo
+
+```tla
+StepTo(from, to, length)
+```
+
+A step of a length from one point towards another, and no further than there.
+
+```tla
+StepTo(<<0, 0>>, <<30, 40>>, 10)   \* <<6, 8>>
+StepTo(<<0, 0>>, <<3, 4>>, 10)   \* <<3, 4>>
+```
+
+### EaseOut
+
+```tla
+EaseOut(a, b, t, n)
+```
+
+The way from a to b at time t of n, quick at first: for what arrives.
+
+```tla
+EaseOut(0, 100, 1, 4)   \* 43
+EaseOut(0, 100, 2, 4)   \* 75
+EaseOut(0, 100, 3, 4)   \* 93
+EaseOut(0, 100, 4, 4)   \* 100
+```
+
+### EaseIn
+
+```tla
+EaseIn(a, b, t, n)
+```
+
+The same, slow at first: for what leaves.
+
+```tla
+EaseIn(0, 100, 1, 4)   \* 6
+EaseIn(0, 100, 2, 4)   \* 25
+EaseIn(0, 100, 3, 4)   \* 56
+EaseIn(0, 100, 4, 4)   \* 100
+```
+
+### EaseBoth
+
+```tla
+EaseBoth(a, b, t, n)
+```
+
+The same, slow at both ends: for a camera, and all that goes from place to place.
+
+```tla
+EaseBoth(0, 100, 1, 4)   \* 12
+EaseBoth(0, 100, 2, 4)   \* 50
+EaseBoth(0, 100, 3, 4)   \* 87
+EaseBoth(0, 100, 4, 4)   \* 100
+```
+
+### EaseBack
+
+```tla
+EaseBack(a, b, t, n)
+```
+
+The same, a little too far and back: for what celebrates.
+
+```tla
+EaseBack(0, 100, 4, 4)   \* 100
+```
+
+### Scatter
+
+```tla
+Scatter(n)
+```
+
+A number from 0 to 99 that looks like chance, and is always the same for the same n: for scenery.
+
+```tla
+Scatter(1)   \* 9
+Scatter(2)   \* 27
+Scatter(3)   \* 67
+```
+
+## Pictures to begin with
+
+`EXTENDS Studio, Kit`
+
+Pictures, written as rows. Each letter is a colour of Paint.
+
+### Paint
+
+```tla
+Paint
+```
+
+The colours of the pictures, by letter.
+
+```tla
+Paint["w"]   \* WHITE
+```
+
+### Things
+
+```tla
+Things
+```
+
+Pictures of things, by name.
+
+```tla
+[i \in 1..28 |-> DrawThing(<<"coin", "gem", "heart", "hollow", "star", "key", "potion", "bomb", "chest", "opened", "crate", "skull", "flag", "tree", "bush", "torch", "slime", "bat", "brute", "ghost", "turret", "sword", "shield", "arrow", "door", "ship", "car", "fish">>[i], 14 + 28 * ((i - 1) % 7), 14 + 24 * ((i - 1) \div 7), 2)]
+```
+
+![Things](api/Things.png)
+
+### DrawThing
+
+```tla
+DrawThing(name, x, y, scale)
+```
+
+One of the Things, with its middle at x, y, and each dot `scale` pixels wide; below 0 it looks to the left.
+
+```tla
+<<DrawThing("bat", 60, 50, 6), DrawThing("car", 145, 50, -5)>>
+```
+
+![DrawThing](api/DrawThing.png)
+
+### DrawShape
+
+```tla
+DrawShape(name, x, y, scale, color)
+```
+
+The same all in one colour: a shadow, a flash, or a thing not yet found.
+
+```tla
+<<DrawShape("brute", 60, 50, 6, DARKBLUE), DrawShape("key", 145, 50, 5, ORANGE)>>
+```
+
+![DrawShape](api/DrawShape.png)
+
+### DrawHero
+
+```tla
+DrawHero(x, y, side, pose)
+```
+
+The hero of the recipes, 36 pixels high, with the feet at x, y. The side is 1 or -1, and the pose "stand", "run1", "run2", "jump" or "hurt".
+
+```tla
+[i \in 1..5 |-> DrawHero(37 * i - 10, 68, IF i = 5 THEN -1 ELSE 1, <<"stand", "run1", "run2", "jump", "hurt">>[i])]
+```
+
+![DrawHero](api/DrawHero.png)
+
+### DrawHeroShape
+
+```tla
+DrawHeroShape(x, y, side, pose, color)
+```
+
+The hero all in one colour.
+
+```tla
+<<DrawHeroShape(90, 68, 1, "run1", LIGHTGRAY), DrawHero(110, 68, 1, "run1")>>
+```
+
+![DrawHeroShape](api/DrawHeroShape.png)
+
+### Man
+
+```tla
+Man(x, y)
+```
+
+The rectangle that a hero is, for Move and the like, by its top left corner.
+
+```tla
+DrawRectangleRec(Man(88, 33), BLUE)
+```
+
+![Man](api/Man.png)
+
+### DrawMan
+
+```tla
+DrawMan(man, side, v)
+```
+
+The hero in such a rectangle, in the pose that goes with falling at a speed of v, or with walking.
+
+```tla
+<<DrawMan(Man(50, 33), 1, 0), DrawMan(Man(120, 33), -1, 5), DrawRectangleLines(120, 33, 24, 34, RED)>>
+```
+
+![DrawMan](api/DrawMan.png)
+
+## Scenery and gauges
+
+`EXTENDS Studio, Kit`
+
+Scenery, for a window of 640 by 360, and what is on the screen.
+
+### Meadow
+
+```tla
+Meadow
+```
+
+A day in the hills.
+
+```tla
+Small(Meadow)
+```
+
+![Meadow](api/Meadow.png)
+
+### Night
+
+```tla
+Night
+```
+
+The same place at night.
+
+```tla
+Small(Night)
+```
+
+![Night](api/Night.png)
+
+### Room
+
+```tla
+Room
+```
+
+The inside of somewhere.
+
+```tla
+Small(Room)
+```
+
+![Room](api/Room.png)
+
+### Field
+
+```tla
+Field
+```
+
+A floor seen from above.
+
+```tla
+Small(Field)
+```
+
+![Field](api/Field.png)
+
+### Space
+
+```tla
+Space
+```
+
+Outer space.
+
+```tla
+Small(Space)
+```
+
+![Space](api/Space.png)
+
+### DrawSolids
+
+```tla
+DrawSolids(solids)
+```
+
+Ground to stand on, for each of some rectangles.
+
+```tla
+DrawSolids({Rectangle(0, 70, 200, 30), Rectangle(120, 35, 50, 12)})
+```
+
+![DrawSolids](api/DrawSolids.png)
+
+### DrawBar
+
+```tla
+DrawBar(x, y, width, height, value, most, color)
+```
+
+A gauge that is value out of most full.
+
+```tla
+DrawBar(20, 42, 160, 16, 60, 100, RED)
+```
+
+![DrawBar](api/DrawBar.png)
+
+### DrawHearts
+
+```tla
+DrawHearts(x, y, value, most)
+```
+
+So many hearts, out of so many.
+
+```tla
+DrawHearts(40, 40, 3, 4)
+```
+
+![DrawHearts](api/DrawHearts.png)
+
+### Say
+
+```tla
+Say(text)
+```
+
+A line of text at the top, that can be read on any ground.
+
+```tla
+Small(<<Meadow, Say("jump over the bomb")>>)
+```
+
+![Say](api/Say.png)

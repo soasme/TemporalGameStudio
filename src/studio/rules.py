@@ -71,6 +71,9 @@ def point(v):
 
 
 def text(v):
+    """Words as they are, several things one after the other, and other values as TLA+ writes them."""
+    if type(v) is list:
+        return " ".join([text(x) for x in v])
     return v if type(v) is str else fmt(v)
 
 

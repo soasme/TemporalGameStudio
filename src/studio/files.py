@@ -84,8 +84,23 @@ def letters(source):
             out.add(parts[i])
     for ask in ("KeysDown(", "KeysPressed("):
         for part in source.split(ask)[1:]:
-            out |= {x for x in part.partition(")")[0].split('"')[1::2] if len(x) == 1}
+            asked = part.partition(")")[0]
+            out |= {x for x in asked.split('"')[1::2] if len(x) == 1}
+            for name in "".join([c if c.isalnum() or c == "_" else " " for c in asked]).split():
+                out |= named(source, name)
     return out
+
+
+def named(source, name):
+    """The letters among the strings and the fields of what is defined as this name: Keys == {"a", "d"}, or Way == [a |-> ..., d |-> ...]."""
+    _, found, rest = ("\n" + source).partition(f"\n{name} ==")
+    if not found:
+        return set()
+    lines = rest.split("\n")
+    end = next((i for i, line in enumerate(lines) if i and line[:1] not in (" ", "]", "}")), len(lines))
+    text = "\n".join(lines[:end])
+    fields = [part.split("[")[-1].split(",")[-1].strip() for part in text.split("|->")[:-1]]
+    return {x for x in [*text.split('"')[1::2], *fields] if len(x) == 1}
 
 
 def keys_in(texts, keys):

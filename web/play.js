@@ -10,6 +10,8 @@ import { mute, playMusic, playSounds, unlockSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
+if (info.library) Object.assign(info.files, await (await fetch(new URL("./library.json", import.meta.url))).json());   // the same for all recipes, so kept apart
+if (info.library) info.touch = keysOf(info.files[`${info.name}.tla`], info.keyNames);
 const canvas = $("canvas"), spec = $("spec"), note = $("note");
 
 const newSpec = () => new Spec(new URL("./spec.js", import.meta.url));
@@ -100,7 +102,7 @@ async function tick() {
     show(v);
     playSounds(screen.start(v.sound), info.assets);
     store.note(v);
-    if (v.violated.length) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
+    if (v.violated.length && !without()) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
   } catch (e) {
     if (from === live) fault(e);
   } finally {
@@ -202,7 +204,7 @@ async function enter(keep, g) {
   rewound = false;
   past = [];
   say("");
-  if (cfg) input.pad(keysOf(spec.value, info.keyNames));
+  if (cfg || info.library) input.pad(keysOf(spec.value, info.keyNames));
   knobs();
   try {
     const v = await live.ask("load", { game: g ?? game(), keep, saved: store.saved });
@@ -229,7 +231,7 @@ const PATIENCE = 4000;   // milliseconds for a game to load with a number, befor
 let known = "";
 
 function knobs() {
-  const all = texts().flatMap((text) => text.find(text.get()).map((n, i) => ({ text, i, n })));
+  const all = texts().flatMap((text) => text.find(text.get()).map((n, i) => ({ text, i, n }))).filter(({ n }) => !SWITCH || n.name !== "With");
   const names = all.map(({ n }) => n.name).join();
   $("tune").hidden = !all.length;
   const fresh = names !== known;
@@ -250,8 +252,25 @@ function knobs() {
     if (fresh || n.value < +slide.min || n.value > +slide.max) [slide.min, slide.max] = [min, max];
     slide.value = value.textContent = n.value;
   });
+  switched();
   asking();
 }
+
+/** The switch of a recipe: With == 1 or 0 in the spec. */
+const SWITCH = $("with") && [$("without"), $("with")];
+const without = () => SWITCH?.[0].getAttribute("aria-pressed") === "true";   // then a claim may well break, and one goes on to feel it
+function switched() {
+  const now = SWITCH && texts()[0].find(spec.value).find((n) => n.name === "With")?.value;
+  SWITCH?.forEach((b, i) => { b.setAttribute("aria-pressed", now === i); b.disabled = now === undefined; });
+}
+SWITCH?.forEach((b, i) => (b.onclick = async () => {
+  const text = texts()[0], k = text.find(spec.value).findIndex((n) => n.name === "With");
+  if (k < 0) return;
+  SWITCH.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  await turn(text, k, i);
+  switched();
+  if ($("start").hidden) canvas.focus({ preventScroll: true });   // the arrows play again
+}));
 
 let turning = false, wanted = null;
 /** Write a number, and go on playing with it. */
@@ -369,6 +388,10 @@ if (cfg) for (const [id, page, title] of [["share", "", "A game to change"], ["s
   if (!page) history.replaceState(null, "", `${location.pathname}#${hash}`);
   button.textContent = (await handOver(new URL(`${page || location.pathname}#${hash}`, location.href).href, title)) || label;
   setTimeout(() => (button.textContent = label), 2500);
+};
+if ($("onward")) $("onward").onclick = async () => {   // to the playground, with this recipe as the game
+  const source = spec.value.replace(/^(-+ MODULE )\w+/m, "$1Mygame");
+  location.href = new URL(`../../new/#${await pack([source, info.files[CFG], ""])}`, location.href).href;
 };
 spec.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("apply").click(); }

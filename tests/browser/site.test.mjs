@@ -57,7 +57,7 @@ test("the front page, the games and the rest say what they are when a link is se
       if (p !== "play/" && !(image.startsWith("https://temporalgamestudio.julin.ai/") && (await fetch(new URL(image).pathname)).ok)) out.push(`${p}: ${image}`);
     }
     return out;
-  }, ["", "new/", "play/", "docs/", "docs/tutorial/", ...GAMES.map((g) => g + "/")]);
+  }, ["", "new/", "play/", "docs/", "docs/tutorial/", "recipes/", "recipes/parry/", ...GAMES.map((g) => g + "/")]);
   assert.deepEqual(bad, []);
   assert.ok(await page.locator("a.cta[href='/new/']").count());
 });

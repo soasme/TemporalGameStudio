@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{count}} recipes for games that feel good · Temporal Game Studio</title>
+<meta name="description" content="{{say}}">
+{{preview}}
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="book">
+<header class="top">
+  <div class="wide bar">
+    <a href="../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Site"><a href="../new/">Your own game</a> <a href="../docs/">Documentation</a></nav>
+  </div>
+  <div class="wide opening">
+    <h1>{{count}} recipes for games that feel good</h1>
+    <p class="lede">Each one is a small game that you can play here. In {{switches}} of them a switch takes the trick away again, so your hands can tell you what it does. Every number can be turned, every line can be changed, and {{claims}} make a claim that the checker tries to break.</p>
+    <div class="seek">
+      <input id="seek" type="search" autocomplete="off" placeholder="coyote time, screen shake, inventory" aria-label="Find a recipe">
+      <button id="any">Any one</button>
+    </div>
+  </div>
+</header>
+<nav class="wide chapters" aria-label="Chapters">
+{{chapters}}
+</nav>
+<main class="wide">
+<p id="none" class="none" role="status" hidden>Nothing has that name. Try one word of it, or <a href="../new/">write it yourself</a>.</p>
+{{sections}}
+</main>
+<footer class="wide">
+  <p>The idea of a catalogue of feel, with each trick shown with and without, is from <a href="https://secondnature.sunilpai.dev">Second Nature</a> by Sunil Pai, which has 139 of them and is well worth reading. The words, the games and the rules here are our own.</p>
+  <p>For a program or an assistant: <a href="recipes.json">recipes.json</a> lists all of them, and <code>recipes/coyote-time.tla</code> is the source of one. The text is <a href="https://github.com/soasme/TemporalGameStudio/tree/main/recipes">on GitHub</a>, where you can add yours.</p>
+</footer>
+<script type="module" src="../seek.js"></script>
+</body>
+</html>

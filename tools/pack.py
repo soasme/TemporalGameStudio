@@ -79,7 +79,7 @@ def player():
 
 
 if sys.argv[1] == "library":
-    print(f"MODULES = {({f'{m}.tla': text(f'src/{m}.tla') for m in ('Studio', 'Grid', 'Physics')})!r}")
+    print(f"MODULES = {({f'{m}.tla': text(f'src/{m}.tla') for m in ('Studio', 'Grid', 'Physics', 'Kit')})!r}")
     # The files of each starting game, by its name: see `tstudio new --template`.
     starts = {}
     for f in sorted([a.rpartition("/")[2] for a in sys.argv[2:]]):

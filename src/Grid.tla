@@ -28,9 +28,9 @@ Steps(from, to) == Abs(to[1] - from[1]) + Abs(to[2] - from[2])
 
 \* The cells that can be walked to from some cells without leaving `open`.
 RECURSIVE Reachable(_, _)
-Reachable(from, open) ==
-    LET more == (from \cup UNION {Beside(cell) : cell \in from}) \cap open
-    IN  IF more \subseteq from THEN from ELSE Reachable(from \cup more, open)
+Reachable(from, open) ==   \* `f` and `more` are values, each worked out once, where a LET would be worked out again at every use
+    UNION {UNION {IF more \subseteq f THEN f ELSE Reachable(f \cup more, open) :
+                  more \in {(f \cup UNION {Beside(cell) : cell \in f}) \cap open}} : f \in {from}}
 
 -----------------------------------------------------------------------------
 (* Between cells and pixels.                                               *)

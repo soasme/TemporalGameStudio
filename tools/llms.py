@@ -37,6 +37,12 @@ INVARIANTS InTheOpen NeverTwo
 VIEW Seen                              \\* the module has: Seen == <<x, y, over>>, without the score
 ```
 
+## Before you invent a trick
+
+There are 272 recipes, each a whole small game: https://temporalgamestudio.julin.ai/recipes/recipes.json lists them with what they are also called
+(coyote time, hit stop, fog of war, deck, hexagons, pathfinding), and `/recipes/coyote-time.tla` is the source of one. They use `EXTENDS Kit`, which
+has pictures and helpers (DrawHero, DrawThing, Approach, EaseOut, Say) for a first version that is not all boxes.
+
 ## Mistakes that are easily made
 
 - Every way through Next must say what becomes of every variable: `x' = ...` or `UNCHANGED x`. Look at each branch of each IF, CASE and \\/.
@@ -51,7 +57,7 @@ VIEW Seen                              \\* the module has: Seen == <<x, y, over>
 - For a game that waits for the player, `\\E taps \\in KeysPressed(K) : \\E k \\in taps : Step(k)` is right: without a key there is no step.
 - Two parts of a \\/ that are both possible are dice. If it was not meant, exclude one: `\\/ ~over /\\ Play \\/ over /\\ Again`.
 - What the keys give is a set, never a key: `"up" \\in keys`, not `keys = "up"`.
-- DrawText takes a text or a number. To join them: `"score " \\o ToString(score)`.
+- DrawText takes a text, a number, or several with a space between: `<<"score", score>>`. To join without one: `"x" \\o ToString(n)`.
 - Draw, Sound, Effects and Music are values. `IF hit THEN DrawText(...) ELSE <<>>`: nothing is <<>>, never FALSE.
 - Sound and Effects are about the tick just taken, and so may use both x and x'. Draw may not use x'.
 - What is later in Draw lies on top. Begin with ClearBackground.

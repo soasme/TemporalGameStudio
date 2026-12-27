@@ -5,7 +5,7 @@
 (*                                                                         *)
 (*     make pictures     draws docs/api/*.png, and docs/reference.md       *)
 (***************************************************************************)
-EXTENDS Studio, Grid
+EXTENDS Kit
 
 VARIABLE done
 Init   == done = FALSE
@@ -15,7 +15,9 @@ Draw   == ClearBackground(RAYWHITE)
 
 \* What looks at the pictures of space.
 Eye == Camera3D(<<300, 260, 400>>, <<0, 40, 0>>, <<0, 1, 0>>, 40, CAMERA_PERSPECTIVE)
-Space(frame) == Mode3D(Eye, <<DrawGrid(6, 100), frame>>)
+InSpace(frame) == Mode3D(Eye, <<DrawGrid(6, 100), frame>>)
+\* Scenery is for a window of 640 by 360.
+Small(frame) == Mode2D(Camera2D(<<0, 0>>, <<0, 0>>, 0, 31), frame)
 
 Pictures == [
     ClearBackground |-> ClearBackground(SKYBLUE),
@@ -67,18 +69,34 @@ Pictures == [
                       << DrawGrid(6, 100), DrawCube(<<-80, 50, 0>>, 100, 100, 100, RED), DrawSphere(<<80, 50, 0>>, 50, GOLD) >>),
     SmoothMode3D |-> SmoothMode3D("eye", 200, Camera3D(<<0, 500, 1>>, <<0, 0, 0>>, <<0, 1, 0>>, 400, CAMERA_ORTHOGRAPHIC),
                                   << DrawGrid(6, 100), DrawCube(<<0, 50, 0>>, 100, 100, 100, RED) >>),
-    Turn3D |-> Space(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE))),
-    DrawLine3D |-> Space(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED)),
-    DrawTriangle3D |-> Space(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET)),
-    DrawPlane |-> Space(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME)),
-    DrawCube |-> Space(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED)),
-    DrawCubeV |-> Space(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE)),
-    DrawCubeWires |-> Space(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON)),
-    DrawCubeWiresV |-> Space(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE)),
-    DrawSphere |-> Space(DrawSphere(<<0, 70, 0>>, 70, GOLD)),
-    DrawCylinder |-> Space(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>),
+    Turn3D |-> InSpace(Turn3D(<<0, 0, 0>>, <<0, 0, 1>>, 30, DrawCube(<<0, 60, 0>>, 80, 120, 80, ORANGE))),
+    DrawLine3D |-> InSpace(DrawLine3D(<<-200, 0, 0>>, <<150, 150, 0>>, RED)),
+    DrawTriangle3D |-> InSpace(DrawTriangle3D(<<-100, 0, 0>>, <<100, 0, 0>>, <<0, 150, -50>>, VIOLET)),
+    DrawPlane |-> InSpace(DrawPlane(<<0, 0, 0>>, <<300, 200>>, LIME)),
+    DrawCube |-> InSpace(DrawCube(<<0, 50, 0>>, 150, 100, 100, RED)),
+    DrawCubeV |-> InSpace(DrawCubeV(<<0, 50, 0>>, <<100, 100, 150>>, BLUE)),
+    DrawCubeWires |-> InSpace(DrawCubeWires(<<0, 50, 0>>, 150, 100, 100, MAROON)),
+    DrawCubeWiresV |-> InSpace(DrawCubeWiresV(<<0, 50, 0>>, <<100, 100, 150>>, DARKBLUE)),
+    DrawSphere |-> InSpace(DrawSphere(<<0, 70, 0>>, 70, GOLD)),
+    DrawCylinder |-> InSpace(<< DrawCylinder(<<-90, 0, 0>>, 40, 40, 100, 16, SKYBLUE), DrawCylinder(<<80, 0, 0>>, 0, 60, 120, 16, PURPLE) >>),
     DrawGrid |-> Mode3D(Eye, DrawGrid(6, 100)),
-    DrawBillboard |-> Space(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE)),
-    DrawModel |-> Space(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN)),
-    DrawModelEx |-> Space(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME)) ]
+    DrawBillboard |-> InSpace(DrawBillboard(Eye, "slime.png", <<0, 60, 0>>, 80, WHITE)),
+    DrawModel |-> InSpace(DrawModel("tree.obj", <<0, 0, 0>>, 100, GREEN)),
+    DrawModelEx |-> InSpace(DrawModelEx("tree.obj", <<0, 0, 0>>, <<0, 1, 0>>, 45, <<100, 60, 100>>, LIME)),
+    Things |-> [i \in 1..28 |-> DrawThing(<<"coin", "gem", "heart", "hollow", "star", "key", "potion", "bomb", "chest", "opened", "crate", "skull", "flag", "tree", "bush", "torch", "slime", "bat", "brute", "ghost", "turret", "sword", "shield", "arrow", "door", "ship", "car", "fish">>[i], 14 + 28 * ((i - 1) % 7), 14 + 24 * ((i - 1) \div 7), 2)],
+    DrawThing |-> <<DrawThing("bat", 60, 50, 6), DrawThing("car", 145, 50, -5)>>,
+    DrawShape |-> <<DrawShape("brute", 60, 50, 6, DARKBLUE), DrawShape("key", 145, 50, 5, ORANGE)>>,
+    DrawHero |-> [i \in 1..5 |-> DrawHero(37 * i - 10, 68, IF i = 5 THEN -1 ELSE 1, <<"stand", "run1", "run2", "jump", "hurt">>[i])],
+    DrawHeroShape |-> <<DrawHeroShape(90, 68, 1, "run1", LIGHTGRAY), DrawHero(110, 68, 1, "run1")>>,
+    DrawMan |-> <<DrawMan(Man(50, 33), 1, 0), DrawMan(Man(120, 33), -1, 5), DrawRectangleLines(120, 33, 24, 34, RED)>>,
+    Man |-> DrawRectangleRec(Man(88, 33), BLUE),
+    Meadow |-> Small(Meadow),
+    Night |-> Small(Night),
+    Room |-> Small(Room),
+    Field |-> Small(Field),
+    Space |-> Small(Space),
+    DrawSolids |-> DrawSolids({Rectangle(0, 70, 200, 30), Rectangle(120, 35, 50, 12)}),
+    DrawBar |-> DrawBar(20, 42, 160, 16, 60, 100, RED),
+    DrawHearts |-> DrawHearts(40, 40, 3, 4),
+    Say |-> Small(<<Meadow, Say("jump over the bomb")>>) ]
 =============================================================================

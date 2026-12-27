@@ -1,6 +1,7 @@
-# Recipes
+# Small pieces
 
-Small pieces that run. Each is the inside of a game: paste it between `EXTENDS Studio` and `====`, in the
+For how a game feels, and for whole mechanics, there are [272 recipes to play](https://temporalgamestudio.julin.ai/recipes/).
+Here are the plain pieces that games are put together from. Each is the inside of a game: paste it between `EXTENDS Studio` and `====`, in the
 [playground](https://temporalgamestudio.julin.ai/new/) or in a file of your own, and play it. Then take the part you need.
 The tests of the studio play every one of them.
 

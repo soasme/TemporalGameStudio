@@ -60,7 +60,7 @@ MAGENTA    == "magenta"     RAYWHITE   == "raywhite"
      - a sequence of frames, drawn in order
      - a set of frames, drawn in no particular order
    A texture is the name of a picture's file, beside the spec. The text of
-   DrawText may be any value. What raylib puts between a Begin and an End
+   DrawText may be any value: DrawText(<<"score", n>>, ...) is score 7. What raylib puts between a Begin and an End
    is here a frame within a frame.                                         *)
 
 \* Fill the window. Every frame begins with this.

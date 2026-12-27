@@ -8,6 +8,7 @@ import engine
 import host
 import library
 import markdown
+import recipes
 
 from studio import config
 from studio.cli import for_page, started
@@ -18,7 +19,7 @@ from studio.values import json
 
 DOMAIN = "temporalgamestudio.julin.ai"
 VENDOR = "build/vendor"
-COPIES = {**{f: f"web/{f}" for f in ("play.js", "editor.js", "runtime.js", "errors.js", "graph.js", "tune.js", "share.js", "player.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
+COPIES = {**{f: f"web/{f}" for f in ("play.js", "editor.js", "runtime.js", "errors.js", "graph.js", "tune.js", "share.js", "player.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js", "seek.js")},
           "vendor/manyan/manyan.mjs": f"{VENDOR}/manyan/manyan.mjs",
           "vendor/manyan/manyan.wasm": f"{VENDOR}/manyan/manyan.wasm",
           **{f"vendor/raylib/{f}": f"{VENDOR}/raylib/{f}"
@@ -133,7 +134,7 @@ def playground():
 
 REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"
 PAGES = {"README": "Documentation", "prototyping": "Prototyping", "tutorial": "Tutorial", "templates": "Templates", "guide": "Writing a game",
-         "recipes": "Recipes", "assistant": "With an assistant", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
+         "recipes": "Small pieces", "assistant": "With an assistant", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
 
 SAYS = {"README": "How to make a game by writing its rules: a tutorial, a guide, recipes, and a reference.",
         "commands": "What tstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim."}
@@ -168,6 +169,58 @@ def documentation():
         write(f"docs/img/templates/{f}", host.read(f"docs/img/templates/{f}"))
 
 
+TASTE = ("coyote-time", "a-hand-like-a-fan", "a-pattern-of-shots", "a-marble-on-a-tray", "a-wheel-of-choices", "as-loud-as-it-was-great")   # on the front page
+
+
+def inline(s):
+    return markdown.inline(s.replace("\n", " "), lambda to: to)
+
+
+def cookbook():
+    """The recipes: a page of all of them, and one for each, to play."""
+    folder, book = "build/recipes", recipes.chapters()
+    host.mkdir(folder)
+    write("library.json", json(dict(library.MODULES)))
+    every = [r for c in book for r in c.recipes]
+    listed, sections = [], []
+    for at, r in enumerate(every):
+        host.write(f"{folder}/{r.module}.tla", r.source)
+        host.write(f"{folder}/{r.module}.cfg", r.cfg)
+        game = Game(f"{folder}/{r.module}.tla")
+        window = game.window
+        data = for_page(game, game.model.spec, window)
+        for f in library.MODULES:
+            del data["files"][f]
+        data.update({"library": True, "screen": for_browser(), "small": data["model"], "pointer": "MousePosition" in r.source, "touch": []})   # which play.js finds
+        after, never = every[(at + 1) % len(every)], [c for c in r.claims if c.startswith("Never")]
+        claims = " and ".join([f"<code>{c}</code>" for c in r.claims])
+        claim = f"The last lines claim {claims}. The checker plays as every possible player at once, looking for one who can break {'it' if len(r.claims) == 1 else 'them'}." + (
+            " Then choose Without and check again: it shows you the play that does." if never and r.switch else "")
+        write(f"recipes/{r.slug}.tla", r.source)
+        write(f"recipes/{r.slug}/index.html", fill(
+            text("web/recipe.html"), title=f"{r.name} · Recipes · Temporal Game Studio", about=quoted(f"{r.feel} {r.how}"), feel=inline(r.feel), how=inline(r.how),
+            preview=preview(f"recipes/{r.slug}/", r.name, r.feel, f"img/recipes/{r.slug}.png"), chapter=r.chapter.slug, chaptername=r.chapter.name,
+            before=every[at - 1].slug, after=after.slug, aftername=after.name, name=r.name, slug=r.slug, module=r.module,
+            switch='    <div class="switch" role="group" aria-label="With or without it">\n      <button id="without" aria-pressed="false">Without</button>\n      <button id="with" aria-pressed="true">With</button>\n    </div>' if r.switch else "",
+            also=f'    <p class="also">Also known as {quoted(r.also)}.</p>' if r.also else "", checkable="" if r.claims else " hidden", claim=f"    <p>{claim}</p>",
+            win_button=button("win", "Watch the shortest win") if "\nWon ==" in r.body and not data["pointer"] else "",
+            drag=" drag" if data["pointer"] else "", width=str(window["width"]), height=str(window["height"]), shape=str(window["width"] / window["height"])[:6],
+            json=json(data).replace("</", "<\\/")))
+        write(f"img/recipes/{r.slug}.png", host.read(f"docs/img/recipes/{r.slug}.png"))
+        listed.append({"name": r.name, "slug": r.slug, "chapter": r.chapter.name, "feel": r.feel, "how": r.how, "also": r.also.split(", "), "with_and_without": r.switch, "claims": r.claims,
+                       "page": f"https://{DOMAIN}/recipes/{r.slug}/", "source": f"https://{DOMAIN}/recipes/{r.slug}.tla"})
+    for c in book:
+        cards = "\n".join([f'  <a class="card" href="{r.slug}/"><img src="../img/recipes/{r.slug}.png" alt="" loading="lazy" width="640" height="360"><b>{r.name}</b><span>{inline(r.feel)}</span><small>{quoted(r.also)}</small></a>' for r in c.recipes])
+        sections.append(f'<section id="{c.slug}">\n<h2>{c.name}</h2>\n<p>{inline(c.say)}</p>\n<div class="cards">\n{cards}\n</div>\n</section>')
+    write("recipes/recipes.json", json(listed))
+    say = f"{len(every)} tricks and mechanics, from coyote time to a deck of cards. Each is a small game: play it with and without, turn its numbers, and change its rules."
+    write("recipes/index.html", fill(
+        text("web/recipes.html"), count=str(len(every)), say=say, preview=preview("recipes/", f"{len(every)} recipes for games that feel good", say, "img/recipes/as-loud-as-it-was-great.png"),
+        switches=str(len([r for r in every if r.switch])), claims=str(len([r for r in every if r.claims])),
+        chapters="\n".join([f'  <a href="#{c.slug}">{c.name}</a>' for c in book]), sections="\n".join(sections)))
+    return every
+
+
 def main():
     for name, path in COPIES.items():
         write(name, host.read(path))
@@ -179,6 +232,7 @@ def main():
     write("llms.txt", host.read("docs/llms.txt"))
     playground()
     documentation()
+    every = cookbook()
     games, cards = engine.parse(text("web/games.json")), []
     for g in games:
         name, slug, spec, win = g["name"], g["name"].lower(), f"examples/{g['name']}.tla", g.get("win")
@@ -214,7 +268,7 @@ def main():
     for k in links:
         write(f"img/templates/{k}.png", host.read(f"docs/img/templates/{k}.png"))
     write("index.html", fill(
-        text("web/index.html"), preview=preview("", "Prototype a game by writing its rules",
+        text("web/index.html"), recipes=str(len(every)), taste="\n".join([f'    <a href="recipes/{r.slug}/"><img src="img/recipes/{r.slug}.png" alt="" loading="lazy">{r.name}</a>' for r in every if r.slug in TASTE]), preview=preview("", "Prototype a game by writing its rules",
                                                 "Say what can happen, and play it at once. Change a rule while you play. Then ask: can it be won, can it be broken, can a player get stuck?"), cards="\n".join(cards), kinds="\n".join([f'        <li><a href="{to}">{word}</a></li>' for to, _, word in links.values()]),
         kindcards="\n".join([f'    <a href="{to}"><img src="img/templates/{k}.png" alt="" loading="lazy">{title}</a>' for k, (to, title, _) in links.items()])))
     print("built site/")

@@ -27,7 +27,7 @@ test("every picture", { timeout: 180000 }, async () => {
     const out = [];
     for (const name of names) {
       const game = { name: "Pictures", model: { constants: "", init: "Init", next: "Next", invariants: [], view: "" },
-        files: { ...Object.fromEntries(Object.entries(info.files).filter(([f]) => /^(Studio|Grid|Physics)\.tla$/.test(f))), "Pictures.tla": files["Pictures.tla"].replace("Draw   == ClearBackground(RAYWHITE)", "").replace(/\n={20,}/, `\nDraw == <<ClearBackground(RAYWHITE), Pictures.${name}>>$&`) } };
+        files: { ...Object.fromEntries(Object.entries(info.files).filter(([f]) => /^(Studio|Grid|Physics|Kit)\.tla$/.test(f))), "Pictures.tla": files["Pictures.tla"].replace("Draw   == ClearBackground(RAYWHITE)", "").replace(/\n={20,}/, `\nDraw == <<ClearBackground(RAYWHITE), Pictures.${name}>>$&`) } };
       const { frame } = await spec.ask("load", { game });
       screen.paint(frame);
       const got = pixels(canvas), image = new Image();   // in the same task as it was drawn, before it is cleared

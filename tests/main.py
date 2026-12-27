@@ -22,6 +22,7 @@ import test_harness
 import test_library
 import test_loop
 import test_pictures
+import test_recipes
 import test_rules
 import test_shared
 import test_sound
@@ -32,7 +33,7 @@ from helpers import TMP
 
 MODULES = {"values": test_values, "files": test_files, "errors": test_errors, "game": test_game, "rules": test_rules,
            "effects": test_effects, "shared": test_shared, "library": test_library, "harness": test_harness, "branches": test_branches, "loop": test_loop, "sound": test_sound, "cli": test_cli,
-           "window": test_window, "pictures": test_pictures, "tutorial": test_tutorial, "guide": test_guide, "docs": test_docs, "examples": test_examples}
+           "window": test_window, "pictures": test_pictures, "tutorial": test_tutorial, "guide": test_guide, "docs": test_docs, "recipes": test_recipes, "examples": test_examples}
 
 
 def remove(path):

@@ -59,7 +59,7 @@ can be asked questions. For a large game with much art, use a large engine, and 
 **What runs in the browser?** The same rules on the same checker, compiled to WebAssembly, and raylib likewise. Nothing is sent anywhere: a
 shared link holds the game itself.
 
-**Which systems?** The browser for anyone. The command line on Linux (x86-64) and macOS. A program that `tstudio build` makes runs on the kind of
+**Which systems?** The browser for anyone. The command line on Linux and macOS, x86-64 and arm64. A program that `tstudio build` makes runs on the kind of
 system it was made on; the page that `--html` makes runs everywhere.
 
 **What did it find in your own games?** Levels that could not be finished, a ball that went through a paddle, and rules that never

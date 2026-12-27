@@ -16,7 +16,7 @@ from .model import errors
 from .rules import EFFECTS, Nothing, Screen, for_browser
 from .values import StudioError, fmt, json, show
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 print_ = print   # which a test can listen to
 
 TEMPLATE = r'''------------------------------ MODULE {name} ------------------------------

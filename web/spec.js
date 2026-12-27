@@ -248,7 +248,7 @@ function open(step) {
 
 // --- the game
 
-let game, step, age = 0;
+let game, step, age = 0, usual = Infinity;   // usual: the milliseconds of the quickest tick, on this device
 const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
 
 async function jump(state) {
@@ -311,6 +311,7 @@ const ops = {
   /** Load a spec. With `keep`, go on from that state, for the variables the spec still has. */
   async load({ game: g, keep, saved }) {
     game = g;
+    usual = Infinity;
     if (!defines(g.files, "Draw")) throw new Error(`${g.name} does not define Draw`);
     await start(saved);
     if (keep) await jump(Object.fromEntries(Object.entries(step.state).map(([k, v]) => [k, k in keep ? keep[k] : v])));
@@ -324,7 +325,9 @@ const ops = {
     age++;
     const clock = performance.now();
     const steps = await located(() => (input(keys, held, tapped, mouse), ask("next", step.id)), step.state, null, keys);
-    if (performance.now() - clock > SLOW && age >= SOONEST) age = FORGET;
+    const took = performance.now() - clock;
+    usual = Math.min(usual, took);
+    if (took > Math.max(SLOW, 3 * usual) && age >= SOONEST) age = FORGET;   // on a slow phone, every tick may take that long
     if (!steps.length) return { still: true };
     step = open(pick(steps));
     return view({ sound: flatten(step.studio) });

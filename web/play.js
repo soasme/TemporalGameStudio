@@ -285,7 +285,7 @@ async function check(button, { cfg, model, title }) {
   buttons();
 }
 
-$("check").onclick = () => check($("check"), { cfg: `${info.name}.cfg`, model: cfg ? model() : info.small, title: "The play that breaks it." });
+$("check").onclick = () => check($("check"), { cfg: info.check ?? `${info.name}.cfg`, model: cfg ? model() : info.small, title: "The play that breaks it." });
 
 /** Do some work in a Worker of its own, with a button that can stop it. */
 async function apart(button, tell, waiting, work) {

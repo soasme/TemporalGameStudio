@@ -22,8 +22,10 @@ apply), has a test, and is in the README.
 - [x] raylib's API, by its names and arguments, held to `raylib.h` by a test
 - [x] Fullscreen, and a window that can be resized
 - [x] Error messages that quote the line of the spec and point at the word
-- [ ] A tutorial: from an empty file to a checked game in a quarter of an hour
-- [ ] A reference for `Studio.tla`, with a picture for every command
+- [x] A [tutorial](docs/tutorial.md): from an empty file to a checked game in a quarter of an hour
+- [x] A [reference](docs/reference.md), with a picture or an example for every operator
+- [x] **Tests of games**: `tstudio test`, with plays, dice that fall as told, snapshots, and
+      questions to the checker
 - [ ] Releases with ready-made executables, for Windows as well
 
 ## 2. The checker as a design tool
@@ -32,21 +34,23 @@ apply), has a test, and is in the README.
 - [x] **Hints**: ask for the next good move while playing
 - [ ] `tstudio explore`: how many states, how deep, which actions never happen,
       where players can get stuck
-- [ ] Level checks: every level in a set can be won, and in how many moves
+- [x] Level checks: every level in a set can be won, and in how many moves
 - [ ] Level making: search for levels whose shortest solution has a given length
-- [ ] Traces as tests: a recorded play that must stay possible
+- [x] Traces as tests: a recorded play that must stay possible
 
 ## 3. What games can be made of
 
-- [ ] `Grid`, `Timer`, `Tween` and `Physics` modules, written in TLA+
+- [x] `Grid` and `Physics` modules, written in TLA+ and checked. (A timer is a number that
+      goes down, and tweening is `Smooth`, so neither needs a module)
 - [x] Sprite sheets (`DrawTextureRec`, `DrawTexturePro`)
 - [x] Animation
-- [ ] Tile maps
+- [x] Tile maps (`DrawTiles`)
 - [x] Effects (particles, screen shake, easing between ticks) that are drawn but
       are no part of the state, so that they cost the checker nothing
 - [ ] Music, volume, and tones with a shape
 - [ ] Scenes, and saving between sessions
-- [ ] Examples that need these: a platformer, a roguelike, a tower defence
+- [x] A platformer: Cavern
+- [ ] A roguelike, and a tower defence
 
 ## 4. Speed
 

@@ -110,9 +110,9 @@ $(B)/vendor/fonts/.done:
 	cp $(B)/get/fonts/package/files/fira-code-latin-400-normal.woff2 $(B)/vendor/fonts/fira.woff2
 	touch $@
 
-site: $(PYTHON) $(NATIVE) $(GENERATED) $(SPYC) tools/site.py web/index.html $(B)/vendor/fonts/.done
+site: $(PYTHON) $(NATIVE) $(GENERATED) $(SPYC) tools/site.py tools/markdown.py $(wildcard docs/*.md) web/index.html $(B)/vendor/fonts/.done
 	cp $(B)/raylib/LICENSE $(B)/vendor/raylib/LICENSE.raylib
-	$(SPYC) $(ROOTS) -o $(B)/site tools/site.py $(MODULES) $(LINK)
+	$(SPYC) $(ROOTS) -I tools -o $(B)/site tools/site.py $(MODULES) $(LINK)
 	rm -rf site && $(B)/site
 # Publish site/ as the gh-pages branch of origin.
 deploy: site
@@ -137,7 +137,8 @@ pictures: bin/tstudio
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
 	bin/tstudio solve examples/Sokoban.tla
-	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
+	bin/tstudio solve --cfg examples/Cavern.first.cfg examples/Cavern.tla
+	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4 Cavern:20; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
 		ffmpeg -loglevel error -y -framerate $${g#*:} -i $(B)/frames/%04d.png -filter_complex \
 		"scale=400:300:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];[a]palettegen=64[p];[b][p]paletteuse=dither=none" \
 		docs/img/$$n.gif; done

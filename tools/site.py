@@ -7,6 +7,7 @@ A program for spyc, as it asks the studio itself about the games.
 import engine
 import host
 import library
+import markdown
 
 from studio import config
 from studio.cli import for_page
@@ -17,7 +18,7 @@ from studio.values import json
 
 DOMAIN = "temporalgamestudio.julin.ai"
 VENDOR = "build/vendor"
-COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "effects.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg")},
+COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "effects.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
           "vendor/manyan/manyan.mjs": f"{VENDOR}/manyan/manyan.mjs",
           "vendor/manyan/manyan.wasm": f"{VENDOR}/manyan/manyan.wasm",
           **{f"vendor/raylib/{f}": f"{VENDOR}/raylib/{f}"
@@ -72,8 +73,39 @@ def playground():
         others="\n".join(others), win_why="",
         win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
         intro="This is a whole game. Change anything, and it goes on from where it is.",
-        more='<a href="https://github.com/soasme/TemporalGameStudio#writing-a-game">How to write a game</a>',
+        more='<a href="../docs/tutorial/">Tutorial</a>, <a href="../docs/guide/">how to write a game</a>, <a href="../docs/reference/">reference</a>',
         name=name, json=json(data).replace("</", "<\\/")))
+
+
+REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"
+PAGES = {"README": "Documentation", "tutorial": "Tutorial", "guide": "Writing a game", "reference": "Reference",
+         "testing": "Testing", "commands": "Commands"}
+
+
+def documentation():
+    """docs/*.md, as pages under /docs/."""
+    for name, title in PAGES.items():
+        home = name == "README"
+        up = "../" if home else "../../"
+
+        def link(target):
+            page, hash_, at = target.partition("#")
+            if "://" in target or not page:
+                return target
+            if page.endswith(".md") and page[:-3] in PAGES:
+                return ("" if home else "../") + ("" if page == "README.md" else page[:-3] + "/") + hash_ + at
+            if page.startswith("api/"):
+                return ("" if home else "../") + page
+            return REPO + "/" + page[3:] if page.startswith("../") else f"{REPO}/docs/{page}"
+        source = text(f"docs/{name}.md")
+        others = [f'      <a href="{link(p + ".md") or "./"}"{" aria-current=page" if p == name else ""}>{t}</a>' for p, t in PAGES.items()]
+        write(f"docs/{'' if home else name + '/'}index.html", fill(
+            text("web/doc.html"), title=title, say=f"{title}: Temporal Game Studio, for games written in TLA+.", up=up, others="\n".join(others),
+            source=f"{REPO}/docs/{name}.md", script=f'<script type="module" src="{up}find.js"></script>\n' if name == "reference" else "",
+            body=markdown.html(source, link)))
+    for f in host.listdir("docs/api"):
+        if f.endswith(".png"):
+            write(f"docs/api/{f}", host.read(f"docs/api/{f}"))
 
 
 def main():
@@ -84,6 +116,7 @@ def main():
     write(".nojekyll", "")
 
     playground()
+    documentation()
     games, menu, cards = engine.parse(text("web/games.json")), [], []
     for g in games:
         name, slug, spec, win = g["name"], g["name"].lower(), f"examples/{g['name']}.tla", g.get("win")
@@ -93,7 +126,10 @@ def main():
         data["screen"] = for_browser()
         data["touch"] = g["touch"]
         data["pointer"] = name == "Life"
-        data["small"] = config.for_browser(config.read(f"examples/{name}.cfg"))
+        data["small"] = config.for_browser(config.read(f"examples/{g.get('small', name + '.cfg')}"))
+        if g.get("small"):
+            data["check"] = g["small"]
+            data["files"][g["small"]] = text(f"examples/{g['small']}")
         if win:
             data["files"][win["cfg"]] = text(f"examples/{win['cfg']}")
             data["win"] = {"model": config.for_browser(config.read(f"examples/{win['cfg']}"))}

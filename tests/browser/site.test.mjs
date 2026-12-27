@@ -99,6 +99,29 @@ test("a hint", async () => {
   await page.waitForFunction(() => /23/.test(document.getElementById("note").textContent), null, { timeout: 60000 });
 });
 
+test("the documentation: links lead somewhere, and names can be found", async () => {
+  const page = await open("docs/reference/");
+  const pages = ["", "tutorial/", "guide/", "reference/", "testing/", "commands/"];
+  const bad = await page.evaluate(async (pages) => {
+    const out = [], read = async (u) => { const r = await fetch(u); return r.ok ? r.text() : null; };
+    for (const p of pages) {
+      const doc = new DOMParser().parseFromString(await read("/docs/" + p), "text/html");
+      for (const a of doc.querySelectorAll("a[href], img[src]")) {
+        const to = a.getAttribute("href") ?? a.getAttribute("src");
+        if (/^https?:/.test(to)) continue;
+        const u = new URL(to, location.origin + "/docs/" + p), there = await read(u);
+        if (there === null || (u.hash && !there.includes(`id="${u.hash.slice(1)}"`))) out.push(`${p} -> ${to}`);
+      }
+    }
+    return out;
+  }, pages);
+  assert.deepEqual(bad, []);
+  await page.fill("#find", "circle");
+  const names = await page.locator("h3:visible").allInnerTexts();
+  assert.ok(names.length > 5 && names.every((n) => /circle/i.test(n)), names.join());
+  for (const p of pages) { const q = await open("docs/" + p, iphone); assert.equal(await wide(q), 0, p); }
+});
+
 test("a game of one's own, shared as a link", async () => {
   const page = await open("new/", { viewport: { width: 1200, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
   await ready(page);

@@ -43,5 +43,14 @@
    "touch": [["left"], ["up"], ["down"], ["right"], ["r", "Again"]],
    "hint": true,
    "win": {"cfg": "Sokoban.cfg", "label": "Watch the shortest solution", "why": "The checker claims that nobody can win, and looks for the play that proves it wrong."}
+  },
+  {
+   "name": "Cavern",
+   "say": "Take every gem, then the door.",
+   "keys": "Left and right to run, up or space to jump",
+   "swipes": "Use the buttons. Hold jump to go higher.",
+   "touch": [["left"], ["right"], ["space", "Jump"]],
+   "small": "Cavern.first.cfg",
+   "win": {"cfg": "Cavern.first.cfg", "label": "Watch the fastest way", "why": "The best possible time is not a record. The checker tried every way through the first level, and there is none faster."}
   }
 ]

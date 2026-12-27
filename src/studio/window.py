@@ -55,6 +55,7 @@ class Window:
         self.taps, self.pad = set(), set()
         self.state, self.frame = game.state, []
         self.debug = self.paused = False
+        self.clock = host.clock   # that effects and animations go by
         self.problem = None  # (heading, details), shown over a stopped game
         self.hint = ""
 
@@ -112,7 +113,7 @@ class Window:
         """Draw the current frame, then any studio chrome on top."""
         if rl.IsKeyPressed(F11):
             rl.ToggleFullscreen()
-        now = host.clock() * 1000
+        now = self.clock() * 1000
         rl.BeginDrawing()
         rl.ClearBackground((0, 0, 0, 255))
         rl.BeginCanvas()
@@ -156,15 +157,19 @@ class Window:
     def tick(self):
         if not self.game.tick(**self.input()):
             return False
-        for cmd in self.game.sound():
-            if cmd[0] in EFFECTS:
-                self.stage.add(cmd, host.clock() * 1000)
-            else:
-                self.ray.run(cmd)
+        self.began()
         self.refresh()
         if self.game.violated:
             self.stop(f"Violated: {', '.join(self.game.violated)}", show(self.state))
         return True
+
+    def began(self):
+        """Start the sounds and effects of the tick just taken."""
+        for cmd in self.game.sound():
+            if cmd[0] in EFFECTS:
+                self.stage.add(cmd, self.clock() * 1000)
+            else:
+                self.ray.run(cmd)
 
     def play(self, watch=False, record=None):
         """The game loop. `record`, if given, is a list that collects every state."""

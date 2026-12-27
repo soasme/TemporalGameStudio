@@ -15,19 +15,21 @@ import test_errors
 import test_examples
 import test_files
 import test_game
+import test_guide
 import test_harness
 import test_library
 import test_loop
 import test_pictures
 import test_rules
 import test_shared
+import test_tutorial
 import test_values
 import test_window
 from helpers import TMP
 
 MODULES = {"values": test_values, "files": test_files, "errors": test_errors, "game": test_game, "rules": test_rules,
            "effects": test_effects, "shared": test_shared, "library": test_library, "harness": test_harness, "loop": test_loop, "cli": test_cli,
-           "window": test_window, "pictures": test_pictures, "examples": test_examples}
+           "window": test_window, "pictures": test_pictures, "tutorial": test_tutorial, "guide": test_guide, "examples": test_examples}
 
 
 def remove(path):

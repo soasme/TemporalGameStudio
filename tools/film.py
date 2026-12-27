@@ -55,6 +55,8 @@ def life(s, i):
 # bot, seed, ticks, keep every nth frame
 FILMS = {"Pong": (pong, 4, 420, 3), "Snake": (snake, 5, 130, 1), "Breakout": (breakout, 2, 600, 4),
          "Tetris": (tetris, 7, 190, 2), "Life": (life, 0, 110, 1)}
+# what `tstudio solve` found: its .cfg, keep every nth frame, and frames to rest at the end
+SOLVED = {"Sokoban": (None, 1, 6), "Cavern": ("Cavern.first.cfg", 1, 12)}
 
 
 def main(name):
@@ -65,21 +67,36 @@ def main(name):
         nonlocal n
         window.shot(f"build/frames/{n:04}.png")
         n += 1
-    if name == "Sokoban":   # as the model checker solved it
-        game = Game("examples/Sokoban.tla")
+    if name in SOLVED:   # as the model checker did
+        cfg, every, rest = SOLVED[name]
+        game = Game(f"examples/{name}.tla", cfg and f"examples/{cfg}")
+        states = engine.parse(text(f"examples/{(cfg or name + '.cfg')[:-4]}.win.trace"))["states"]
         window = Window(game)
-        for window.frame in game.frames(engine.parse(text("examples/Sokoban.win.trace"))["states"]):
-            shot()
-        for _ in range(6):
-            shot()
+        now = 0
+        window.clock = lambda: now
+        frames = [*game.frames(states)]
+        for i, frame in enumerate(frames + frames[-1:] * rest):
+            now = i / game.window["tps"]
+            window.frame = frame
+            window.paint()
+            now += 0.9 / game.window["tps"]
+            if i % every == 0:
+                shot()
     else:
         bot, seed, ticks, every = FILMS[name]
         game = Game(f"examples/{name}.tla", seed=seed)
         window = Window(game)
+        now = 0
+        window.clock = lambda: now
         for i in range(ticks):
-            game.tick(**bot(game.state, i))
+            now = i / game.window["tps"]
+            held = bot(game.state, i)
+            game.tick(**held)
+            window.began()
+            window.refresh()
+            window.paint()
+            now += 0.9 / game.window["tps"]
             if i % every == 0:
-                window.refresh()
                 shot()
     window.close()
 

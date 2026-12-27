@@ -17,6 +17,8 @@ link, with nothing to install.
 | [Play Pong](https://temporalgamestudio.julin.ai/pong/) ([spec](examples/Pong.tla)) | [Play Snake](https://temporalgamestudio.julin.ai/snake/) ([spec](examples/Snake.tla)) | [Play Breakout](https://temporalgamestudio.julin.ai/breakout/) ([spec](examples/Breakout.tla)) |
 | [![Tetris](docs/img/Tetris.gif)](https://temporalgamestudio.julin.ai/tetris/) | [![Life](docs/img/Life.gif)](https://temporalgamestudio.julin.ai/life/) | [![Sokoban](docs/img/Sokoban.gif)](https://temporalgamestudio.julin.ai/sokoban/) |
 | [Play Tetris](https://temporalgamestudio.julin.ai/tetris/) ([spec](examples/Tetris.tla)) | [Play Life](https://temporalgamestudio.julin.ai/life/) ([spec](examples/Life.tla)) | [Play Sokoban](https://temporalgamestudio.julin.ai/sokoban/) ([spec](examples/Sokoban.tla)), solved here by the model checker |
+| [![Cavern](docs/img/Cavern.gif)](https://temporalgamestudio.julin.ai/cavern/) | | |
+| [Play Cavern](https://temporalgamestudio.julin.ai/cavern/) ([spec](examples/Cavern.tla)), a platformer whose every level the checker has finished | | |
 
 ## The idea
 
@@ -65,7 +67,8 @@ tstudio run examples/Tetris.tla
 | `tstudio new mygame` | start a game: a spec, a small model to check and a big one to play |
 | `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
-| `tstudio solve Game.tla` | find the shortest way to win |
+| `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |
+| `tstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
 | `tstudio build Game.tla` | make a program that is the game |
 | `tstudio build --html Game.tla` | make one HTML5 page that is the game |
 | `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
@@ -134,104 +137,17 @@ seconds at most, so it is for puzzles, not for a 640×360 Pong. Where states dif
 in something that does not matter to winning, such as a count of steps, name what
 does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 
-## Writing a game
-
-A game is a module that `EXTENDS Studio` and defines:
-
-| Operator | |
-|---|---|
-| `Init`, `Next` | as in any spec. One step of `Next` is one tick. If no step is possible, nothing changes |
-| `Draw` | a frame, from the current state |
-| `Window` | optional: a record with any of `title`, `width`, `height`, `fps`, and `tps`, the ticks per second (by default `fps`) |
-| `Sound` | optional: a frame of sound commands. It is an action, so it can compare `x` with `x'` |
-| `Effects` | optional: a frame of `Burst`, `Shake` and `Flash`, over a step like `Sound` |
-
-**Input.** Each is a set to quantify over.
+## Documentation
 
 | | |
 |---|---|
-| `KeysDown(K)` | which of the keys `K` are down |
-| `KeysPressed(K)` | which of them were pressed since the last tick |
-| `MousePosition(width, height)` | the pointer, as `<<x, y>>` with `x` in `0..width-1` and `y` in `0..height-1` |
+| [Tutorial](docs/tutorial.md) | from nothing to a checked game, in a quarter of an hour |
+| [Writing a game](docs/guide.md) | input, frames, levels, walls, cameras, sprites, effects |
+| [Reference](docs/reference.md) | every command and function, with a picture or an example of each |
+| [Testing](docs/testing.md) | tests of a game, that can ask whether a level can be finished |
+| [Commands](docs/commands.md) | what `tstudio` can do |
 
-Keys are `"a"` to `"z"`, `"0"` to `"9"`, `"left"`, `"right"`, `"up"`, `"down"`,
-`"space"`, `"enter"`, `"tab"`, `"backspace"`, `"shift"`, `"ctrl"`, `"alt"`,
-`"mouse_left"`, `"mouse_right"` and `"mouse_middle"`. A gamepad plays the arrows,
-`"space"` (its lower button), `"x"`, `"z"` and `"c"` (right, left and upper) and
-`"enter"` (start).
-
-**Frames.** A frame is a command, a sequence of frames (drawn in order), or a
-set of frames (in any order). So `{DrawRectangleRec(b, GOLD) : b \in bricks}` is
-already a frame.
-
-**The API is raylib's.** [`Studio.tla`](src/Studio.tla) has raylib's shapes,
-text, textures, colours, collisions and some of raymath, by its names, with its
-arguments in its order, and a test holds it to `raylib.h`. So
-[raylib's cheatsheet](https://www.raylib.com/cheatsheet/cheatsheet.html) is the
-reference here too. What differs, differs because this is TLA⁺:
-
-- There are only integers. Lengths are whole pixels and angles whole degrees;
-  scale, zoom, roundness and `Lerp`'s amount are in percent, so 150 is 1.5.
-- A `Vector2` is `<<x, y>>`, and a texture or sound is the name of its file.
-- What goes between a `Begin` and an `End` is a frame inside a frame:
-  `Mode2D(camera, frame)` and `ScissorMode(x, y, width, height, frame)`.
-- `DrawTextCentered` and `PlayTone` are ours.
-
-If you come from elsewhere:
-
-| | raylib | LÖVE | PICO-8 | Here |
-|---|---|---|---|---|
-| set up | before the loop | `love.load` | `_init` | `Init` |
-| update | in the loop | `love.update` | `_update` | `Next` |
-| draw | in the loop | `love.draw` | `_draw` | `Draw` |
-| held | `IsKeyDown` | `love.keyboard.isDown` | `btn` | `KeysDown` |
-| just pressed | `IsKeyPressed` | `love.keypressed` | `btnp` | `KeysPressed` |
-| rectangle | `DrawRectangle` | `love.graphics.rectangle` | `rectfill` | `DrawRectangle` |
-| picture | `DrawTextureRec` | `love.graphics.draw` | `spr` | `DrawTextureRec` |
-| sound | `PlaySound` | `source:play` | `sfx` | `PlaySound` |
-
-Each command has a rule in [`rules.py`](src/studio/rules.py), one letter for
-each argument, which is where to add more of raylib, with a line for the
-function itself in [`raylib.c`](src/raylib.c):
-
-```python
-"DrawRectangle": "iiiic",   # four integers and a colour
-```
-
-**Two sizes.** A 640×360 Pong has far too many states to check. Make the sizes
-constants, and give them small values in `Game.cfg`, for `check`, and real ones
-in `Game.play.cfg`, for `run`. What you prove holds for the small world, and
-the invariants are watched in the big one.
-
-**Three tips.**
-
-- If two parts of `Next` are both possible, the dice choose between them, so
-  give them guards that exclude each other.
-- There are only integers, so keep slow things in small units, such as tenths
-  of a pixel.
-- For a set that shrinks during play, begin with `{<<x, y>> : x \in A, y \in B}`,
-  not `A \X B`. TLC keeps the latter as a formula, and `s' = s \ {x \in s : P(x)}`
-  then costs twice as much at every step.
-
-### Seen, but no part of the state
-
-A particle is not worth a state. These are played by the clock on the wall, so
-a game has as many states with them as without:
-
-```tla
-Draw == <<
-    ClearBackground(BLACK),
-    Smooth("hero", 80, DrawCircle(x, y, 9, GOLD)),   \* glides there in 80 ms
-    Animation(120, <<Walk(1), Walk(2), Walk(3)>>)    \* each for 120 ms, for ever
-  >>
-
-Effects ==
-    IF lives' < lives THEN Shake(8, 300)
-    ELSE IF score' > score THEN Burst(<<x, y>>, 20, GOLD, 180, 500) ELSE <<>>
-```
-
-In a browser, `Shake` and `Flash` are left out for people who have asked their
-system for less motion.
+The same pages are [on the site](https://temporalgamestudio.julin.ai/docs/).
 
 ## How it works
 

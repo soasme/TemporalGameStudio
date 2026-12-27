@@ -101,6 +101,7 @@ class Bench:
 
     # --- beginning
     def use(self, cfg):
+        """FILE.cfg: use these constants, from the beginning. Without it, the ones for playing"""
         if cfg not in self.games:
             self.games[cfg] = Game(self.spec, cfg and f"{folder(self.path)}/{cfg}", 1)
         else:
@@ -109,10 +110,12 @@ class Bench:
         self.cfg, self.game = cfg, self.games[cfg]
 
     def seed(self, n):
+        """N: these dice, from the beginning. Without it, 1"""
         self.game.dice = Dice(self.count(n))
         self.game.start()
 
     def start(self, wanted):
+        """EXPR: the initial state that is like this"""
         for state in self.game.starts():
             self.game.jump(state)
             if self.true(wanted):
@@ -120,6 +123,7 @@ class Bench:
         raise Failed("no state of Init is like that")
 
     def given(self, rest):
+        """VARIABLE = EXPR: change the state, as if the game had come to it"""
         name, eq, value = rest.partition("=")
         name = name.strip()
         if not eq or name not in self.game.state:
@@ -152,8 +156,8 @@ class Bench:
         return ks
 
     def hold(self, rest, held=None):
-        """KEYS [N ticks | until EXPR] [where EXPR]"""
-        rest, _, where = rest.partition(" where ")
+        """KEYS [N], KEYS until EXPR: hold them, as in `right+space`, for N ticks, or until it is true. With `where EXPR` after it, the dice fall that way"""
+        rest, _, where = f" {rest}".partition(" where ")
         rest, until, wanted = rest.partition("until ")
         words = rest.split()
         if held is None:
@@ -170,11 +174,12 @@ class Bench:
             self.tick(held, held if i == 0 else [], where)
 
     def wait(self, rest):
+        """[N], until EXPR: hold nothing"""
         self.hold(rest, [])
 
     def press(self, rest):
-        """Each for a tick, one after another; `up+space` at once."""
-        rest, _, where = rest.partition(" where ")
+        """KEYS...: tap them, a tick for each; `up+space` is both at once. It can have `where EXPR` too"""
+        rest, _, where = f" {rest}".partition(" where ")
         if not rest.split():
             raise StudioError("which keys?")
         for word in rest.split():
@@ -182,7 +187,7 @@ class Bench:
             self.tick(ks, ks, where)
 
     def point(self, rest):
-        """X Y, or an expression for <<x, y>>"""
+        """X Y, or an expression for a position: put the mouse there"""
         words = rest.split()
         at = [int(w) for w in words] if len(words) == 2 and all(w.isdigit() for w in words) else self.value(rest)
         if type(at) is not list or len(at) != 2 or any(type(n) is not int for n in at):
@@ -190,11 +195,12 @@ class Bench:
         self.mouse = tuple(at)
 
     def click(self, rest):
+        """The same, and press the left button"""
         self.point(rest)
         self.tick(["mouse_left"], ["mouse_left"])
 
     def play(self, rest):
-        """N ticks of a random player."""
+        """[N]: N ticks (1000) of a random player, who draws every frame, too"""
         player = RandomPlayer(self.game.dice.below(10 ** 6))
         for _ in range(self.count(rest or "1000")):
             p = player()
@@ -224,7 +230,7 @@ class Bench:
         return v
 
     def expect(self, rest):
-        """EXPR | draws COMMAND | plays COMMAND, or either with `not` in front"""
+        """EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick; the name of a command alone will do. `not draws`, `not plays`"""
         words = rest.split()
         negative = words[:1] == ["not"] and words[1:2] in (["draws"], ["plays"])
         body = rest.partition(" ")[2].strip() if negative else rest
@@ -256,7 +262,7 @@ class Bench:
         raise Failed("it is FALSE")
 
     def snapshot(self, rest):
-        """The frame is what it was when --update last wrote it down."""
+        """[NAME]: the frame is what it was when `tstudio test --update` wrote it down"""
         self.shots += 1
         name = "".join([c if c.isalnum() else "-" for c in self.test.name + (f" {rest}" if rest else f" {self.shots}")])
         path = f"{stem(self.path)}.snapshots/{name}.txt"
@@ -292,7 +298,7 @@ class Bench:
         return " ".join(moves[:60]) + (" ..." if len(moves) > 60 else "")
 
     def can(self, rest):
-        """EXPR [in N]: from here, a player can (with luck) make it true, in N ticks but no fewer"""
+        """EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer"""
         goal, exact, n = rest.rpartition(" in ")
         if not exact:
             goal = rest
@@ -303,13 +309,13 @@ class Bench:
             raise Failed(f"the shortest way takes {len(states) - 1} ticks, not {self.count(n)}:\n{self.way(states)}")
 
     def never(self, rest):
-        """EXPR: from here, no player and no dice can make it true"""
+        """EXPR: from here no player and no dice can make it true"""
         states = self.search(rest)
         if states:
             raise Failed(f"it takes {len(states) - 1} ticks:\n{self.way(states)}\nand then\n{show(states[-1])}")
 
     def check(self, rest):
-        """Every play of the world keeps the invariants."""
+        """[INVARIANT...]: every play keeps the invariants, those of the .cfg if none are named"""
         invariants = rest.split() or self.game.model.cfg["invariants"]
         if not invariants:
             raise StudioError("which invariants? The .cfg has none")
@@ -318,7 +324,7 @@ class Bench:
             raise Failed(f"after {len(states) - 1} ticks one does not hold:\n{self.way(states)}\nand then\n{show(states[-1])}")
 
     def replay(self, rest):
-        """FILE: what was recorded can still be played"""
+        """FILE: what `tstudio run --record` saved can still be played"""
         trace = engine.parse(text(f"{folder(self.path)}/{rest}"))
         if trace["cfg"]:
             self.use(trace["cfg"])

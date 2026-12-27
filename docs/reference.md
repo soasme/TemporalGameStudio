@@ -1,0 +1,1191 @@
+<!-- Made by  make pictures  from src/*.tla and docs/api/. Do not edit it here. -->
+# Reference
+
+Everything a spec can use, besides what TLA+ has. The names are
+[raylib's](https://www.raylib.com/cheatsheet/cheatsheet.html), with its arguments in its order. TLA+ has integers
+only, so where raylib has a float, lengths are whole pixels, angles are whole
+degrees, and scale, zoom, roundness and amount are in percent.
+
+The pictures are drawn by the code beside them, and what is after `\*` is checked, each time
+the tests run.
+
+- [Input](#input): [KeysDown](#keysdown), [KeysPressed](#keyspressed), [OneAtATime](#oneatatime), [MousePosition](#mouseposition)
+- [Structures and colours](#structures-and-colours): [Vector2](#vector2), [Rectangle](#rectangle), [Camera2D](#camera2d)
+- [Drawing](#drawing): [ClearBackground](#clearbackground), [DrawPixel](#drawpixel), [DrawLine](#drawline), [DrawLineEx](#drawlineex), [DrawLineBezier](#drawlinebezier), [DrawCircle](#drawcircle), [DrawCircleV](#drawcirclev), [DrawCircleSector](#drawcirclesector), [DrawCircleGradient](#drawcirclegradient), [DrawCircleLines](#drawcirclelines), [DrawEllipse](#drawellipse), [DrawEllipseLines](#drawellipselines), [DrawRing](#drawring), [DrawRingLines](#drawringlines), [DrawRectangle](#drawrectangle), [DrawRectangleV](#drawrectanglev), [DrawRectangleRec](#drawrectanglerec), [DrawRectanglePro](#drawrectanglepro), [DrawRectangleGradientV](#drawrectanglegradientv), [DrawRectangleGradientH](#drawrectanglegradienth), [DrawRectangleLines](#drawrectanglelines), [DrawRectangleLinesEx](#drawrectanglelinesex), [DrawRectangleRounded](#drawrectanglerounded), [DrawRectangleRoundedLines](#drawrectangleroundedlines), [DrawTriangle](#drawtriangle), [DrawTriangleLines](#drawtrianglelines), [DrawPoly](#drawpoly), [DrawPolyLines](#drawpolylines), [DrawPolyLinesEx](#drawpolylinesex), [DrawText](#drawtext), [DrawFPS](#drawfps), [DrawTextCentered](#drawtextcentered), [DrawTexture](#drawtexture), [DrawTextureV](#drawtexturev), [DrawTextureEx](#drawtextureex), [DrawTextureRec](#drawtexturerec), [DrawTexturePro](#drawtexturepro), [Mode2D](#mode2d), [ScissorMode](#scissormode)
+- [Sound](#sound): [PlaySound](#playsound), [PlayTone](#playtone)
+- [Effects and animation](#effects-and-animation): [Smooth](#smooth), [Animation](#animation), [SheetRec](#sheetrec), [Burst](#burst), [Shake](#shake), [Flash](#flash)
+- [Numbers and vectors](#numbers-and-vectors): [Min](#min), [Max](#max), [Abs](#abs), [Sign](#sign), [Clamp](#clamp), [Wrap](#wrap), [Lerp](#lerp), [Range](#range), [Vector2Add](#vector2add), [Vector2Subtract](#vector2subtract), [Vector2Scale](#vector2scale)
+- [Collisions](#collisions): [CheckCollisionRecs](#checkcollisionrecs), [CheckCollisionPointRec](#checkcollisionpointrec), [CheckCollisionPointCircle](#checkcollisionpointcircle), [CheckCollisionCircles](#checkcollisioncircles), [CheckCollisionCircleRec](#checkcollisioncirclerec), [GetCollisionRec](#getcollisionrec)
+- [Cells and levels](#cells-and-levels) (Grid): [Cells](#cells), [CellsWith](#cellswith), [Toward](#toward), [Beside](#beside), [Around](#around), [Steps](#steps), [Reachable](#reachable)
+- [Between cells and pixels](#between-cells-and-pixels) (Grid): [CellRec](#cellrec), [CellAt](#cellat), [CellsUnder](#cellsunder), [DrawTiles](#drawtiles)
+- [Moving among solids](#moving-among-solids) (Physics): [MoveX](#movex), [MoveY](#movey), [Move](#move), [Overlaps](#overlaps), [OnFloor](#onfloor)
+
+## Input
+
+raylib asks "is this key down?"; a spec asks which player it has:
+
+```tla
+Next == \E down \in KeysDown({"left", "right"}) : Tick(down)
+```
+
+To a model checker that means "any player": it tries every combination of
+keys on every tick. When you play, the runtime makes each of these sets a
+singleton holding what the player is actually doing.
+
+### KeysDown
+
+```tla
+KeysDown(keys)
+```
+
+IsKeyDown: which of these keys are held now.
+
+```tla
+KeysDown({"up", "down"})   \* {{}, {"up"}, {"down"}, {"up", "down"}}
+```
+
+### KeysPressed
+
+```tla
+KeysPressed(keys)
+```
+
+IsKeyPressed: which of them went down since the last tick.
+
+```tla
+KeysPressed({"space"})   \* {{}, {"space"}}
+```
+
+### OneAtATime
+
+```tla
+OneAtATime(keys)
+```
+
+A player who never presses two at once; quicker for a checker to search.
+
+```tla
+OneAtATime({"up", "down"})   \* {{}, {"up"}, {"down"}}
+```
+
+### MousePosition
+
+```tla
+MousePosition(width, height)
+```
+
+GetMousePosition: where the mouse is in a window of this size, as &lt;&lt;x, y>>.
+
+```tla
+<<639, 479>> \in MousePosition(640, 480)
+```
+
+## Structures and colours
+
+raylib's structures and colours. A colour may also be &lt;&lt;r, g, b>> or
+&lt;&lt;r, g, b, a>>, each from 0 to 255.
+
+| | | | | |
+|-|-|-|-|-|
+| `LIGHTGRAY` #C8C8C8 | `GRAY` #828282 | `DARKGRAY` #505050 | `YELLOW` #FDF900 | `GOLD` #FFCB00 |
+| `ORANGE` #FFA100 | `PINK` #FF6DC2 | `RED` #E62937 | `MAROON` #BE2137 | `GREEN` #00E430 |
+| `LIME` #009E2F | `DARKGREEN` #00752C | `SKYBLUE` #66BFFF | `BLUE` #0079F1 | `DARKBLUE` #0052AC |
+| `PURPLE` #C87AFF | `VIOLET` #873CBE | `DARKPURPLE` #701F7E | `BEIGE` #D3B083 | `BROWN` #7F6A4F |
+| `DARKBROWN` #4C3F2F | `WHITE` #FFFFFF | `BLACK` #000000 | `BLANK` (clear) | `MAGENTA` #FF00FF |
+| `RAYWHITE` #F5F5F5 |  |  |  |  |
+
+### Vector2
+
+```tla
+Vector2(x, y)
+```
+
+A point, or a distance.
+
+```tla
+Vector2(3, 4)   \* <<3, 4>>
+```
+
+### Rectangle
+
+```tla
+Rectangle(x, y, width, height)
+```
+
+By its top left corner and its size.
+
+```tla
+Rectangle(1, 2, 30, 40)   \* [x |-> 1, y |-> 2, width |-> 30, height |-> 40]
+```
+
+### Camera2D
+
+```tla
+Camera2D(offset, target, rotation, zoom)
+```
+
+For Mode2D: the point `target` of the world is shown at the point `offset` of the window.
+
+## Drawing
+
+Define Draw as a frame, which is one of
+- a command, as below
+- a sequence of frames, drawn in order
+- a set of frames, drawn in no particular order
+A texture is the name of a picture's file, beside the spec. The text of
+DrawText may be any value. What raylib puts between a Begin and an End
+is here a frame within a frame.
+
+### ClearBackground
+
+```tla
+ClearBackground(color)
+```
+
+Fill the window. Every frame begins with this.
+
+```tla
+ClearBackground(SKYBLUE)
+```
+
+![ClearBackground](api/ClearBackground.png)
+
+### DrawPixel
+
+```tla
+DrawPixel(posX, posY, color)
+```
+
+One pixel.
+
+```tla
+{DrawPixel(10 + x * 6, 10 + y * 6, DARKBLUE) : x \in 0..30, y \in 0..13}
+```
+
+![DrawPixel](api/DrawPixel.png)
+
+### DrawLine
+
+```tla
+DrawLine(startPosX, startPosY, endPosX, endPosY, color)
+```
+
+A line, one pixel thick.
+
+```tla
+{DrawLine(20, 50, 180, 10 + 20 * i, DARKBLUE) : i \in 0..4}
+```
+
+![DrawLine](api/DrawLine.png)
+
+### DrawLineEx
+
+```tla
+DrawLineEx(startPos, endPos, thick, color)
+```
+
+A line, `thick` pixels thick.
+
+```tla
+DrawLineEx(<<20, 80>>, <<180, 20>>, 9, BLUE)
+```
+
+![DrawLineEx](api/DrawLineEx.png)
+
+### DrawLineBezier
+
+```tla
+DrawLineBezier(startPos, endPos, thick, color)
+```
+
+A line that eases out of one point and into the other.
+
+```tla
+DrawLineBezier(<<20, 80>>, <<180, 20>>, 5, BLUE)
+```
+
+![DrawLineBezier](api/DrawLineBezier.png)
+
+### DrawCircle
+
+```tla
+DrawCircle(centerX, centerY, radius, color)
+```
+
+A filled circle.
+
+```tla
+DrawCircle(100, 50, 38, RED)
+```
+
+![DrawCircle](api/DrawCircle.png)
+
+### DrawCircleV
+
+```tla
+DrawCircleV(center, radius, color)
+```
+
+The same, with the centre as a point.
+
+```tla
+DrawCircleV(<<100, 50>>, 38, MAROON)
+```
+
+![DrawCircleV](api/DrawCircleV.png)
+
+### DrawCircleSector
+
+```tla
+DrawCircleSector(center, radius, startAngle, endAngle, segments, color)
+```
+
+A slice of a circle. Angles go clockwise from three o'clock.
+
+```tla
+DrawCircleSector(<<100, 50>>, 42, 30, 330, 24, GOLD)
+```
+
+![DrawCircleSector](api/DrawCircleSector.png)
+
+### DrawCircleGradient
+
+```tla
+DrawCircleGradient(centerX, centerY, radius, inner, outer)
+```
+
+A circle that goes from one colour at its centre to another at its edge.
+
+```tla
+DrawCircleGradient(100, 50, 42, YELLOW, ORANGE)
+```
+
+![DrawCircleGradient](api/DrawCircleGradient.png)
+
+### DrawCircleLines
+
+```tla
+DrawCircleLines(centerX, centerY, radius, color)
+```
+
+The outline of a circle.
+
+```tla
+DrawCircleLines(100, 50, 38, RED)
+```
+
+![DrawCircleLines](api/DrawCircleLines.png)
+
+### DrawEllipse
+
+```tla
+DrawEllipse(centerX, centerY, radiusH, radiusV, color)
+```
+
+A filled ellipse, by its half width and half height.
+
+```tla
+DrawEllipse(100, 50, 70, 32, VIOLET)
+```
+
+![DrawEllipse](api/DrawEllipse.png)
+
+### DrawEllipseLines
+
+```tla
+DrawEllipseLines(centerX, centerY, radiusH, radiusV, color)
+```
+
+The outline of an ellipse.
+
+```tla
+DrawEllipseLines(100, 50, 70, 32, DARKPURPLE)
+```
+
+![DrawEllipseLines](api/DrawEllipseLines.png)
+
+### DrawRing
+
+```tla
+DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)
+```
+
+A ring, or a part of one: good for a gauge.
+
+```tla
+DrawRing(<<100, 50>>, 26, 40, -90, 150, 32, LIME)
+```
+
+![DrawRing](api/DrawRing.png)
+
+### DrawRingLines
+
+```tla
+DrawRingLines(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)
+```
+
+The outline of a ring.
+
+```tla
+DrawRingLines(<<100, 50>>, 26, 40, -90, 150, 32, DARKGREEN)
+```
+
+![DrawRingLines](api/DrawRingLines.png)
+
+### DrawRectangle
+
+```tla
+DrawRectangle(posX, posY, width, height, color)
+```
+
+A filled rectangle.
+
+```tla
+DrawRectangle(40, 20, 120, 60, MAROON)
+```
+
+![DrawRectangle](api/DrawRectangle.png)
+
+### DrawRectangleV
+
+```tla
+DrawRectangleV(position, size, color)
+```
+
+The same, with the position and the size as points.
+
+```tla
+DrawRectangleV(<<40, 20>>, <<120, 60>>, BROWN)
+```
+
+![DrawRectangleV](api/DrawRectangleV.png)
+
+### DrawRectangleRec
+
+```tla
+DrawRectangleRec(rec, color)
+```
+
+The same, from a Rectangle.
+
+```tla
+DrawRectangleRec(Rectangle(40, 20, 120, 60), BEIGE)
+```
+
+![DrawRectangleRec](api/DrawRectangleRec.png)
+
+### DrawRectanglePro
+
+```tla
+DrawRectanglePro(rec, origin, rotation, color)
+```
+
+A rectangle turned about `origin`, a point within it, which is put at the place of rec.
+
+```tla
+DrawRectanglePro(Rectangle(100, 50, 110, 40), <<55, 20>>, 20, ORANGE)
+```
+
+![DrawRectanglePro](api/DrawRectanglePro.png)
+
+### DrawRectangleGradientV
+
+```tla
+DrawRectangleGradientV(posX, posY, width, height, top, bottom)
+```
+
+From one colour at the top to another at the bottom.
+
+```tla
+DrawRectangleGradientV(40, 15, 120, 70, SKYBLUE, DARKBLUE)
+```
+
+![DrawRectangleGradientV](api/DrawRectangleGradientV.png)
+
+### DrawRectangleGradientH
+
+```tla
+DrawRectangleGradientH(posX, posY, width, height, left, right)
+```
+
+From one colour at the left to another at the right.
+
+```tla
+DrawRectangleGradientH(40, 15, 120, 70, GOLD, RED)
+```
+
+![DrawRectangleGradientH](api/DrawRectangleGradientH.png)
+
+### DrawRectangleLines
+
+```tla
+DrawRectangleLines(posX, posY, width, height, color)
+```
+
+The outline of a rectangle.
+
+```tla
+DrawRectangleLines(40, 20, 120, 60, MAROON)
+```
+
+![DrawRectangleLines](api/DrawRectangleLines.png)
+
+### DrawRectangleLinesEx
+
+```tla
+DrawRectangleLinesEx(rec, lineThick, color)
+```
+
+An outline `lineThick` pixels thick, inside the rectangle.
+
+```tla
+DrawRectangleLinesEx(Rectangle(40, 20, 120, 60), 8, MAROON)
+```
+
+![DrawRectangleLinesEx](api/DrawRectangleLinesEx.png)
+
+### DrawRectangleRounded
+
+```tla
+DrawRectangleRounded(rec, roundness, segments, color)
+```
+
+With round corners: roundness 100 makes a pill. 8 segments are plenty.
+
+```tla
+DrawRectangleRounded(Rectangle(40, 20, 120, 60), 50, 8, GOLD)
+```
+
+![DrawRectangleRounded](api/DrawRectangleRounded.png)
+
+### DrawRectangleRoundedLines
+
+```tla
+DrawRectangleRoundedLines(rec, roundness, segments, color)
+```
+
+The outline of the same.
+
+```tla
+DrawRectangleRoundedLines(Rectangle(40, 20, 120, 60), 50, 8, BROWN)
+```
+
+![DrawRectangleRoundedLines](api/DrawRectangleRoundedLines.png)
+
+### DrawTriangle
+
+```tla
+DrawTriangle(v1, v2, v3, color)
+```
+
+A filled triangle. Here its corners may be in any order.
+
+```tla
+DrawTriangle(<<100, 12>>, <<50, 88>>, <<150, 88>>, GREEN)
+```
+
+![DrawTriangle](api/DrawTriangle.png)
+
+### DrawTriangleLines
+
+```tla
+DrawTriangleLines(v1, v2, v3, color)
+```
+
+The outline of a triangle.
+
+```tla
+DrawTriangleLines(<<100, 12>>, <<50, 88>>, <<150, 88>>, DARKGREEN)
+```
+
+![DrawTriangleLines](api/DrawTriangleLines.png)
+
+### DrawPoly
+
+```tla
+DrawPoly(center, sides, radius, rotation, color)
+```
+
+A regular polygon, such as a hexagon.
+
+```tla
+DrawPoly(<<100, 50>>, 6, 42, 0, PURPLE)
+```
+
+![DrawPoly](api/DrawPoly.png)
+
+### DrawPolyLines
+
+```tla
+DrawPolyLines(center, sides, radius, rotation, color)
+```
+
+The outline of a regular polygon.
+
+```tla
+DrawPolyLines(<<100, 50>>, 6, 42, 0, DARKPURPLE)
+```
+
+![DrawPolyLines](api/DrawPolyLines.png)
+
+### DrawPolyLinesEx
+
+```tla
+DrawPolyLinesEx(center, sides, radius, rotation, lineThick, color)
+```
+
+The same, `lineThick` pixels thick.
+
+```tla
+DrawPolyLinesEx(<<100, 50>>, 6, 42, 0, 6, DARKPURPLE)
+```
+
+![DrawPolyLinesEx](api/DrawPolyLinesEx.png)
+
+### DrawText
+
+```tla
+DrawText(text, posX, posY, fontSize, color)
+```
+
+Text, by its top left corner. raylib's font is at its best in sizes of 10, 20, 30...
+
+```tla
+DrawText("score 120", 45, 40, 20, DARKGRAY)
+```
+
+![DrawText](api/DrawText.png)
+
+### DrawFPS
+
+```tla
+DrawFPS(posX, posY)
+```
+
+How many frames a second are being drawn.
+
+### DrawTextCentered
+
+```tla
+DrawTextCentered(text, centerX, posY, fontSize, color)
+```
+
+Text with its middle at centerX. Not of raylib: a spec cannot measure text.
+
+```tla
+<< DrawLine(100, 0, 100, 100, PINK), DrawTextCentered("game over", 100, 40, 20, DARKGRAY) >>
+```
+
+![DrawTextCentered](api/DrawTextCentered.png)
+
+### DrawTexture
+
+```tla
+DrawTexture(texture, posX, posY, tint)
+```
+
+A picture, by its top left corner. A tint of WHITE leaves it as it is.
+
+```tla
+DrawTexture("slime.png", 68, 42, WHITE)
+```
+
+![DrawTexture](api/DrawTexture.png)
+
+### DrawTextureV
+
+```tla
+DrawTextureV(texture, position, tint)
+```
+
+The same, with the position as a point.
+
+```tla
+DrawTextureV("slime.png", <<68, 42>>, SKYBLUE)
+```
+
+![DrawTextureV](api/DrawTextureV.png)
+
+### DrawTextureEx
+
+```tla
+DrawTextureEx(texture, position, rotation, scale, tint)
+```
+
+A picture turned about its corner, and larger or smaller.
+
+```tla
+DrawTextureEx("slime.png", <<30, 20>>, 8, 220, WHITE)
+```
+
+![DrawTextureEx](api/DrawTextureEx.png)
+
+### DrawTextureRec
+
+```tla
+DrawTextureRec(texture, source, position, tint)
+```
+
+The part `source` of a picture: see SheetRec. A negative width shows it mirrored.
+
+```tla
+<< DrawTextureRec("slime.png", SheetRec(1, 4, 16, 16), <<70, 42>>, WHITE),
+   DrawTextureRec("slime.png", Rectangle(16, 0, -16, 16), <<110, 42>>, WHITE) >>
+```
+
+![DrawTextureRec](api/DrawTextureRec.png)
+
+### DrawTexturePro
+
+```tla
+DrawTexturePro(texture, source, dest, origin, rotation, tint)
+```
+
+The part `source` of a picture, made to fill `dest`, and turned about `origin`.
+
+```tla
+DrawTexturePro("slime.png", SheetRec(3, 4, 16, 16), Rectangle(100, 50, 80, 80), <<40, 40>>, -15, WHITE)
+```
+
+![DrawTexturePro](api/DrawTexturePro.png)
+
+### Mode2D
+
+```tla
+Mode2D(camera, frame)
+```
+
+BeginMode2D: a frame seen by a camera.
+
+```tla
+Mode2D(Camera2D(<<100, 50>>, <<20, 10>>, 15, 300),
+       << DrawRectangle(0, 0, 40, 20, LIME), DrawText("near", 9, 6, 10, WHITE) >>)
+```
+
+![Mode2D](api/Mode2D.png)
+
+### ScissorMode
+
+```tla
+ScissorMode(x, y, width, height, frame)
+```
+
+BeginScissorMode: only what is inside this rectangle of a frame.
+
+```tla
+ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED))
+```
+
+![ScissorMode](api/ScissorMode.png)
+
+## Sound
+
+Define Sound as a frame of these. It is an action, so it can
+compare x with x'.
+
+### PlaySound
+
+```tla
+PlaySound(sound)
+```
+
+The name of a sound's file, beside the spec: .wav, .ogg or .mp3.
+
+### PlayTone
+
+```tla
+PlayTone(frequency, milliseconds)
+```
+
+A beep. Not of raylib.
+
+## Effects and animation
+
+What is seen, but is no part of the state, so that the checker never has
+to think of it. None of this is of raylib.
+
+Two more kinds of frame for Draw. Smooth glides from where the frame with
+the same id was drawn last to where it is now. Animation shows its frames
+one after another, for ever.
+
+Define Effects as a frame of these. Like Sound, it is an action.
+
+### Smooth
+
+```tla
+Smooth(id, milliseconds, frame)
+```
+
+The frame, gliding from where one with this id was drawn last.
+
+### Animation
+
+```tla
+Animation(milliseconds, frames)
+```
+
+One frame after another, each for so long, for ever.
+
+### SheetRec
+
+```tla
+SheetRec(index, columns, width, height)
+```
+
+The picture at an index, from 0, of a sheet of so many columns, for DrawTextureRec.
+
+```tla
+SheetRec(5, 4, 16, 16)   \* Rectangle(16, 16, 16, 16)
+```
+
+### Burst
+
+```tla
+Burst(position, count, color, speed, milliseconds)
+```
+
+Particles that fly out of a point, at up to `speed` pixels a second, and fade.
+
+### Shake
+
+```tla
+Shake(pixels, milliseconds)
+```
+
+Shake the whole picture, by up to so many pixels, less and less.
+
+### Flash
+
+```tla
+Flash(color, milliseconds)
+```
+
+Fill the window with a colour that fades.
+
+## Numbers and vectors
+
+raymath, and what TLA+ leaves out.
+
+### Min
+
+```tla
+Min(a, b)
+```
+
+The smaller of two.
+
+```tla
+Min(3, 5)   \* 3
+```
+
+### Max
+
+```tla
+Max(a, b)
+```
+
+The larger of two.
+
+```tla
+Max(3, 5)   \* 5
+```
+
+### Abs
+
+```tla
+Abs(a)
+```
+
+Without its sign.
+
+```tla
+Abs(-4)   \* 4
+```
+
+### Sign
+
+```tla
+Sign(a)
+```
+
+-1, 0 or 1.
+
+```tla
+Sign(-4)   \* -1
+```
+
+### Clamp
+
+```tla
+Clamp(value, min, max)
+```
+
+The nearest to value that is from min to max.
+
+```tla
+Clamp(12, 0, 10)   \* 10
+```
+
+### Wrap
+
+```tla
+Wrap(value, min, max)
+```
+
+value, going round from max to min: for a world whose edges meet.
+
+```tla
+Wrap(12, 0, 10)   \* 2
+Wrap(-1, 0, 10)   \* 9
+```
+
+### Lerp
+
+```tla
+Lerp(start, end, amount)
+```
+
+Between start and end, by an amount in percent.
+
+```tla
+Lerp(100, 200, 25)   \* 125
+```
+
+### Range
+
+```tla
+Range(f)
+```
+
+The values of a function: what is in a sequence.
+
+```tla
+Range(<<5, 7, 5>>)   \* {5, 7}
+```
+
+### Vector2Add
+
+```tla
+Vector2Add(v1, v2)
+```
+
+Two vectors, added.
+
+```tla
+Vector2Add(<<1, 2>>, <<10, 20>>)   \* <<11, 22>>
+```
+
+### Vector2Subtract
+
+```tla
+Vector2Subtract(v1, v2)
+```
+
+The way from v2 to v1.
+
+```tla
+Vector2Subtract(<<11, 22>>, <<1, 2>>)   \* <<10, 20>>
+```
+
+### Vector2Scale
+
+```tla
+Vector2Scale(v, scale)
+```
+
+A vector so many times as long.
+
+```tla
+Vector2Scale(<<1, 2>>, 5)   \* <<5, 10>>
+```
+
+## Collisions
+
+Collisions.
+
+### CheckCollisionRecs
+
+```tla
+CheckCollisionRecs(rec1, rec2)
+```
+
+Do two rectangles overlap? Not if they only touch.
+
+```tla
+CheckCollisionRecs(Rectangle(0, 0, 10, 10), Rectangle(9, 9, 10, 10))   \* TRUE
+CheckCollisionRecs(Rectangle(0, 0, 10, 10), Rectangle(10, 0, 10, 10))   \* FALSE
+```
+
+### CheckCollisionPointRec
+
+```tla
+CheckCollisionPointRec(point, rec)
+```
+
+Is a point in a rectangle?
+
+```tla
+CheckCollisionPointRec(<<9, 9>>, Rectangle(0, 0, 10, 10))   \* TRUE
+CheckCollisionPointRec(<<10, 9>>, Rectangle(0, 0, 10, 10))   \* FALSE
+```
+
+### CheckCollisionPointCircle
+
+```tla
+CheckCollisionPointCircle(point, center, radius)
+```
+
+Is a point in a circle, or on its edge?
+
+```tla
+CheckCollisionPointCircle(<<3, 4>>, <<0, 0>>, 5)   \* TRUE
+```
+
+### CheckCollisionCircles
+
+```tla
+CheckCollisionCircles(center1, radius1, center2, radius2)
+```
+
+Do two circles touch?
+
+```tla
+CheckCollisionCircles(<<0, 0>>, 5, <<10, 0>>, 5)   \* TRUE
+```
+
+### CheckCollisionCircleRec
+
+```tla
+CheckCollisionCircleRec(center, radius, rec)
+```
+
+Does a circle touch a rectangle?
+
+```tla
+CheckCollisionCircleRec(<<0, 0>>, 5, Rectangle(4, 4, 9, 9))   \* FALSE
+```
+
+### GetCollisionRec
+
+```tla
+GetCollisionRec(rec1, rec2)
+```
+
+What two rectangles have in common; of no size if nothing.
+
+```tla
+GetCollisionRec(Rectangle(0, 0, 10, 10), Rectangle(6, 7, 10, 10))   \* Rectangle(6, 7, 4, 3)
+```
+
+## Cells and levels
+
+`EXTENDS Studio, Grid`
+
+Cells, and levels.
+
+### Cells
+
+```tla
+Cells(cols, rows)
+```
+
+All the cells of a board.
+
+```tla
+Cells(2, 2)   \* {<<1, 1>>, <<1, 2>>, <<2, 1>>, <<2, 2>>}
+```
+
+### CellsWith
+
+```tla
+CellsWith(level, chars)
+```
+
+Where a level has one of these characters. A level is a sequence of strings, one for a row, each as long as the first.
+
+```tla
+CellsWith(<<"#.#", "@.*">>, {".", "@"})   \* {<<2, 1>>, <<1, 2>>, <<2, 2>>}
+```
+
+### Toward
+
+```tla
+Toward
+```
+
+What to add to a cell, or a position, to go that way. Its DOMAIN is the four keys.
+
+```tla
+Toward["left"]   \* <<-1, 0>>
+```
+
+### Beside
+
+```tla
+Beside(cell)
+```
+
+The four cells that share a side with this one.
+
+```tla
+Beside(<<5, 5>>)   \* {<<4, 5>>, <<6, 5>>, <<5, 4>>, <<5, 6>>}
+```
+
+### Around
+
+```tla
+Around(cell)
+```
+
+The eight that touch it.
+
+```tla
+Cardinality(Around(<<5, 5>>))   \* 8
+```
+
+### Steps
+
+```tla
+Steps(from, to)
+```
+
+How many steps from one cell to another, with nothing in the way.
+
+```tla
+Steps(<<1, 1>>, <<3, 4>>)   \* 5
+```
+
+### Reachable
+
+```tla
+Reachable(from, open)
+```
+
+The cells that can be walked to from some cells without leaving `open`.
+
+```tla
+Reachable({<<1, 1>>}, CellsWith(<<"..#.">>, {"."}))   \* {<<1, 1>>, <<2, 1>>}
+```
+
+## Between cells and pixels
+
+`EXTENDS Studio, Grid`
+
+Between cells and pixels.
+
+### CellRec
+
+```tla
+CellRec(cell, size)
+```
+
+The square that a cell is, on a board of squares of a size.
+
+```tla
+CellRec(<<3, 1>>, 16)   \* Rectangle(32, 0, 16, 16)
+```
+
+### CellAt
+
+```tla
+CellAt(position, size)
+```
+
+The cell at a position.
+
+```tla
+CellAt(<<33, 5>>, 16)   \* <<3, 1>>
+```
+
+### CellsUnder
+
+```tla
+CellsUnder(rec, size)
+```
+
+The cells that a rectangle covers some of.
+
+```tla
+CellsUnder(Rectangle(10, 0, 10, 10), 16)   \* {<<1, 1>>, <<2, 1>>}
+```
+
+### DrawTiles
+
+```tla
+DrawTiles(texture, columns, size, level, tiles)
+```
+
+Draw a level from a sprite sheet: tiles gives the index in the sheet for a character.
+
+```tla
+DrawTiles("slime.png", 4, 16, <<"a b c d a b", " d c b a d ", "a b c d a b">>,
+          [a |-> 0, b |-> 1, c |-> 2, d |-> 3])
+```
+
+![DrawTiles](api/DrawTiles.png)
+
+## Moving among solids
+
+`EXTENDS Studio, Physics`
+
+Moving, and stopping.
+
+### MoveX
+
+```tla
+MoveX(rec, dx, solids)
+```
+
+A rectangle, moved sideways by dx, or as far as the first solid in the way.
+
+```tla
+MoveX(Rectangle(0, 0, 10, 10), 50, {Rectangle(30, 0, 5, 10)})   \* Rectangle(20, 0, 10, 10)
+```
+
+### MoveY
+
+```tla
+MoveY(rec, dy, solids)
+```
+
+The same, up or down.
+
+```tla
+MoveY(Rectangle(0, 0, 10, 10), 50, {})   \* Rectangle(0, 50, 10, 10)
+```
+
+### Move
+
+```tla
+Move(rec, velocity, solids)
+```
+
+Both: sideways, then up or down, so that it slides along walls and floors.
+
+```tla
+Move(Rectangle(0, 0, 10, 10), <<5, 9>>, {Rectangle(0, 12, 99, 9)})   \* Rectangle(5, 2, 10, 10)
+```
+
+### Overlaps
+
+```tla
+Overlaps(rec, solids)
+```
+
+Is it in one of them?
+
+```tla
+Overlaps(Rectangle(0, 0, 10, 10), {Rectangle(5, 5, 9, 9)})   \* TRUE
+```
+
+### OnFloor
+
+```tla
+OnFloor(rec, solids)
+```
+
+Does it stand on one of them?
+
+```tla
+OnFloor(Rectangle(0, 0, 10, 10), {Rectangle(0, 10, 99, 9)})   \* TRUE
+```

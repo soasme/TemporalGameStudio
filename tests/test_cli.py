@@ -1,0 +1,85 @@
+"""The command line."""
+import engine
+import host
+
+from helpers import COUNTER, TMP, fails, place, write
+from studio import cli
+from studio.files import text
+
+BOUNDED = COUNTER.replace("n + 1 ELSE n", "(n + 1) % 5 ELSE n")
+
+
+def test_new_and_build():
+    here = f"{place()}/space-cats"
+    spec = f"{here}/Spacecats.tla"
+    assert cli.main(["new", here]) == 0
+    assert cli.main(["sim", "--ticks", "50", "--runs", "1", spec]) == 0
+    assert cli.main(["check", spec]) == 0
+    assert cli.main(["test", spec]) == 0, "a new game comes with tests"
+    assert cli.main(["new", here]) == 1, "it is there already"
+    assert cli.main(["build", "--html", "-o", f"{TMP}/cats.html", spec]) == 0
+    page = host.read(f"{TMP}/cats.html").decode()
+    assert "MODULE Spacecats" in page and not any("{{" + n + "}}" in page for n in ("title", "game", "main", "worker"))
+    assert cli.main(["build", "-o", f"{TMP}/cats", spec]) == 0
+    assert b"MODULE Spacecats" in host.read(f"{TMP}/cats")
+    assert cli.main(["new", f"{TMP}/9lives"]) == 1, "not a name for a module"
+
+
+def test_arguments():
+    f, a = cli.parse(["run", "--seed=3", "G.tla", "--watch"])
+    assert f is cli.run and a["seed"] == 3 and a["watch"] is True and a["tps"] is None and a["game"] == "G.tla"
+    assert cli.parse(["build", "-o", "x", "--html", "G.tla"])[1]["output"] == "x"
+    for argv, message in ((["paly"], "there is no command paly"), (["run"], "usage: tstudio run"), (["run", "a", "b"], "usage: tstudio run"),
+                          (["run", "--seed"], "--seed needs a value"), (["run", "--seed", "x", "G"], "--seed needs a number"),
+                          (["run", "--html", "G"], "has no option --html")):
+        fails(message, cli.parse, argv)
+    for argv in ([], ["--help"], ["run", "-h"], ["--version"]):
+        assert cli.parse(argv)[0] is None and cli.main(argv) == 0
+
+
+def test_every_command_says_what_it_does():
+    told = cli.parse([])[1]
+    for name, (f, names, options) in cli.COMMANDS.items():
+        assert f.__doc__ and name in told
+        said = cli.parse([name, "--help"])[1]
+        assert all(o in said and o in cli.OPTIONS for o in options), name
+
+
+def test_check_saves_what_it_finds():
+    spec = write(BOUNDED, "INVARIANT Small")
+    assert cli.main(["check", spec]) == 12
+    trace = engine.parse(text(spec[:-4] + ".trace"))
+    assert trace["cfg"] == "G.cfg" and [s["n"] for s in trace["states"]] == [0, 1, 2, 3]
+    assert cli.main(["check", write(BOUNDED)]) == 0
+    assert cli.main(["check", "nowhere.tla"]) == 1
+
+
+def test_sim_finds_a_violation():
+    assert cli.main(["sim", write(BOUNDED, "INVARIANT Small")]) == 1
+    assert cli.main(["sim", "--ticks", "20", "--runs", "3", write(BOUNDED)]) == 0
+
+
+def test_solve():
+    spec = write(BOUNDED + "Won == n = 4")
+    assert cli.main(["solve", spec]) == 0
+    assert len(engine.parse(text(spec[:-4] + ".win.trace"))["states"]) == 5
+    assert cli.main(["solve", write(BOUNDED + "Won == n = 9")]) == 1, "there is no way"
+    assert cli.main(["solve", write(BOUNDED)]) == 1, "it does not say what winning is"
+
+
+def test_solve_each():
+    """Starts as levels: can each be won?"""
+    levels = BOUNDED.replace("VARIABLE n", "VARIABLES n, level").replace("Init == n = 0", "Init == n = 0 /\\ level \\in 1..3") \
+        .replace("n' =", "level' = level /\\ n' =") + "Won == n = 1 + level"
+    assert cli.main(["solve", "--each", write(levels)]) == 0
+    assert cli.main(["solve", "--each", write(levels.replace("1 + level", "2 * level"))]) == 1, "the third cannot"
+
+
+def test_traces_know_their_constants():
+    spec = write(BOUNDED)
+    here = spec[:-6]
+    host.mkdir(f"{here}/small")
+    cli.save(f"{here}/a.trace", spec, f"{here}/small/S.cfg", [])
+    assert engine.parse(text(f"{here}/a.trace")) == {"cfg": "small/S.cfg", "states": []}
+    cli.save(f"{here}/a.trace", f"{here}/small/G.tla", spec[:-4] + ".cfg", [])
+    assert engine.parse(text(f"{here}/a.trace"))["cfg"] == "../G.cfg"

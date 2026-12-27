@@ -98,6 +98,20 @@ GIVES(GetScreenWidth, "", spy_int(c, GetScreenWidth()))
 GIVES(GetScreenHeight, "", spy_int(c, GetScreenHeight()))
 DOES(BeginDrawing, "", BeginDrawing())
 DOES(EndDrawing, "", EndDrawing())
+/* How many pixels of two pictures differ by more than `least` in some channel; -1 if the sizes do. For the tests. */
+static int difference(const char *one, const char *two, int least) {
+    Image a = LoadImage(one), b = LoadImage(two);
+    int n = -1;
+    if (a.data && b.data && a.width == b.width && a.height == b.height) {
+        Color *p = LoadImageColors(a), *q = LoadImageColors(b);
+        n = 0;
+        for (int i = 0; i < a.width * a.height; i++)
+            n += abs(p[i].r - q[i].r) > least || abs(p[i].g - q[i].g) > least || abs(p[i].b - q[i].b) > least;
+        UnloadImageColors(p), UnloadImageColors(q);
+    }
+    UnloadImage(a), UnloadImage(b);
+    return n;
+}
 FUNCTION(rl_Screenshot) {   /* TakeScreenshot, to any path */
     (void)closure;
     Arg a[1];
@@ -107,6 +121,8 @@ FUNCTION(rl_Screenshot) {   /* TakeScreenshot, to any path */
     UnloadImage(image);
     return spy_none(c);
 }
+
+GIVES(ImageDifference, "ssi", spy_int(c, difference(a[0].s, a[1].s, a[2].i)))
 
 /* input */
 GIVES(IsKeyDown, "i", spy_bool(c, IsKeyDown(a[0].i)))
@@ -211,7 +227,7 @@ DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i])
 #define F(name) {#name, rl_##name}
 static const Function functions[] = {
     F(InitWindow), F(CloseWindow), F(BeginCanvas), F(EndCanvas), F(ToggleFullscreen), F(WindowShouldClose), F(SetTargetFPS), F(SetTraceLogLevel), F(GetFrameTime),
-    F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(IsKeyDown),
+    F(GetScreenWidth), F(GetScreenHeight), F(BeginDrawing), F(EndDrawing), F(Screenshot), F(ImageDifference), F(IsKeyDown),
     F(IsKeyPressed), F(IsKeyPressedRepeat), F(IsMouseButtonDown), F(IsMouseButtonPressed), F(IsGamepadAvailable),
     F(IsGamepadButtonDown), F(GetGamepadAxisMovement), F(GetMouseX), F(GetMouseY), F(ClearBackground), F(BeginMode2D),
     F(EndMode2D), F(BeginScissorMode), F(EndScissorMode), F(DrawPixel), F(DrawLine), F(DrawLineEx), F(DrawLineBezier),

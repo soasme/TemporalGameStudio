@@ -9,10 +9,13 @@
 (***************************************************************************)
 EXTENDS Studio
 
+-----------------------------------------------------------------------------
+(* Moving, and stopping.                                                   *)
+
 LOCAL Least(S)    == CHOOSE a \in S : \A b \in S : a <= b
 LOCAL Greatest(S) == CHOOSE a \in S : \A b \in S : a >= b
 
-\* rec, moved sideways by dx, or as far as the first solid in the way.
+\* A rectangle, moved sideways by dx, or as far as the first solid in the way.
 MoveX(rec, dx, solids) ==
     LET level == {s \in solids : s.y < rec.y + rec.height /\ rec.y < s.y + s.height}
         right == {s.x - rec.width : s \in {s \in level : s.x >= rec.x + rec.width}}
@@ -28,9 +31,11 @@ MoveY(rec, dy, solids) ==
     IN  [rec EXCEPT !.y = IF dy > 0 THEN Least(below \cup {rec.y + dy})
                           ELSE IF dy < 0 THEN Greatest(above \cup {rec.y + dy}) ELSE @]
 
-\* Sideways, then up or down, so that it slides along walls and floors.
+\* Both: sideways, then up or down, so that it slides along walls and floors.
 Move(rec, velocity, solids) == MoveY(MoveX(rec, velocity[1], solids), velocity[2], solids)
 
+\* Is it in one of them?
 Overlaps(rec, solids) == \E s \in solids : CheckCollisionRecs(rec, s)
+\* Does it stand on one of them?
 OnFloor(rec, solids)  == Overlaps([rec EXCEPT !.y = @ + 1], solids)
 =============================================================================

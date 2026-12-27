@@ -116,7 +116,8 @@ class Game:
 
     def sound(self):
         """The sounds and effects of the step just taken."""
-        return self.commands(self.step["studio"])
+        said = self.step["studio"]
+        return [] if type(said) is int else self.commands(said)   # a number: no step yet
 
     def reload(self, state):
         """Pick up an edited spec, keeping the values of the variables it still has."""

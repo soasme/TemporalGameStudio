@@ -119,9 +119,14 @@ deploy: site
 	tools/deploy.sh
 
 test: bin/tstudio
-	$(SPYC) $(ROOTS) -o $(B)/test tests/test_studio.py $(MODULES) $(LINK)
-	$(B)/test
+	$(SPYC) $(ROOTS) -I tests -I tools -o $(B)/test tests/main.py $(MODULES) $(LINK)
+	$(B)/test $(ONLY)
 	if command -v node >/dev/null; then node tests/errors.mjs; fi
+# The pictures of the reference, which are also what drawing is tested against, and the pages made from the source.
+# Needs a display (or xvfb-run).
+pictures: bin/tstudio
+	$(SPYC) $(ROOTS) -I tools -o $(B)/pictures tools/pictures.py $(MODULES) $(LINK)
+	$(B)/pictures
 # Needs ffmpeg, and a display (or xvfb-run).
 film: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
@@ -132,9 +137,9 @@ film: bin/tstudio
 		docs/img/$$n.gif; done
 
 clean:
-	rm -rf bin site $(B)/gen $(B)/*.o $(B)/test $(B)/site $(B)/film
+	rm -rf bin site $(B)/gen $(B)/*.o $(B)/test $(B)/site $(B)/film $(B)/pictures
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test film clean distclean
+.PHONY: all install site deploy test pictures film clean distclean
 .DELETE_ON_ERROR:

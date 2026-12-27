@@ -61,6 +61,10 @@ def new(a):
     files = {f"{name}.tla": TEMPLATE.format(name=name),
              f"{name}.cfg": "\\* A small world for the model checker: tstudio check\n"
                             "CONSTANTS\n    W = 64\n    H = 48\nINIT Init\nNEXT Next\nINVARIANT InBounds\n",
+             f"{name}.test": "\\* tstudio test\ntest it moves\n    hold right 10\n    expect x = (W - Size) \\div 2 + 40\n\n"
+                             "test it stops at the edge\n    hold left+up 500\n    expect <<x, y>> = <<0, 0>>\n\n"
+                             "test it can get to every corner of a small world\n    config " + name + ".cfg\n    can x = W - Size /\\ y = H - Size\n\n"
+                             "test a monkey\n    play 300\n",
              f"{name}.play.cfg": "\\* The world you play in: tstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
     for f in files:
         if host.exists(f"{folder_}/{f}"):
@@ -69,7 +73,7 @@ def new(a):
     for f, source in files.items():
         host.write(f"{folder_}/{f}", source)
     spec = f"{folder_}/{name}.tla"
-    print(f"created {spec}\n\n  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio build {spec}")
+    print(f"created {spec}\n\n  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio test {spec}\n  tstudio build {spec}")
 
 
 def run(a):
@@ -118,7 +122,11 @@ def check(a):
     for f in (a["game"], cfg):
         if not host.exists(f):
             raise StudioError(f"no such file: {f}")
-    status, states, _ = engine.check(a["game"], cfg, a["workers"] or host.cpus())
+    complete = whole(cfg)
+    status, states, _ = engine.check(a["game"], complete, a["workers"] or host.cpus())
+    if complete != cfg:
+        host.remove(complete)
+        host.remove(folder(complete))
     if states:
         trace = stem(cfg) + ".trace"
         save(trace, a["game"], cfg, states)
@@ -131,6 +139,16 @@ def check(a):
 def test(a):
     """run the tests of a game, or of all in a folder"""
     return 1 if harness.run(a["game"], a["only"], a["seconds"] or 60, a["workers"] or host.cpus(), a["update"]) else 0
+
+
+def whole(cfg):
+    """The .cfg file, or a copy that names Init and Next where it leaves them out, as it may."""
+    source = text(cfg)
+    if "INIT" in config.tokens(source, cfg) or "SPECIFICATION" in config.tokens(source, cfg):
+        return cfg
+    copy = f"{host.tempdir()}/{base(cfg)}"
+    host.write(copy, source + "\nINIT Init\nNEXT Next\n")
+    return copy
 
 
 def solve(a):

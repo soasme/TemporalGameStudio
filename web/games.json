@@ -1,5 +1,32 @@
 [
   {
+   "name": "Tumble",
+   "say": "Roll the block to the hole. In space.",
+   "keys": "Arrow keys to roll, space to go on",
+   "swipes": "Swipe on the picture to roll, and tap it to go on.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Go on"]],
+   "hint": true,
+   "win": {"cfg": "Tumble.last.cfg", "label": "Watch the hardest level", "why": "Thirty-four moves, and the checker says that there is no shorter way. A search found the level."}
+  },
+  {
+   "name": "Cavern",
+   "say": "Take every gem, then the door.",
+   "keys": "Left and right to run, up or space to jump",
+   "swipes": "Use the buttons. Hold jump to go higher.",
+   "touch": [["left"], ["right"], ["space", "Jump"]],
+   "small": "Cavern.first.cfg",
+   "win": {"cfg": "Cavern.first.cfg", "label": "Watch the fastest way", "why": "The best possible time is not a record. The checker tried every way through the first level, and there is none faster."}
+  },
+  {
+   "name": "Delve",
+   "say": "Down through the slimes, a step at a time.",
+   "keys": "Arrow keys to walk and to strike, space to wait",
+   "swipes": "Swipe on the picture to walk and to strike, and tap it to wait.",
+   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Wait"]],
+   "small": "Delve.first.cfg",
+   "win": {"cfg": "Delve.first.cfg", "label": "Watch the quickest way down", "why": "There is none quicker to the first stairs, whatever the slimes do. The checker picks the dice as well."}
+  },
+  {
    "name": "Pong",
    "say": "You are the blue paddle. First to five.",
    "keys": "Up and down to move, space to serve",
@@ -43,32 +70,5 @@
    "touch": [["left"], ["up"], ["down"], ["right"], ["r", "Again"]],
    "hint": true,
    "win": {"cfg": "Sokoban.cfg", "label": "Watch the shortest solution", "why": "The checker claims that nobody can win, and looks for the play that proves it wrong."}
-  },
-  {
-   "name": "Cavern",
-   "say": "Take every gem, then the door.",
-   "keys": "Left and right to run, up or space to jump",
-   "swipes": "Use the buttons. Hold jump to go higher.",
-   "touch": [["left"], ["right"], ["space", "Jump"]],
-   "small": "Cavern.first.cfg",
-   "win": {"cfg": "Cavern.first.cfg", "label": "Watch the fastest way", "why": "The best possible time is not a record. The checker tried every way through the first level, and there is none faster."}
-  },
-  {
-   "name": "Delve",
-   "say": "Down through the slimes, a step at a time.",
-   "keys": "Arrow keys to walk and to strike, space to wait",
-   "swipes": "Swipe on the picture to walk and to strike, and tap it to wait.",
-   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Wait"]],
-   "small": "Delve.first.cfg",
-   "win": {"cfg": "Delve.first.cfg", "label": "Watch the quickest way down", "why": "There is none quicker to the first stairs, whatever the slimes do. The checker picks the dice as well."}
-  },
-  {
-   "name": "Tumble",
-   "say": "Roll the block to the hole. In space.",
-   "keys": "Arrow keys to roll, space to go on",
-   "swipes": "Swipe on the picture to roll, and tap it to go on.",
-   "touch": [["left"], ["up"], ["down"], ["right"], ["space", "Go on"]],
-   "hint": true,
-   "win": {"cfg": "Tumble.last.cfg", "label": "Watch the hardest level", "why": "Thirty-four moves, and the checker says that there is no shorter way. A search found the level."}
   }
 ]

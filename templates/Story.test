@@ -1,0 +1,20 @@
+test the gate is locked without the key
+  press down space
+  expect page = "gate"
+  given bag = {"key"}
+  press space
+  expect page = "garden"
+
+test the frog has the key
+  press space space
+  expect page = "gate" /\ bag = {"key"}
+  expect draws DrawText("you have a key", 440, 330, 20, GOLD)
+
+test every page can be read, and every way comes to an end
+  can page = "well"
+  can page = "garden"
+  can page = "home"
+  always can Ended
+
+test a monkey
+  play 300

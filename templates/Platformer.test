@@ -1,0 +1,24 @@
+test the level can be done, and there is nowhere to get stuck
+  can Won
+  always can Won
+
+test a jump is three cells high
+  hold up until v >= 0
+  expect man.y = Begin.y - 3 * Cell
+
+test spikes send him back
+  given man = Rectangle(9 * Cell, 7 * Cell - 1, 3, 3)
+  given coins = {}
+  wait until man = Begin
+  expect Cardinality(coins) = 2
+
+test the flag wants all the coins
+  given man = Rectangle(18 * Cell, 5 * Cell, 3, 3)
+  wait
+  expect ~done
+  given coins = {}
+  wait
+  expect done
+
+test a monkey
+  play 300

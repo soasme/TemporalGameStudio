@@ -8,6 +8,7 @@ const base = (path) => path.split("/").pop().replace(/\.tla$/, "");
 
 function simplify(text) {
   let where = null;
+  if (text.includes("module.TLCEval.tlcEval(")) text = text.split("following error:\n").slice(1).join("following error:\n") || text;   // which spec.js puts around what it asks
   const lines = text.split("\n").filter((line) => {
     const m = /^\s*line (\d+), col (\d+) to line (\d+), col (\d+) of module (\w+)/.exec(line);
     if (m) where ??= [m[5], ...m.slice(1, 5).map(Number)];

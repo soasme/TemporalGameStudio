@@ -49,19 +49,32 @@ function ask(op, id, expr) {
   const text = attempt(() => {
     if (op === "initial") return m.UTF8ToString(m._manyan_initial());
     if (op === "next") return m.UTF8ToString(m._manyan_next(id));
-    const s = cString(expr);
+    // manyan 0.36.5 gives a function over a product, such as Cells of Grid, only once it is worked out.
+    const s = cString(expr.startsWith("TLCSet") ? expr : `TLCEval(\n${expr})`);
     try { return m.UTF8ToString(m._manyan_eval(id, s)); } finally { m._free(s); }
   }, () => '{"error": "manyan stopped"}');
   printed.length = 0;
   const r = JSON.parse(text);
   if (r && !Array.isArray(r) && Object.keys(r).join() === "error") throw new Error(r.error);
-  return r;
+  return op === "eval" ? plain(r) : r;
 }
 
 // --- values, as TLA+ text (values.py)
 
+// v with every sequence in it as an array.
+function plain(v) {
+  if (!v || typeof v !== "object" || "#tla" in v) return v;
+  if (Array.isArray(v)) return v.map(plain);
+  if ("#map" in v) {
+    const seq = items(v);
+    return seq ? seq.map(plain) : { "#map": v["#map"].map(plain) };
+  }
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+}
+
 function items(v) {
   if (Array.isArray(v)) return v;
+  if (v && typeof v === "object" && !Object.keys(v).length) return [];   // a record without fields is the empty sequence
   if (v && typeof v === "object" && "#map" in v) {
     const d = new Map(v["#map"]), out = [];
     for (let i = 1; i <= d.size; i++) {

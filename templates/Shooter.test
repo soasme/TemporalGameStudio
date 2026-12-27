@@ -1,0 +1,25 @@
+test a shot breaks a rock
+  given rocks = {<<ship, 5>>}
+  given shots = {<<ship, 6>>}
+  wait where rocks = {}
+  expect score = 1
+  expect plays Burst
+
+test a rock that lands costs a life
+  given rocks = {<<0, Rows - 2>>}
+  wait
+  expect lives = 2
+  expect plays Shake
+
+test space starts again
+  given lives = 0
+  press space
+  expect lives = 3
+
+test it can be won
+  config Shooter.cfg
+  given score = Goal - 1
+  can Won
+
+test a monkey
+  play 300

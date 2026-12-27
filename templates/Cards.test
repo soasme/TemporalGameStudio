@@ -1,0 +1,22 @@
+test higher
+  given shown = <<<<5, "hearts">>>>
+  given deck = Cards \ Range(shown)
+  press up where shown[2] = <<9, "spades">>
+  expect state = "guess"
+  press up where shown[3] = <<2, "hearts">>
+  expect state = "lost"
+  press space
+  expect Len(shown) = 1 /\ state = "guess"
+
+test the same is right either way
+  given shown = <<<<5, "hearts">>>>
+  given deck = Cards \ Range(shown)
+  press down where shown[2] = <<5, "spades">>
+  expect state = "guess"
+
+test six in a row, with luck
+  config Cards.cfg
+  can Won in 5
+
+test a monkey
+  play 300

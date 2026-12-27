@@ -1,0 +1,26 @@
+test a stone goes where the hand is
+  press left
+  press space where stones[<<3, 3>>] = "O"
+  expect stones[<<1, 2>>] = "X"
+  expect hand = <<1, 2>>
+
+test not on another
+  given stones = [Empty EXCEPT ![<<2, 2>>] = "O", ![<<1, 1>>] = "X"]
+  press space
+  expect stones[<<2, 2>>] = "O"
+
+test three in a row
+  given stones = [Empty EXCEPT ![<<1, 2>>] = "X", ![<<3, 2>>] = "X", ![<<1, 1>>] = "O", ![<<2, 1>>] = "O"]
+  press space
+  expect Won
+  press space
+  expect stones = Empty
+
+test nobody has to win
+  config Board.cfg
+  can Won
+  can Lost
+  can Over /\ ~Won /\ ~Lost
+
+test a monkey
+  play 200

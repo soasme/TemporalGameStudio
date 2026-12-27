@@ -170,6 +170,26 @@ Draw == << ClearBackground(SKYBLUE), View(World), DrawText(score, 10, 10, 20, WH
 
 What is outside `View` stays where it is, such as the score.
 
+## In 3D
+
+The state of a 3D game need not know of three dimensions. Keep it flat, on a board, and let `Draw` build the world:
+`x` goes right, `y` goes up, and `z` comes towards you. Lengths are in hundredths, so a cube of 100 is raylib's cube of 1.
+
+```tla
+At(c, up) == <<c[1] * 100, up, c[2] * 100>>
+Eye       == Camera3D(<<300, 700, 900>>, <<300, 0, 200>>, <<0, 1, 0>>, 45, CAMERA_PERSPECTIVE)
+World     == << DrawPlane(<<300, 0, 200>>, <<800, 600>>, DARKGREEN),
+                {DrawCube(At(c, 50), 100, 100, 100, BEIGE) : c \in Walls},
+                Smooth("me", 120, DrawSphere(At(man, 40), 40, RED)) >>
+Draw      == << ClearBackground(SKYBLUE), Mode3D(Eye, World), DrawText("what is after it lies on top", 10, 10, 20, WHITE) >>
+```
+
+- Solids are shaded, so that their sides can be told apart. There are cubes, spheres, cylinders (and cones: a top of 0), planes and triangles.
+- `SmoothMode3D` lets the camera glide after somebody. For the view from someone's own eyes, put the camera into his cell and let it look one cell
+  ahead: see the [maze](templates.md#a-maze-in-3d-from-your-own-eyes).
+- `Turn3D(origin, axis, degrees, frame)` turns a frame. A `DrawBillboard` is a flat picture that faces you, which is the quickest way to put
+  characters in. `DrawModel("ship.glb", ...)` shows a model that you made elsewhere.
+
 ## Pictures and sounds
 
 Put the files beside the spec, and name them: `DrawTexture("cat.png", x, y, WHITE)`, `PlaySound("purr.wav")`.

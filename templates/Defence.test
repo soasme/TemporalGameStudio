@@ -1,0 +1,32 @@
+test the road is in order
+  expect Road[1] = <<2, 2>> /\ Road[Len(Road)] = <<10, 5>>
+  expect \A i \in 1..Len(Road)-1 : Steps(Road[i], Road[i+1]) = 1
+
+test a tower costs coins, and does not go on the road
+  press space
+  expect towers = {<<5, 6>>} /\ coins = Price
+  press up
+  given coins = 9
+  press space
+  expect coins = 9
+
+test a tower shoots, and a walker is worth a coin
+  given towers = {<<3, 3>>}
+  given walkers = {<<2, 1>>}
+  given clock = 7
+  wait
+  expect coins = 2 * Price + 1
+
+test one that gets through costs a life
+  given walkers = {<<Len(Road), 3>>}
+  given clock = 7
+  wait
+  expect lives = 2
+
+test the road can be held, and lost
+  config Defence.cfg
+  can Won
+  can lives = 1
+
+test a monkey
+  play 300

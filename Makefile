@@ -53,9 +53,9 @@ install: bin/tstudio
 
 # --- what is bundled
 
-$(B)/gen/library.py: $(wildcard src/*.tla) tools/pack.py $(SPYC)
+$(B)/gen/library.py: $(wildcard src/*.tla templates/*) tools/pack.py $(SPYC)
 	@mkdir -p $(B)/gen
-	$(B)/spy/bin/spy tools/pack.py library > $@.part && mv $@.part $@
+	$(B)/spy/bin/spy tools/pack.py library $(wildcard templates/*) > $@.part && mv $@.part $@
 $(B)/gen/player.py: $(wildcard web/*) tools/pack.py $(SPYC) $(B)/vendor/.done
 	@mkdir -p $(B)/gen
 	$(B)/spy/bin/spy tools/pack.py player > $@.part && mv $@.part $@
@@ -133,6 +133,10 @@ test-browser: site
 pictures: bin/tstudio
 	$(SPYC) $(ROOTS) -I tools -o $(B)/pictures tools/pictures.py $(MODULES) $(LINK)
 	$(B)/pictures
+# A picture of each starting game, for the site.
+templates: bin/tstudio
+	$(SPYC) $(ROOTS) -o $(B)/templates tools/templates.py $(MODULES) $(LINK)
+	$(B)/templates
 # How long a tick and a frame take.
 bench: bin/tstudio
 	$(SPYC) $(ROOTS) -o $(B)/bench tools/bench.py $(MODULES) $(LINK)
@@ -154,5 +158,5 @@ clean:
 distclean:
 	rm -rf bin site $(B)
 
-.PHONY: all install site deploy test test-native test-web test-browser bench pictures film clean distclean
+.PHONY: all install site deploy test test-native test-web test-browser bench pictures templates film clean distclean
 .DELETE_ON_ERROR:

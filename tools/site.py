@@ -10,7 +10,7 @@ import library
 import markdown
 
 from studio import config
-from studio.cli import for_page
+from studio.cli import for_page, started
 from studio.files import text
 from studio.game import Game
 from studio.rules import for_browser
@@ -49,7 +49,26 @@ CHECKS = ("The checker plays a small {{name}} as every possible player at once, 
           "a rule at the end of the spec.")
 RULES_BOX = """    <h2>What to check</h2>
     <p>A configuration, as TLC has them: the rules that must always hold, and the values of any constants.</p>
-    <textarea id="cfg" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The configuration"></textarea>"""
+    <textarea id="cfg" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The configuration"></textarea>
+    <h2>What to play with</h2>
+    <p>The constants again, with larger values, if the world to play in is to be larger than the one to check. It may be empty.</p>
+    <textarea id="big" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The constants to play with"></textarea>"""
+KINDS = {"stars": "Catch the stars", "platformer": "Platformer", "shooter": "Shooter", "maze": "Maze in 3D", "space": "Ball in 3D", "runner": "Endless runner",
+         "puzzle": "Puzzle", "board": "Board game", "cards": "Card game", "story": "Story", "defence": "Tower defence"}
+
+WORDS = {"platformer": "platformer", "shooter": "shooter", "maze": "maze", "space": "3D world", "runner": "runner", "puzzle": "puzzle",
+         "board": "board game", "cards": "card game", "story": "story", "defence": "tower defence"}
+
+
+def templates(name, first):
+    """The templates of the playground, by name: {tla, cfg, big}."""
+    out = {"stars": first}
+    for kind in KINDS:
+        if kind != "stars":
+            files = started(kind, name)
+            out[kind] = {"tla": files[f"{name}.tla"], "cfg": files[f"{name}.cfg"], "big": files.get(f"{name}.play.cfg", "")}
+    assert len(out) == len(library.TEMPLATES) + 1, "a kind has no name"
+    return out
 
 
 def playground():
@@ -61,7 +80,8 @@ def playground():
     game = Game(f"{folder}/{name}.tla")
     window = game.window
     data = for_page(game, game.model.spec, window)
-    data.update({"screen": for_browser(), "touch": [], "pointer": False, "small": data["model"]})
+    data.update({"screen": for_browser(), "touch": [], "pointer": False, "small": data["model"], "big": "",
+                 "templates": templates(name, {"tla": text("web/Start.tla"), "cfg": data["files"][f"{name}.cfg"], "big": ""})})
     others = ['      <a href="../new/" aria-current=page>Your own</a>'] + [
         f'      <a href="../{o["name"].lower()}/">{o["name"]}</a>' for o in engine.parse(text("web/games.json"))]
     write("new/index.html", fill(
@@ -73,13 +93,14 @@ def playground():
         others="\n".join(others), win_why="",
         win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
         intro="This is a whole game. Change anything, and it goes on from where it is.",
+        kinds='    <p class="kinds"><label for="template">Template</label> <select id="template">' + "".join([f'<option value="{k}">{t}</option>' for k, t in KINDS.items()]) + "</select></p>",
         more='<a href="../docs/tutorial/">Tutorial</a>, <a href="../docs/guide/">how to write a game</a>, <a href="../docs/reference/">reference</a>',
         name=name, json=json(data).replace("</", "<\\/")))
 
 
 REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"
-PAGES = {"README": "Documentation", "tutorial": "Tutorial", "guide": "Writing a game", "reference": "Reference",
-         "testing": "Testing", "commands": "Commands"}
+PAGES = {"README": "Documentation", "prototyping": "Prototyping", "tutorial": "Tutorial", "templates": "Templates", "guide": "Writing a game",
+         "recipes": "Recipes", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
 
 
 def documentation():
@@ -94,7 +115,7 @@ def documentation():
                 return target
             if page.endswith(".md") and page[:-3] in PAGES:
                 return ("" if home else "../") + ("" if page == "README.md" else page[:-3] + "/") + hash_ + at
-            if page.startswith("api/"):
+            if page.startswith(("api/", "img/")):
                 return ("" if home else "../") + page
             return REPO + "/" + page[3:] if page.startswith("../") else f"{REPO}/docs/{page}"
         source = text(f"docs/{name}.md")
@@ -106,6 +127,8 @@ def documentation():
     for f in host.listdir("docs/api"):
         if f.endswith(".png"):
             write(f"docs/api/{f}", host.read(f"docs/api/{f}"))
+    for f in host.listdir("docs/img/templates"):
+        write(f"docs/img/templates/{f}", host.read(f"docs/img/templates/{f}"))
 
 
 def main():
@@ -117,7 +140,7 @@ def main():
 
     playground()
     documentation()
-    games, menu, cards = engine.parse(text("web/games.json")), [], []
+    games, cards = engine.parse(text("web/games.json")), []
     for g in games:
         name, slug, spec, win = g["name"], g["name"].lower(), f"examples/{g['name']}.tla", g.get("win")
         game = Game(spec)
@@ -140,15 +163,19 @@ def main():
             shape=str(window["width"] / window["height"])[:6], others="\n".join(others),
             win_button=button("win", win["label"]) if win else "", hint=button("hint", "Hint") if g.get("hint") else "",
             win_why=f'    <p class="why">{win["why"]}</p>' if win else "",
-            title=f"{name} in TLA+ · Temporal Game Studio", heading=name, checks=CHECKS, share="", cfg="", undo="Undo them all",
+            title=f"{name} in TLA+ · Temporal Game Studio", heading=name, checks=CHECKS, share="", cfg="", kinds="", undo="Undo them all",
             intro="This is the program. Change it, and the game goes on from where it is.",
             more=f'<a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/{name}.tla">{name}.tla on GitHub</a>',
             name=name, json=json(data).replace("</", "<\\/")))
         write(f"img/{slug}.gif", host.read(f"docs/img/{name}.gif"))
-        menu.append(f'        <li><a href="{slug}/">{name}</a></li>')
         cards.append(f'  <a href="{slug}/"><img src="img/{slug}.gif" alt="" loading="lazy">'
                      f'<div><b>{name}</b><span>{g["say"]}</span></div></a>')
-    write("index.html", fill(text("web/index.html"), menu="\n".join(menu), cards="\n".join(cards)))
+    links = {k: (f"new/?template={k}", t, WORDS[k]) for k, t in KINDS.items() if k != "stars"}
+    for k in links:
+        write(f"img/templates/{k}.png", host.read(f"docs/img/templates/{k}.png"))
+    write("index.html", fill(
+        text("web/index.html"), cards="\n".join(cards), kinds="\n".join([f'        <li><a href="{to}">{word}</a></li>' for to, _, word in links.values()]),
+        kindcards="\n".join([f'    <a href="{to}"><img src="img/templates/{k}.png" alt="" loading="lazy">{title}</a>' for k, (to, title, _) in links.items()])))
     print("built site/")
 
 

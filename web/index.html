@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temporal Game Studio</title>
-<meta name="description" content="Make games by writing TLA+. Play the examples in your browser, read their specs, and check them.">
+<title>Temporal Game Studio: prototype a game by writing its rules</title>
+<meta name="description" content="Prototype any kind of game, in 2D or 3D, by writing its rules in TLA+. Play at once, change a rule as you play, and ask whether it can be won, broken, or leave a player stuck.">
 <meta name="theme-color" content="#ffcb00">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -16,52 +16,81 @@
       <strong>Temporal Game Studio</strong>
       <span><a href="docs/">Documentation</a> &ensp; <a href="https://github.com/soasme/TemporalGameStudio">GitHub</a></span>
     </div>
-    <h1>Games written in TLA<sup>+</sup></h1>
-    <nav class="formula" aria-label="Play a game">
+    <h1>Prototype a game by writing its rules</h1>
+    <nav class="formula" aria-label="Start a prototype">
       <span class="quantifier" aria-hidden="true">∃ <i>game</i> ∈ {</span>
       <ul>
-{{menu}}
+{{kinds}}
       </ul>
-      <span class="quantifier" aria-hidden="true">} : <i>Play</i>(<i>game</i>)</span>
+      <span class="quantifier" aria-hidden="true">} : <i>Fun</i>(<i>game</i>)</span>
     </nav>
-    <p class="lede">The state, the loop and the drawing of each game are one TLA⁺ spec. Pick one to play it here, change it while it runs, and check that no player can break it.</p>
+    <p class="lede">Say what can happen, and play it at once. Change a rule while you play, and go on from where you are. Then ask what playing alone cannot tell you: can it be won, can it be broken, can a player get stuck?</p>
+    <p class="act"><a class="cta" href="new/">Start in your browser</a> <span>There is nothing to install.</span></p>
   </div>
 </header>
 
 <main>
-<section class="wide games" aria-label="The games">
-{{cards}}
+<section class="wide loop">
+  <div>
+    <h2>Play it</h2>
+    <p>A game is one file: how it begins, what a tick does, how it looks. A first version is some fifty lines, and there is one to start from for each kind of game.</p>
+<pre class="listing" tabindex="0" aria-label="A whole game">VARIABLE x
+Init == x = 0
+Next ==
+  \E keys \in KeysDown({"right"}) :
+    x' = IF "right" \in keys
+         THEN x + 4 ELSE x
+Draw == &lt;&lt;
+  ClearBackground(RAYWHITE),
+  DrawCircle(x, 240, 20, MAROON) >></pre>
+  </div>
+  <div>
+    <h2>Change it</h2>
+    <p>Save, and the game that you are playing has the new rule. Go back in time and try the same jump again, higher. A mistake is shown with its line.</p>
+<pre class="listing" tabindex="0" aria-label="A mistake, explained">Mygame.tla, line 7: there is no
+operator called sped
+
+  7 |      THEN x + sped ELSE x
+                    ^^^^</pre>
+  </div>
+  <div>
+    <h2>Question it</h2>
+    <p>The checker plays as every player there can be, against all dice. This is what it says of a small Sokoban:</p>
+<pre class="listing" tabindex="0" aria-label="What the checker says of Sokoban">52,590 states, the furthest 40 ticks away.
+Won can be reached in 23 ticks.
+But from 42,073 states (80%) there is no
+way to it any more. The soonest of these
+traps, after 2 ticks:
+    right down</pre>
+  </div>
 </section>
 
-<section class="wide">
-  <h2>Write one here</h2>
-  <p class="make">Start from a small game that works, change it in your browser, and share it as a link. <a href="new/">Open the playground</a>, with the <a href="docs/tutorial/">tutorial</a> beside it.</p>
+<section class="wide starts">
+  <h2>Start from something that works</h2>
+  <p>Each of these is a small game with its tests, to change into yours. They are in 2D or 3D, with real time or turns.</p>
+  <div class="kindgrid">
+{{kindcards}}
+  </div>
+</section>
+
+<section class="wide games" aria-label="Finished games">
+  <h2>What they can grow into</h2>
+{{cards}}
 </section>
 
 <section class="wide split">
   <div>
-    <h2>A whole game</h2>
-    <p><b>The player is a quantifier.</b> <code>KeysDown(K)</code> is every subset of the keys <code>K</code>. A model checker tries them all. When you play, it holds just the keys you are holding.</p>
+    <h2>Why it is quick</h2>
+    <p><b>There is only one kind of thing to learn.</b> No scenes, nodes, components or callbacks: a state, and what the next one can be. You undo, record, replay and test a game without a line of code for it.</p>
+    <p><b>The player is a quantifier.</b> <code>KeysDown(K)</code> is every subset of the keys <code>K</code>. A checker tries them all. When you play, it holds just the keys you are holding.</p>
     <p><b>What is left open is the dice.</b> <code>food' \in Free</code> puts the food somewhere at random when you play, and everywhere when you check.</p>
-    <p><b>A picture is a value.</b> <code>Draw</code> gives a sequence of commands, and a table of rules turns each into a call of raylib.</p>
+    <p><b>You know the drawing already.</b> It is <a href="https://www.raylib.com">raylib</a>'s, by its names: shapes, text, sprites, cameras, and solids in 3D.</p>
   </div>
-<pre class="listing" tabindex="0" aria-label="The spec of a small game">---- MODULE Hello ----
-EXTENDS Studio
-VARIABLE x
-
-Init == x = 300
-
-Next ==
-  \E keys \in KeysDown({"left", "right"}) :
-    x' = Clamp(x
-           + (IF "right" \in keys THEN 4 ELSE 0)
-           - (IF "left"  \in keys THEN 4 ELSE 0),
-           0, 600)
-
-Draw == &lt;&lt;
-  ClearBackground(RAYWHITE),
-  DrawRectangle(x, 220, 40, 40, MAROON) >>
-====</pre>
+  <div>
+    <h2>What it is not for</h2>
+    <p>A world of a million triangles, or a hundred players on a server. It is for finding out whether an idea is a game, and making small ones that are right.</p>
+    <p>When an idea has outgrown it, take the rules with you: the spec says exactly what the big version has to do, and a prototype is a web page or a program that you can hand to anyone.</p>
+  </div>
 </section>
 
 <section class="wide split">
@@ -73,7 +102,7 @@ Draw == &lt;&lt;
 <pre class="listing" tabindex="0" aria-label="Commands to install the studio">git clone https://github.com/soasme/TemporalGameStudio
 make -C TemporalGameStudio install
 
-tstudio new mygame
+tstudio new --template platformer mygame
 tstudio run --watch mygame/Mygame.tla
 tstudio check mygame/Mygame.tla
 tstudio test mygame/Mygame.tla

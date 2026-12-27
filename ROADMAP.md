@@ -61,7 +61,16 @@ apply), has a test, and is in the README.
 - [ ] A game with a thousand moving things at 60 frames a second (on a desktop their rules take
       about 10 ms a frame now; the browser has not been measured)
 
+## 5. Prototypes of any kind
+
+- [x] **3D**: cameras, shaded solids, models, billboards, first person
+- [x] A game to start from for each kind (`tstudio new --template`), in the playground too
+- [ ] Ask from the playground: tests, traps and what never happens, without installing
+- [ ] Share a prototype as a page for players, not only as a link to its spec
+- [ ] Notes from players: a link that brings back the play that they had
+- [ ] Turn numbers into sliders while you play, and keep the ones that feel right
+
 ## Not planned
 
-3D, a visual editor, and networking for twitch games. Each is a project of its
-own, and none is helped by a model checker as much as it would cost here.
+Visual editing, and networking for twitch games. Each is a project of its own, and none is helped by a
+model checker as much as it would cost here.

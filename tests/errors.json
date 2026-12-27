@@ -215,6 +215,18 @@
     5,
     4
    ]
+  },
+  {
+   "report": "Attempted to apply the operator overridden by the Java method\npublic static tlc2.value.impl.Value tlc2.module.TLCEval.tlcEval(tlc2.tool.impl.Tool),\nbut it produced the following error:\nAttempted to apply Tail to the empty sequence.\nline 6, col 9 to line 6, col 12 of module E",
+   "where": null,
+   "message": "E.tla, line 6: cannot apply Tail to the empty sequence.\n\n  6 | Draw == << DrawCircle(1, 2, 3, \"blurple\") >>\n              ^^^^",
+   "place": [
+    "E",
+    6,
+    9,
+    6,
+    12
+   ]
   }
  ]
 }

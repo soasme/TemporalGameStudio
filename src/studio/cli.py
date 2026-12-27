@@ -53,21 +53,38 @@ InBounds == x \in 0..(W - Size) /\ y \in 0..(H - Size)
 '''
 
 
+def templates():
+    """{name: what it is}, from the first comment of each template."""
+    return {k.lower(): " ".join(files[f"{k}.tla"].partition("(*")[2].partition(".")[0].replace("*)", "").split()) for k, files in library.TEMPLATES.items()}
+
+
+def started(template, name):
+    """The files of a template, under a name of its own."""
+    old = next((k for k in library.TEMPLATES if k.lower() == template.lower()), None)
+    if not old:
+        raise StudioError(f"there is no template {template}. The templates are:\n" + "\n".join([f"  {k:12}{what}" for k, what in templates().items()]))
+    return {f.replace(old, name, 1): source.replace(f"MODULE {old} ", f"MODULE {name} ").replace(f'"{old}"', f'"{name}"').replace(f"{old}.cfg", f"{name}.cfg")
+            for f, source in library.TEMPLATES[old].items()}
+
+
 def new(a):
-    """start a new game"""
+    """start a new game: a small one that works, from a template for each kind of game"""
     folder_ = a["path"].rstrip("/")
     word = "".join([c for c in base(absolute(folder_)) if c.isalnum() or c == "_"])
     name = word[:1].upper() + word[1:]
     if not name[:1].isalpha():
         raise StudioError("the game's name must start with a letter")
-    files = {f"{name}.tla": TEMPLATE.format(name=name),
-             f"{name}.cfg": "\\* A small world for the model checker: tstudio check\n"
-                            "CONSTANTS\n    W = 64\n    H = 48\nINIT Init\nNEXT Next\nINVARIANT InBounds\n",
-             f"{name}.test": "\\* tstudio test\ntest it moves\n    hold right 10\n    expect x = (W - Size) \\div 2 + 40\n\n"
-                             "test it stops at the edge\n    hold left+up 500\n    expect <<x, y>> = <<0, 0>>\n\n"
-                             "test it can get to every corner of a small world\n    config " + name + ".cfg\n    can x = W - Size /\\ y = H - Size\n\n"
-                             "test a monkey\n    play 300\n",
-             f"{name}.play.cfg": "\\* The world you play in: tstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
+    if a["template"]:
+        files = started(a["template"], name)
+    else:
+        files = {f"{name}.tla": TEMPLATE.format(name=name),
+                 f"{name}.cfg": "\\* A small world for the model checker: tstudio check\n"
+                                "CONSTANTS\n    W = 64\n    H = 48\nINIT Init\nNEXT Next\nINVARIANT InBounds\n",
+                 f"{name}.test": "\\* tstudio test\ntest it moves\n    hold right 10\n    expect x = (W - Size) \\div 2 + 40\n\n"
+                                 "test it stops at the edge\n    hold left+up 500\n    expect <<x, y>> = <<0, 0>>\n\n"
+                                 "test it can get to every corner of a small world\n    config " + name + ".cfg\n    can x = W - Size /\\ y = H - Size\n\n"
+                                 "test a monkey\n    play 300\n",
+                 f"{name}.play.cfg": "\\* The world you play in: tstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
     for f in files:
         if host.exists(f"{folder_}/{f}"):
             raise StudioError(f"{folder_}/{f} already exists")
@@ -405,13 +422,14 @@ OPTIONS = {   # name -> (kind, help)
     "--only": ("TEXT", "the tests with this in their name"), "--update": ("", "write the snapshots anew"),
     "--goal": ("EXPR", "what to reach, instead of Won"),
     "--coverage": ("", "say which IFs of the spec the tests take only one way"),
+    "--template": ("NAME", "what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story"),
     "--each": ("", "from every start by itself, such as each level"),
     "--replay": ("", "show what is found, as a game"),
     "--seconds": ("N", "give up after this long"), "--play": ("", "use the constants for playing, not checking"), "--html": ("", "one HTML5 page, not a program"),
     "-o": ("FILE", "the file to write"),
 }
 COMMANDS = {   # name -> (function, arguments, options)
-    "new": (new, ["path"], []),
+    "new": (new, ["path"], ["--template"]),
     "run": (run, ["game"], ["--watch", "--record", "--seed", "--tps", "--cfg"]),
     "check": (check, ["game"], ["--replay", "--tps", "--workers", "--cfg"]),
     "test": (test, ["game"], ["--only", "--update", "--coverage", "--seconds", "--workers"]),

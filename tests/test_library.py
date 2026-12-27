@@ -29,7 +29,7 @@ def test_every_operator_is_described_and_shown():
             if "==" in line and head.isalnum() and head[0].isupper() and line[0] != " " and head != head.upper():
                 assert head in known, f"{head} of {m}.tla has no comment before it"
         for n in known:
-            timed = n in ("DrawFPS", "Camera2D", "PlaySound", "PlayTone", "PlayToneEx", "SetSoundVolume", "SetSoundPitch", "SetSoundPan", "PlayMusicStream",
+            timed = n in ("DrawFPS", "Camera2D", "Camera3D", "PlaySound", "PlayTone", "PlayToneEx", "SetSoundVolume", "SetSoundPitch", "SetSoundPan", "PlayMusicStream",
                                "SetMusicVolume", "PlayTune", "Smooth", "Animation", "Burst", "Shake", "Flash")
             assert timed or n in drawn or n in shown, f"{n} has neither a picture nor an example"
 

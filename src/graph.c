@@ -133,6 +133,12 @@ FUNCTION(survey) {   /* survey(file) -> (states, starts, steps, deepest, goals, 
         spy_error(c, "MemoryError", "the graph of states");
         goto done;
     }
+    size_t steps = 0;   /* that lead somewhere else, however many keys do the same */
+    for (int32_t i = 0; i < g.n; i++) {
+        for (size_t k = out[i]; k < out[i + 1]; k++)
+            if (g.nodes[to[k]].from != i) g.nodes[to[k]].from = i, steps++;
+    }
+    for (int32_t i = 0; i < g.n; i++) g.nodes[i].from = -1;
     int32_t head = 0, tail = 0, starts = 0, deepest = 0, goals = 0, soonest = -1, traps = 0, trap = -1, ends = 0, end = -1;
     for (int32_t i = 0; i < g.n; i++)
         if (g.nodes[i].start) starts++, g.nodes[i].depth = 0, queue[tail++] = i;
@@ -161,7 +167,7 @@ FUNCTION(survey) {   /* survey(file) -> (states, starts, steps, deepest, goals, 
     free(back);
     for (int32_t k = 0; k < reached; k++)
         if (!g.nodes[queue[k]].wins && ++traps && trap < 0) trap = queue[k];
-    SPYValue *parts[] = {spy_int(c, reached), spy_int(c, starts), spy_int(c, (long long)g.e), spy_int(c, deepest), spy_int(c, goals),
+    SPYValue *parts[] = {spy_int(c, reached), spy_int(c, starts), spy_int(c, (long long)steps), spy_int(c, deepest), spy_int(c, goals),
                          spy_int(c, soonest), spy_int(c, traps), way(c, &g, f, trap), spy_int(c, ends), way(c, &g, f, end)};
     int bad = 0;
     for (int i = 0; i < 10; i++) bad |= !parts[i];

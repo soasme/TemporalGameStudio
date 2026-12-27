@@ -1,0 +1,25 @@
+test he jumps, and comes down
+  hold space
+  expect y = 2
+  wait until y = 0
+  expect ~over
+
+test a cactus ends it
+  given road = [Flat EXCEPT ![3] = 1]
+  wait
+  expect over
+  expect plays Shake
+  press space
+  expect ~over /\ run = 0
+
+test over it goes
+  given road = [Flat EXCEPT ![4] = 1]
+  hold space until y = 0
+  expect ~over
+
+test it can be won, whatever the road was so far
+  config Runner.cfg
+  can Won
+
+test a monkey
+  play 300

@@ -73,15 +73,23 @@ static int args(SPYContext *c, size_t argc, SPYValue *const *argv, SPYValue *kw,
 /* the window */
 static int in_space;   /* between BeginMode3D and EndMode3D */
 static RenderTexture2D canvas;   /* the game's picture, at its own size, which is scaled to the window */
-FUNCTION(rl_InitWindow) {
+#ifdef __linux__
+extern int glfwInit(void) __attribute__((weak));   /* in raylib, unless it is one that hides it */
+#define NO_SCREEN (glfwInit && !glfwInit())
+#else
+#define NO_SCREEN 0
+#endif
+FUNCTION(rl_InitWindow) {   /* whether there is a window: without a screen raylib 5.5 would crash */
     (void)closure;
     Arg a[3];
     if (args(c, argc, argv, kw, "iis", a)) return NULL;
+    if (NO_SCREEN) return spy_bool(c, 0);
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(a[0].i, a[1].i, a[2].s);
+    if (!IsWindowReady()) return spy_bool(c, 0);
     SetWindowMinSize(160, 120);
     canvas = LoadRenderTexture(a[0].i, a[1].i);
-    return spy_none(c);
+    return spy_bool(c, 1);
 }
 DOES(BeginCanvas, "", BeginTextureMode(canvas))
 FUNCTION(rl_EndCanvas) {   /* EndCanvas(x, y, width, height): show it in that part of the window */

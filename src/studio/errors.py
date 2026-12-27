@@ -42,6 +42,8 @@ def place(line):
 def simplify(text):
     """The message of a report, and the place in it."""
     lines, where = [], None
+    if "module.TLCEval.tlcEval(" in text:   # which Model.eval puts around what it asks
+        text = text.partition("following error:\n")[2] or text
     for line in text.split("\n"):
         at = place(line)
         where = where or at

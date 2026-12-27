@@ -1,0 +1,24 @@
+test walls stop you, and you can turn
+  press up up up up
+  expect at = <<4, 2>>
+  press right up
+  expect facing = 3 /\ at = <<4, 3>>
+  press left left left left
+  expect facing = 3
+
+test the door wants the key
+  given at = <<9, 6>>
+  given facing = 2
+  press up
+  expect ~out
+  given key = TRUE
+  press up
+  expect out
+  expect plays PlayToneEx
+
+test there is a way out, and nowhere to be lost for good
+  can Won
+  always can Won
+
+test a monkey
+  play 300

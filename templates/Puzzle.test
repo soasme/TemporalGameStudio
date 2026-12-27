@@ -1,0 +1,23 @@
+test a click turns a cross
+  given lit = {}
+  given lit = {<<3, 3>>}
+  click 200 200
+  expect lit = {<<2, 3>>, <<4, 3>>, <<3, 2>>, <<3, 4>>}
+  expect clicks = 1
+
+test at the edge there is less to turn
+  given lit = {<<5, 5>>}
+  click 10 10
+  expect lit = {<<5, 5>>, <<1, 1>>, <<2, 1>>, <<1, 2>>}
+
+test every board it gives can be put out
+  config Puzzle.cfg
+  always can Won
+
+test another after the last
+  given lit = {}
+  click 10 10
+  expect ~Won
+
+test a monkey
+  play 200

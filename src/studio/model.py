@@ -31,7 +31,7 @@ import library
 from .config import ModelValue
 from .errors import explain
 from .files import absolute, base, defines, folder, sources, stem
-from .values import StudioError, items
+from .values import StudioError, items, plain
 
 REGISTER = 7777777
 
@@ -267,7 +267,9 @@ class Model:
 
     def eval(self, step, expr):
         try:
-            return ask(ir.eval, step["id"], expr)
+            # manyan 0.36.5 gives a function over a product, such as Cells of Grid, only once it is worked out.
+            whole = expr if expr.startswith("TLCSet") else f"TLCEval(\n{expr})"
+            return plain(ask(ir.eval, step["id"], whole))
         except StudioError as err:
             if not expr.isalnum():
                 raise

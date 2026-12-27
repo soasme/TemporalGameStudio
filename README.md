@@ -1,15 +1,33 @@
 # Temporal Game Studio
 
-Make games by writing TLA⁺. The game state, the game loop and the drawing are
-all one spec. [Manyan](https://github.com/soasme/manyan) runs it,
-[raylib](https://www.raylib.com) shows it, and because it is a spec, the same
-file can be model checked. One command builds it into a program, or into an
-HTML5 page that works on phones too.
+**Prototype a game by writing its rules.** Say what can happen, and play it at once.
+Change a rule while you play, and go on from where you are. Then ask what
+playing alone cannot tell you: can it be won, can it be broken, can a player get stuck?
 
-**[Play the examples in your browser](https://temporalgamestudio.julin.ai/)**, change their
-specs while they run, and check them there. Or
-**[write your own](https://temporalgamestudio.julin.ai/new/)** and share it as a
-link, with nothing to install.
+**[Start in your browser](https://temporalgamestudio.julin.ai/new/)**, with nothing to install, from any of these:
+
+| | | | | |
+|:-:|:-:|:-:|:-:|:-:|
+| [![Platformer](docs/img/templates/platformer.png)](https://temporalgamestudio.julin.ai/new/?template=platformer) | [![Shooter](docs/img/templates/shooter.png)](https://temporalgamestudio.julin.ai/new/?template=shooter) | [![Maze in 3D](docs/img/templates/maze.png)](https://temporalgamestudio.julin.ai/new/?template=maze) | [![Ball in 3D](docs/img/templates/space.png)](https://temporalgamestudio.julin.ai/new/?template=space) | [![Endless runner](docs/img/templates/runner.png)](https://temporalgamestudio.julin.ai/new/?template=runner) |
+| Platformer | Shooter | Maze in 3D | Ball in 3D | Endless runner |
+| [![Puzzle](docs/img/templates/puzzle.png)](https://temporalgamestudio.julin.ai/new/?template=puzzle) | [![Board game](docs/img/templates/board.png)](https://temporalgamestudio.julin.ai/new/?template=board) | [![Card game](docs/img/templates/cards.png)](https://temporalgamestudio.julin.ai/new/?template=cards) | [![Story](docs/img/templates/story.png)](https://temporalgamestudio.julin.ai/new/?template=story) | [![Tower defence](docs/img/templates/defence.png)](https://temporalgamestudio.julin.ai/new/?template=defence) |
+| Puzzle | Board game | Card game | Story | Tower defence |
+
+- **A first version is some fifty lines**, in one file: how it begins, what a tick does, how it looks.
+  There are no scenes, components or callbacks to learn, and undo, recording, replay and tests come with it.
+- **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
+  fall into, and `test` holds you to both.
+- **Hand it to anyone**: one command makes a program, or an HTML5 page that plays on phones.
+- 2D and 3D, sprites, cameras, sound, music, particles, gamepads and touch.
+
+The rules are written in [TLA⁺](https://lamport.azurewebsites.net/tla/tla.html), which is how engineers describe
+systems that have to be right. You need not know it: the [tutorial](docs/tutorial.md) takes a quarter of an hour.
+[raylib](https://www.raylib.com) draws, and [Manyan](https://github.com/soasme/manyan) runs and checks the rules.
+
+It is for finding out whether an idea is a game, and for making small games that are right. It is not for a world of a
+million triangles. When an idea outgrows it, the spec says exactly what the big version has to do.
+
+## What prototypes can grow into
 
 | | | |
 |:-:|:-:|:-:|
@@ -64,7 +82,7 @@ tstudio run examples/Tetris.tla
 
 | Command | |
 |---|---|
-| `tstudio new mygame` | start a game: a spec, a small model to check and a big one to play |
+| `tstudio new mygame` | start a game. `--template platformer`, or shooter, maze, space, runner, puzzle, board, cards, story or defence, starts from one of those |
 | `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
 | `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |
@@ -137,7 +155,7 @@ reached. Our little Sokoban is easily lost:
 
 ```sh
 $ tstudio explore --cfg examples/Sokoban.push.cfg examples/Sokoban.tla
-52,590 states, from 1 start, the furthest 40 ticks away. 23.0 ways on from each. (13.4 s)
+52,590 states, from 1 start, the furthest 40 ticks away. 2.9 ways on from each. (13.4 s)
 
 Won can be reached in 23 ticks.
 But from 42,073 states (80%) there is no way to it any more. The soonest of these traps, after 2 ticks:
@@ -157,10 +175,15 @@ does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 
 | | |
 |---|---|
+| [Prototyping](docs/prototyping.md) | from an idea to an answer, with an example |
 | [Tutorial](docs/tutorial.md) | from nothing to a checked game, in a quarter of an hour |
 | [Writing a game](docs/guide.md) | input, frames, levels, walls, cameras, sprites, effects |
-| [Reference](docs/reference.md) | every command and function, with a picture or an example of each |
+| [Templates](docs/templates.md) | a game to start from for each kind: how it works, and changes to try |
+| [Recipes](docs/recipes.md) | timers, enemies, menus, cameras, scores: small pieces that run |
+| [TLA⁺ for game makers](docs/tla.md) | the language, by what you want to say |
+| [Reference](docs/reference.md) | every command and function, nearly all with a picture or an example |
 | [Testing](docs/testing.md) | tests of a game, that can ask whether a level can be finished |
+| [When it goes wrong](docs/help.md) | messages, slowness, and questions that people ask |
 | [Commands](docs/commands.md) | what `tstudio` can do |
 
 The same pages are [on the site](https://temporalgamestudio.julin.ai/docs/).

@@ -124,7 +124,7 @@ test("a hint", async () => {
 
 test("the documentation: links lead somewhere, and names can be found", async () => {
   const page = await open("docs/reference/");
-  const pages = ["", "tutorial/", "guide/", "reference/", "testing/", "commands/"];
+  const pages = ["", "prototyping/", "tutorial/", "templates/", "guide/", "recipes/", "tla/", "reference/", "testing/", "help/", "commands/"];
   const bad = await page.evaluate(async (pages) => {
     const out = [], read = async (u) => { const r = await fetch(u); return r.ok ? r.text() : null; };
     for (const p of pages) {
@@ -163,4 +163,27 @@ test("no WebGL, and the page says so", async () => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto(page.url() + "pong/");
   await page.waitForFunction(() => /WebGL/.test(document.getElementById("note").textContent));
+});
+
+test("every kind of game to start from plays, on the page", { timeout: 200000 }, async () => {
+  const page = await open("new/");
+  await ready(page);
+  const kinds = await page.locator("#template option").evaluateAll((os) => os.map((o) => o.value));
+  assert.ok(kinds.length >= 11);
+  for (const kind of kinds) {
+    await page.selectOption("#template", kind);
+    await page.waitForFunction(() => !document.getElementById("spec").value.includes("undefined"));
+    await page.waitForTimeout(300);
+    if (await page.isVisible("#start")) await page.click("#start");
+    for (const key of ["ArrowRight", "ArrowUp", "Space", "ArrowRight", "ArrowDown", "ArrowLeft"]) await page.keyboard.press(key, { delay: 60 });
+    await page.waitForTimeout(200);
+    assert.equal(await page.isVisible("#note"), false, `${kind}: ${await page.innerText("#note").catch(() => "")}`);
+    if (process.env.SHOTS) await page.locator("#canvas").screenshot({ path: `${process.env.SHOTS}/${kind}.png` });
+  }
+  await page.goto(url + "new/?template=maze");
+  await ready(page);
+  assert.match(await page.inputValue("#spec"), /From your own eyes/);
+  await page.click("#check");
+  await page.waitForFunction(() => /304/.test(document.getElementById("report").textContent));
+  assert.deepEqual(page.wrong, []);
 });

@@ -1,0 +1,22 @@
+test it rolls, and stops at a wall
+  hold right 9
+  expect ball = <<5, 2>>
+  hold up
+  expect ball = <<5, 2>>
+
+test a star is taken
+  given ball = <<4, 5>>
+  hold up
+  expect Cardinality(stars) = 3
+  expect plays PlayToneEx
+
+test it slides along a wall
+  given ball = <<2, 3>>
+  hold left+down
+  expect ball = <<2, 4>>
+
+test all the stars can be taken, from anywhere
+  always can Won
+
+test a monkey
+  play 200

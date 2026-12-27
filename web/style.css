@@ -41,7 +41,7 @@ canvas:focus-visible { outline: none; }
 .hero h1 { font-size: clamp(1.5rem, 3.4vw, 2.25rem); margin-top: clamp(1.5rem, 6vw, 4rem); }
 .hero sup { font-size: .6em; line-height: 0; }
 .lede { font-size: 1.25rem; line-height: 1.45; max-width: 34em; }
-.formula { font-size: clamp(2.1rem, 6.6vw, 5.25rem); line-height: 1.12; margin: .35em 0 .5em; letter-spacing: -.01em; }
+.formula { font-size: clamp(1.9rem, 5vw, 4rem); line-height: 1.12; margin: .35em 0 .5em; letter-spacing: -.01em; }
 .formula ul { display: inline; list-style: none; padding: 0; }
 .formula li { display: inline; }
 .formula li:not(:last-child)::after { content: ", "; }
@@ -60,6 +60,20 @@ canvas:focus-visible { outline: none; }
 .split > * { min-width: 0; }
 .split p { margin-top: .9rem; }
 footer { border-top: 1px solid var(--line); padding-block: 1.5rem 3rem; }
+
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1.5rem; }
+.cta { background: var(--ink); color: #fff; font-weight: 600; font-size: 1.25rem; text-decoration: none; padding: .8rem 1.4rem; }
+.cta:hover { background: var(--blue); }
+.loop { display: grid; gap: 2.5rem; padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+.loop > *, .starts > * { min-width: 0; }
+.loop p { margin: .6rem 0 1rem; }
+.loop .listing { font-size: .75rem; }
+.starts { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+.starts p { margin-top: .6rem; }
+.kindgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 11rem), 1fr)); gap: 1.25rem 1rem; margin-top: 1.5rem; }
+.kindgrid a { color: inherit; font-weight: 600; text-underline-offset: .15em; }
+.kindgrid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--ink); margin-bottom: .4rem; }
+.games h2 { grid-column: 1 / -1; }
 
 /* --- the documentation */
 .doc main { padding-block: 2rem 3rem; }
@@ -115,12 +129,15 @@ button:disabled { background: #fff; cursor: progress; }
 .cabinet h2 + p, .source h2 + p { margin-top: .4rem; }
 .cabinet .why { margin-top: .75rem; }
 textarea { display: block; width: 100%; height: min(38rem, 70vh); margin-top: .9rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font-size: .8125rem; line-height: 1.55; tab-size: 4; resize: vertical; }
-#cfg { height: 8rem; min-height: 0; }
-#cfg + p { margin-top: .9rem; }
+#cfg, #big { height: 8rem; min-height: 0; }
+#cfg + p, #big + p { margin-top: .9rem; }
+.kinds { margin-top: .9rem; }
+select { font: 600 1.0625rem/1.2 var(--serif); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: .5rem .7rem; min-height: 2.75rem; }
 .source h2 ~ h2 { margin-top: 2rem; }
 .make { font-size: 1.25rem; }
 .source .deck + p { margin-top: .9rem; }
 
+@media (min-width: 60rem) { .loop { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
 @media (pointer: coarse) {
   .keys { display: none; }
   .swipes { display: block; }

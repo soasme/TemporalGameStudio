@@ -11,10 +11,16 @@ const canvas = $("canvas"), spec = $("spec"), note = $("note");
 
 const newSpec = () => new Spec(new URL("./spec.js", import.meta.url));
 const NAME = `${info.name}.tla`, CFG = `${info.name}.cfg`;
-const cfg = $("cfg");   // only in the playground
+const cfg = $("cfg"), big = $("big");   // only in the playground: what to check, and the constants to play with
 const files = () => ({ ...info.files, [NAME]: spec.value, ...(cfg && { [CFG]: cfg.value }) });
 const model = () => (cfg ? readConfig(cfg.value) : info.model);
-const game = (m = model()) => ({ name: info.name, files: files(), model: m });
+/** The model to play: the one to check, but with the constants for playing, if there are any. */
+function toPlay() {
+  if (!cfg || !big.value.trim()) return model();
+  const small = model(), large = readConfig(big.value);
+  return { ...large, invariants: large.invariants.length ? large.invariants : small.invariants, view: large.view || small.view };
+}
+const game = (m = toPlay()) => ({ name: info.name, files: files(), model: m });
 
 /** A .cfg file, as spec.js wants it. */
 function readConfig(text) {
@@ -81,6 +87,7 @@ function repaint() {
 function fit(w) {
   tps = w.tps ?? w.fps;
   screen.size(w.width, w.height, w.title);
+  $("arena").style.setProperty("--shape", w.width / w.height);
 }
 
 function buttons() {
@@ -217,7 +224,7 @@ async function enter(keep) {
 $("apply").onclick = () => enter(film ? undefined : view?.state);
 $("undo").onclick = () => {
   spec.value = info.files[NAME];
-  if (cfg) { cfg.value = info.files[CFG]; history.replaceState(null, "", location.pathname); }
+  if (cfg) { cfg.value = info.files[CFG]; big.value = info.big; history.replaceState(null, "", location.pathname + location.search); }
   enter();
 };
 
@@ -226,7 +233,7 @@ $("undo").onclick = () => {
 const through = (stream, bytes) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
 
 async function link() {
-  const text = new TextEncoder().encode(JSON.stringify([spec.value, cfg.value]));
+  const text = new TextEncoder().encode(JSON.stringify([spec.value, cfg.value, big.value]));
   const packed = new Uint8Array(await through(new CompressionStream("deflate-raw"), text));
   let s = "";
   for (const b of packed) s += String.fromCharCode(b);
@@ -237,12 +244,29 @@ async function fromLink() {
   if (!cfg || location.hash.length < 2) return;
   try {
     const packed = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const [a, b] = JSON.parse(new TextDecoder().decode(await through(new DecompressionStream("deflate-raw"), packed)));
-    [spec.value, cfg.value] = [String(a), String(b)];
+    const [a, b, c = ""] = JSON.parse(new TextDecoder().decode(await through(new DecompressionStream("deflate-raw"), packed)));
+    [spec.value, cfg.value, big.value] = [String(a), String(b), String(c)];
   } catch {
     say("This link is damaged, so here is the game to start from instead.", true);
   }
 }
+
+/** Begin from one of the starting games. */
+function startFrom(kind) {
+  const s = info.templates[kind];
+  if (!s) return;
+  Object.assign(info.files, { [NAME]: s.tla, [CFG]: s.cfg });
+  info.big = s.big;
+  [spec.value, cfg.value, big.value] = [s.tla, s.cfg, s.big];
+  $("template").value = kind;
+}
+if (cfg) $("template").onchange = () => {
+  startFrom($("template").value);
+  history.replaceState(null, "", `${location.pathname}?template=${$("template").value}`);
+  try { localStorage.removeItem(store.key); } catch { /* nothing was kept */ }
+  spec.scrollTop = 0;
+  enter();
+};
 
 if (cfg) $("share").onclick = async () => {
   const url = await link(), button = $("share"), label = button.textContent;
@@ -367,6 +391,7 @@ if ($("hint")) $("hint").onclick = () => apart($("hint"), say, "Thinking…", as
 spec.value = info.files[NAME];
 if (cfg) {
   cfg.value = info.files[CFG];
+  startFrom(new URLSearchParams(location.search).get("template"));
   await fromLink();
   input.pad(keysOf(spec.value, info.keyNames));
   addEventListener("hashchange", async () => { await fromLink(); enter(); });

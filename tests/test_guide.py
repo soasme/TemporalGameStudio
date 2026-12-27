@@ -115,3 +115,8 @@ def test_music_and_what_is_kept():
     g = plays('VARIABLES phase, paused\nInit == phase = "menu" /\\ paused = FALSE\nNext == phase\' = "cave" /\\ paused\' = TRUE\nDraw == <<>>\n' + code("Music =="),
               files={"theme_ogg": ogg, "cave_ogg": ogg}, ticks=1)
     assert g.music() == [["PlayMusicStream", "cave.ogg"], ["SetMusicVolume", "cave.ogg", 20]]
+
+
+def test_in_space():
+    g = plays("VARIABLE man\nWalls == {<<1, 1>>, <<2, 3>>}\nInit == man = <<3, 3>>\nNext == UNCHANGED man\n" + code("At(c, up) =="))
+    assert [c[0] for c in g.draw()] == ["ClearBackground", "BeginMode3D", "DrawPlane", "DrawCube", "DrawCube", "Smooth", "EndMode3D", "DrawText"]

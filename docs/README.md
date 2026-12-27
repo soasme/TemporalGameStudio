@@ -1,8 +1,21 @@
 # Documentation
 
+Begin here:
+
+- [Prototyping](prototyping.md): from an idea to an answer, with an example.
 - [Tutorial](tutorial.md): from nothing to a checked game, in a quarter of an hour.
-- [Writing a game](guide.md): input, frames, levels, walls, cameras, sprites, effects.
-- [Reference](reference.md): every command and function, with a picture or an example of each.
+- [Templates](templates.md): platformer, shooter, maze, cards and more: how each works, and changes to try.
+
+While you write:
+
+- [Writing a game](guide.md): input, frames, levels, walls, cameras, 3D, sprites, music, effects.
+- [Recipes](recipes.md): timers, enemies, menus, scores: small pieces that run.
+- [TLA⁺ for game makers](tla.md): the language, by what you want to say.
+- [Reference](reference.md): every command and function, with a picture or an example of nearly every one.
+- [When it goes wrong](help.md): messages, slowness, and questions that people ask.
+
+When it plays:
+
 - [Testing](testing.md): tests of a game, that can ask whether a level can be finished.
 - [Commands](commands.md): what `tstudio` can do.
 

@@ -93,3 +93,12 @@ def test_reload_keeps_the_state():
     host.write(spec, source)
     g.reload(g.state)
     assert g.state == {"n": 1, "m": 7}
+
+
+def test_functions_over_cells():
+    """Which manyan would give as {}, or not at all, if they were not worked out first."""
+    g = Game(write('VARIABLE b\nCells == (1..2) \\X (1..2)\nEmpty == [c \\in Cells |-> ""]\nInit == b = Empty\nNext == b\' = b\n'
+                   'Draw == DrawText([c \\in Cells |-> c[1]], 0, 0, 10, RED)'))
+    assert len(g.model.eval(g.step, "[c \\in Cells |-> 1]")["#map"]) == 4
+    assert dict([(tuple(k), v) for k, v in g.model.eval(g.step, '[Empty EXCEPT ![<<2, 2>>] = "O"]')["#map"]])[2, 2] == "O"
+    assert g.draw()[0][1] == {"#map": [[[1, 1], 1], [[1, 2], 1], [[2, 1], 2], [[2, 2], 2]]}

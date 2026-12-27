@@ -50,7 +50,8 @@ class Window:
         self.store, self.stored = store, game.kept
         self.tune, self.muted, self.heard = [], False, None
         rl.SetTraceLogLevel(5)
-        rl.InitWindow(w["width"], w["height"], w["title"])
+        if rl.InitWindow(w["width"], w["height"], w["title"]) is False:
+            raise StudioError("no window can be opened: is there a screen, and does it do OpenGL 3.3?\nWithout one there are  tstudio test, check, explore, sim  and  tstudio build --html")
         rl.SetTargetFPS(w["fps"])
         if not rl.IsAudioDeviceReady():
             rl.InitAudioDevice()

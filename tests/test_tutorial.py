@@ -28,7 +28,7 @@ def definitions(source):
     """[(name, text)] of a module, or of a piece of one."""
     out = []
     for line in source.split("\n"):
-        if line[:1] not in ("", " "):
+        if line[:1] not in ("", " ", "(", "\\"):
             name = line if line.startswith("====") else line.partition("==")[0].partition("(")[0].split()[0]
             out.append((name, line))
         elif out:

@@ -4,10 +4,14 @@
 ## tstudio new
 
 ```sh
-tstudio new PATH
+tstudio new [--template NAME] PATH
 ```
 
-Start a new game.
+Start a new game: a small one that works, from a template for each kind of game.
+
+| Option | |
+|-|-|
+| `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story |
 
 ## tstudio run
 

@@ -561,7 +561,7 @@ OPTIONS = {   # name -> (kind, help)
     "--only": ("TEXT", "the tests with this in their name"), "--update": ("", "write the snapshots anew"),
     "--goal": ("EXPR", "what to reach, instead of Won"),
     "--coverage": ("", "say which IFs of the spec the tests take only one way"),
-    "--template": ("NAME", "what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space or story"),
+    "--template": ("NAME", "what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story"),
     "--within": ("A..B", "only levels whose shortest win takes this many ticks"), "--best": ("N", "how many to show (5)"),
     "--show": ("EXPR", "also this expression, on average at the end of random plays"),
     "--each": ("", "from every start by itself, such as each level"),

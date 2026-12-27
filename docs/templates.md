@@ -220,6 +220,30 @@ Hit(w)  == Cardinality({t \in towers : Steps(Road[w[1]], t) <= 3})
 - Walkers that are tougher as time goes on.
 - Sell a tower for a coin.
 
+## Stealth
+
+![Stealth](img/templates/stealth.png)
+
+`tstudio new --template stealth` ([spec](../templates/Stealth.tla), [tests](../templates/Stealth.test), [play](https://temporalgamestudio.julin.ai/new/?template=stealth))
+
+**How it works.** Nothing moves until you do. The guards are not in the state: `At(g, t)` says where one is at a turn, so `turn` is all there is to keep, and it goes round.
+What they will see after your next step is dotted, so that being seen is your own fault.
+
+**What to ask.** `tstudio solve --each` finds the shortest way through each level. `tstudio compare Stealth.tla Sight=1..4` says how far the guards may see:
+with 3 cells, one of the two levels cannot be won any more.
+
+**Dogs, that notice you on every side, but not far:**
+
+```tla
+Seen(g, t)  == {At(g, t)} \cup Beside(At(g, t))
+```
+
+**Then try:**
+
+- A third level: a map, and the guards' cells beside it. `GuardsWalk` fails if one walks into a wall, or if `Round` does not suit his way.
+- Walls that hide you, for guards that see further ([recipe](recipes.md)).
+- A key and a door ([recipe](recipes.md)), or floor that gives way behind you. Then ask for traps.
+
 ## A ball in 3D
 
 ![A ball in 3D](img/templates/space.png)

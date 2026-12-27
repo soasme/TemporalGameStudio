@@ -93,7 +93,7 @@ tstudio run examples/Tetris.tla
 
 | Command | |
 |---|---|
-| `tstudio new mygame` | start a game. `--template platformer`, or shooter, maze, space, runner, puzzle, board, cards, story or defence, starts from one of those |
+| `tstudio new mygame` | start a game. `--template platformer`, or shooter, maze, space, runner, puzzle, board, cards, story, defence or stealth, starts from one of those |
 | `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
 | `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
 | `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |

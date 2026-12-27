@@ -15,6 +15,7 @@ SCENES = {
     "runner": ({"y": 3, "v": 1}, [""] * 0),
     "shooter": ({"rocks": {"#set": [[2, 3], [6, 5], [8, 2], [4, 7]]}, "shots": {"#set": [[5, 6], [5, 3]]}, "score": 7}, []),
     "space": ({"ball": [4, 5]}, ["right"]),
+    "stealth": ({"level": 2, "me": [4, 4], "turn": 13}, ["right"]),
     "story": ({}, ["down"]),
 }
 host.mkdir("docs/img/templates")

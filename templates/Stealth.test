@@ -1,0 +1,47 @@
+test a step into sight is seen
+  start level = 1
+  press right right
+  expect me = <<4, 2>>
+  given me = <<6, 3>>
+  given turn = 1
+  press down
+  expect seen
+  expect plays Shake
+  press space
+  expect me = <<2, 2>> /\ ~seen
+
+test the guards step when you do, and turn round
+  start level = 1
+  wait 5
+  expect turn = 0
+  press space space space space space space
+  expect At(<< <<3, 4>>, <<8, 4>> >>, turn) = <<7, 4>>
+
+test the door wants the gem
+  start level = 2
+  given me = <<7, 6>>
+  press right
+  expect me = <<8, 6>> /\ ~Won
+
+test through the door is the next level
+  start level = 2
+  given gem = TRUE
+  given me = <<7, 6>>
+  press right
+  expect Won
+  press space
+  expect level = 1 /\ ~gem
+
+test level 1
+  start level = 1
+  can Won in 30
+
+test level 2
+  start level = 2
+  can Won in 17
+
+test no traps, in any level
+  always can Won
+
+test a monkey
+  play 100

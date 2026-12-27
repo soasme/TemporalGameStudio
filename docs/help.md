@@ -6,6 +6,9 @@
 |---|---|
 | `Next does not say what becomes of lives` | In some way through `Next`, there is no `lives' = ...`. Add it, or `UNCHANGED lives` |
 | `there is no operator called NewStar` | A misspelling, or it is defined further down than where it is used |
+| `it is to use itself, write RECURSIVE Sum(_)` | An operator is not known inside its own definition, unless it is announced |
+| `KeysDown and KeysPressed give a set of keys` | Write `"up" \in keys`, not `keys = "up"` |
+| `Game.cfg:1: unexpected '<'` | A `.cfg` has only numbers, strings, names and sets. Define a sequence in the spec, and write `Level <- Small` |
 | `precedence conflict between ops + and %` | TLA⁺ will not guess. Write `1 + (i % 2)` |
 | `there is no key called "upp"` | The names are in the [guide](guide.md#input) |
 | `not a frame: 5` | `Draw` gives something that is neither a command nor a sequence or set of them. Often it is an `IF` whose `ELSE` should be `<<>>` |
@@ -33,6 +36,7 @@ While you play with `--watch`, a mistake stops the game and shows the line, and 
 There are too many states. `tstudio check` prints how many it has found; if the number still grows after a minute, make the world smaller.
 
 - Is there a number that only grows, such as a score, or a clock? Stop it at a goal, or leave it out with `VIEW` in the `.cfg`.
+  If a clock only says where things are on their rounds, let it go round: `turn' = (turn + 1) % 40`.
 - Smaller constants in `Game.cfg`: 4 by 4 finds nearly every mistake that 40 by 40 has.
 - Larger steps. A thing that moves by 1 of 20 cells has a tenth of the states of one that moves by 1 of 200 pixels, and the same rules.
 - One key at a time: `CONSTANT KeysPressed <- OneAtATime`.

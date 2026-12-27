@@ -47,6 +47,16 @@ def test_every_command_says_what_it_does():
         assert all(o in said and o in cli.OPTIONS for o in options), name
 
 
+def test_check_shows_the_line_of_a_mistake():
+    said, real = [], cli.print_
+    cli.print_ = said.append
+    try:
+        assert cli.main(["check", write(BOUNDED.replace("Init ==", "Init == TRUE /\\ FALSE \\/"))]) == 150
+    finally:
+        cli.print_ = real
+    assert any("precedence conflict" in s and "^" in s for s in said), said
+
+
 def test_check_saves_what_it_finds():
     spec = write(BOUNDED, "INVARIANT Small")
     assert cli.main(["check", spec]) == 12

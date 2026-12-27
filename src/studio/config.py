@@ -38,7 +38,8 @@ def tokens(s, path):
                 j += 1
             out.append(s[i:j])
         else:
-            raise StudioError(f"{path}:{s[:i].count(chr(10)) + 1}: unexpected {c!r}")
+            raise StudioError(f"{path}:{s[:i].count(chr(10)) + 1}: unexpected {c!r}. Values here are numbers, strings, names and sets of them. "
+                              "Define anything else in the spec, and name it here:  Level <- Small  or  VIEW Seen")
         i = j
     return out
 

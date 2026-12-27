@@ -10,6 +10,8 @@ MANYAN_SHA = 47c216183bd50183152a363c15d5fa9d18ac936d9b8c6ae480d0cb11eac86de3
 MANYAN_STD_SHA = 9ac1634dd9b7858bde10edd544b904940066aeef757746e9949ba028d5439cf4
 MANYAN_WEB_SHA = 3c53a35fe7b2490166558ccafc3a7a751b7a5f82b5ccb41bc17c6157ce5f9f95
 RAYLIB = 5.5
+# raylib has no build for Linux on arm64, so there it is compiled from this.
+RAYLIB_SOURCE_SHA = aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e
 RAYLIB_WEB = 0.0.4
 RAYLIB_WEB_SHA = 65e454b1289ec9f02398d18ec091d55e7be84420e63fb7cb0ca93f04bea106b5
 
@@ -24,8 +26,13 @@ RAYLIB_SHA = 930c67b676963c6cffbd965814664523081ecbf3d30fc9df4211d0064aa6ba39
 SYSTEM = -framework Cocoa -framework IOKit -framework CoreVideo -framework OpenGL -framework QuartzCore
 SHA = shasum -a 256
 else
+ifneq ($(filter aarch64 arm64,$(shell uname -m)),)
+# Needs the headers of X11 and OpenGL: libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+RAYLIB_FROM_SOURCE = yes
+else
 RAYLIB_NAME = raylib-$(RAYLIB)_linux_amd64
 RAYLIB_SHA = 3d95ef03d5b38dfa55c0a16ca122d382134b078f0e5b270b52fe7eae0549c000
+endif
 SYSTEM = -lpthread -ldl
 SHA = sha256sum
 endif
@@ -82,8 +89,17 @@ $(B)/manyan.o: $(B)/manyan/.done
 	ld -r $(B)/manyan-1.o $(B)/manyan-2.o -o $@
 
 $(B)/raylib/.done:
+ifdef RAYLIB_FROM_SOURCE
+	$(call fetch,https://github.com/raysan5/raylib/archive/refs/tags/$(RAYLIB).tar.gz,$(RAYLIB_SOURCE_SHA),$(B)/get/raylib-source.tgz)
+	mkdir -p $(B)/raylib/source $(B)/raylib/include $(B)/raylib/lib
+	tar xzf $(B)/get/raylib-source.tgz --strip-components 1 -C $(B)/raylib/source
+	$(MAKE) -C $(B)/raylib/source/src PLATFORM=PLATFORM_DESKTOP CC="$(CC)"
+	cd $(B)/raylib/source/src && cp raylib.h raymath.h rlgl.h ../../include && cp libraylib.a ../../lib
+	cp $(B)/raylib/source/LICENSE $(B)/raylib
+else
 	$(call fetch,https://github.com/raysan5/raylib/releases/download/$(RAYLIB)/$(RAYLIB_NAME).tar.gz,$(RAYLIB_SHA),$(B)/get/raylib.tgz)
 	mkdir -p $(B)/raylib && tar xzf $(B)/get/raylib.tgz --strip-components 1 -C $(B)/raylib
+endif
 	touch $@
 
 NPM = https://registry.npmjs.org

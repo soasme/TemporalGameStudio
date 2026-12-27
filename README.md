@@ -85,9 +85,18 @@ of commands that a table of rules turns into raylib calls.
 
 ## Start
 
-You need a C compiler, `make`, `curl` and `tar`, on Linux (x86-64) or macOS.
-The first build fetches and compiles what the studio is made of, which takes a
-few minutes.
+Download `tstudio` from [the latest release](https://github.com/soasme/TemporalGameStudio/releases/latest):
+one program, for Linux (x86-64 and arm64, with the glibc of Ubuntu 24.04 or newer) and macOS 11 or newer
+(Apple silicon and Intel). Unpack it, and put it anywhere on your `PATH`. `SHA256SUMS` there has the checksums.
+On macOS, a program that a browser downloaded has to be allowed first: `xattr -d com.apple.quarantine tstudio`.
+
+There is no build for Windows yet: `tstudio` is made with [Small Python](https://github.com/soasme/small-python)'s
+`spyc`, which [cannot make executables there](https://github.com/soasme/small-python/blob/v0.11.3/docs/build.md),
+and the studio's own C is written for POSIX. The browser playground works on Windows.
+
+To build it yourself you need a C compiler, `make`, `curl` and `tar`, on Linux or macOS; on Linux arm64 also the
+headers of X11 and OpenGL (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`).
+The first build fetches and compiles what the studio is made of, which takes a few minutes.
 
 ```sh
 git clone https://github.com/soasme/TemporalGameStudio

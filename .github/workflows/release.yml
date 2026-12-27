@@ -1,0 +1,70 @@
+# Builds tstudio for each platform and, for a v* tag, puts the archives and SHA256SUMS on the GitHub release.
+# Run by hand, it builds and packs them all and publishes nothing.
+name: release
+on:
+  push:
+    tags: ["v*"]
+    branches: [release-dry-run]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x86_64, os: ubuntu-24.04 }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+          - { target: macos-arm64, os: macos-15 }
+          - { target: macos-x86_64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+      - run: make
+      - name: Smoke test
+        run: |
+          version=$(bin/tstudio --version)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          bin/tstudio solve examples/Sokoban.tla
+          bin/tstudio build examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban"
+          if [ "$RUNNER_OS" = macOS ]; then codesign --verify "$RUNNER_TEMP/sokoban"; fi
+          bin/tstudio build --html examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban.html"
+      - name: Pack
+        run: |
+          name=tstudio-$VERSION-${{ matrix.target }}
+          mkdir "$name"
+          cp bin/tstudio LICENSE README.md "$name"
+          tar czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: tstudio-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+      - run: cd dist && sha256sum *.tar.gz | tee SHA256SUMS && ls -l
+      - if: github.ref_type == 'tag'
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on = ($2 == v)} on && !/^## /' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

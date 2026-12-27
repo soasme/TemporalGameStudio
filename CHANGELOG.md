@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+## 0.2.0 (27 December 2026)
+
+- `tstudio` can be downloaded, for Linux and macOS on x86-64 and arm64, from
+  [the releases](https://github.com/soasme/TemporalGameStudio/releases).
 - [272 recipes](https://temporalgamestudio.julin.ai/recipes/) in 17 chapters: what makes a game feel good, and whole mechanics. Each is a small game to play, with its
   numbers to turn. 72 have a switch for with and without, and 41 make a claim that the checker tries to break. The idea of such a catalogue is from
   [Second Nature](https://github.com/threepointone/second-nature) by Sunil Pai.

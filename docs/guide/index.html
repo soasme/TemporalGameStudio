@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a game · Temporal Game Studio</title>
+<meta name="description" content="If you have not written one, begin with the tutorial. Every command, with a picture, is in the reference.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/guide/">
+<meta property="og:title" content="Writing a game · Temporal Game Studio">
+<meta property="og:description" content="If you have not written one, begin with the tutorial. Every command, with a picture, is in the reference.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/" aria-current=page>Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="writing-a-game">Writing a game</h1>
+<p>If you have not written one, begin with the <a href="../tutorial/">tutorial</a>. Every command, with a picture, is in the <a href="../reference/">reference</a>.</p>
+<h2 id="the-parts">The parts</h2>
+<p>A game is a module that <code>EXTENDS Studio</code> and defines:</p>
+<div class="scroll"><table><thead><tr><th>Operator</th><th></th></tr></thead><tbody><tr><td><code>Init</code>, <code>Next</code></td><td>as in any spec. One step of <code>Next</code> is one tick. If no step is possible, nothing changes</td></tr><tr><td><code>Draw</code></td><td>a frame, from the current state</td></tr><tr><td><code>Window</code></td><td>optional: a record with any of <code>title</code>, <code>width</code>, <code>height</code>, <code>fps</code>, and <code>tps</code>, the ticks per second (by default <code>fps</code>)</td></tr><tr><td><code>Sound</code></td><td>optional: a frame of sound commands. It is an action, so it can compare <code>x</code> with <code>x'</code></td></tr><tr><td><code>Music</code></td><td>optional: a frame of music, from the current state: what is to be heard now</td></tr><tr><td><code>Kept</code></td><td>optional: the names of the variables to keep from one time to the next, such as <code>{"best"}</code></td></tr><tr><td><code>Effects</code></td><td>optional: a frame of <code>Burst</code>, <code>Shake</code> and <code>Flash</code>, over a step like <code>Sound</code></td></tr></tbody></table></div>
+<h2 id="input">Input</h2>
+<p>Each is a set to quantify over, as in <code>\E keys \in KeysDown({"left", "right"}) : Steer(keys)</code>.</p>
+<div class="scroll"><table><tbody><tr><td><code>KeysDown(K)</code></td><td>which of the keys <code>K</code> are down</td></tr><tr><td><code>KeysPressed(K)</code></td><td>which of them were pressed since the last tick</td></tr><tr><td><code>MousePosition(width, height)</code></td><td>the pointer, as <code>&lt;&lt;x, y&gt;&gt;</code> with <code>x</code> in <code>0..width-1</code> and <code>y</code> in <code>0..height-1</code></td></tr></tbody></table></div>
+<p>Keys are <code>"a"</code> to <code>"z"</code>, <code>"0"</code> to <code>"9"</code>, <code>"left"</code>, <code>"right"</code>, <code>"up"</code>, <code>"down"</code>, <code>"space"</code>, <code>"enter"</code>, <code>"tab"</code>, <code>"backspace"</code>, <code>"shift"</code>, <code>"ctrl"</code>, <code>"alt"</code>, <code>"mouse_left"</code>, <code>"mouse_right"</code> and <code>"mouse_middle"</code>. A gamepad plays the arrows, <code>"space"</code> (its lower button), <code>"x"</code>, <code>"z"</code> and <code>"c"</code> (right, left and upper) and <code>"enter"</code> (start).</p>
+<h2 id="frames">Frames</h2>
+<p>A frame is a command, a sequence of frames (drawn in order), or a set of frames (in any order). So <code>{DrawRectangleRec(b, GOLD) : b \in bricks}</code> is already a frame.</p>
+<h2 id="the-api-is-raylibs">The API is raylib's</h2>
+<p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/Studio.tla"><code>Studio.tla</code></a> has raylib's shapes, text, textures, colours, collisions and some of raymath, by its names, with its arguments in its order, and a test holds it to <code>raylib.h</code>. So <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">raylib's cheatsheet</a> is the reference here too. What differs, differs because this is TLA⁺:</p>
+<ul><li>There are only integers. Lengths are whole pixels and angles whole degrees; scale, zoom, roundness and <code>Lerp</code>'s amount are in percent, so 150 is 1.5.</li><li>A <code>Vector2</code> is <code>&lt;&lt;x, y&gt;&gt;</code>, and a texture or sound is the name of its file.</li><li>What goes between a <code>Begin</code> and an <code>End</code> is a frame inside a frame: <code>Mode2D(camera, frame)</code> and <code>ScissorMode(x, y, width, height, frame)</code>.</li><li><code>DrawTextCentered</code>, <code>PlayTone</code> and <code>PlayTune</code> are ours.</li><li>Music is not started and stopped: <code>Music</code> says what there is to hear.</li></ul>
+<p>If you come from elsewhere:</p>
+<div class="scroll"><table><thead><tr><th></th><th>raylib</th><th>LÖVE</th><th>PICO-8</th><th>Here</th></tr></thead><tbody><tr><td>set up</td><td>before the loop</td><td><code>love.load</code></td><td><code>_init</code></td><td><code>Init</code></td></tr><tr><td>update</td><td>in the loop</td><td><code>love.update</code></td><td><code>_update</code></td><td><code>Next</code></td></tr><tr><td>draw</td><td>in the loop</td><td><code>love.draw</code></td><td><code>_draw</code></td><td><code>Draw</code></td></tr><tr><td>held</td><td><code>IsKeyDown</code></td><td><code>love.keyboard.isDown</code></td><td><code>btn</code></td><td><code>KeysDown</code></td></tr><tr><td>just pressed</td><td><code>IsKeyPressed</code></td><td><code>love.keypressed</code></td><td><code>btnp</code></td><td><code>KeysPressed</code></td></tr><tr><td>rectangle</td><td><code>DrawRectangle</code></td><td><code>love.graphics.rectangle</code></td><td><code>rectfill</code></td><td><code>DrawRectangle</code></td></tr><tr><td>picture</td><td><code>DrawTextureRec</code></td><td><code>love.graphics.draw</code></td><td><code>spr</code></td><td><code>DrawTextureRec</code></td></tr><tr><td>sound</td><td><code>PlaySound</code></td><td><code>source:play</code></td><td><code>sfx</code></td><td><code>PlaySound</code></td></tr></tbody></table></div>
+<p>Each command has a rule in <a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/studio/rules.py"><code>rules.py</code></a>, one letter for each argument, which is where to add more of raylib, with a line for the function itself in <a href="https://github.com/soasme/TemporalGameStudio/blob/main/src/raylib.c"><code>raylib.c</code></a>:</p>
+<pre class="listing python" tabindex="0">"DrawRectangle": "iiiic",   # four integers and a colour</pre>
+<h2 id="two-sizes">Two sizes</h2>
+<p>A 640×360 Pong has far too many states to check. Make the sizes constants, and give them small values in <code>Game.cfg</code>, for <code>check</code>, and real ones in <code>Game.play.cfg</code>, for <code>run</code>. What you prove holds for the small world, and the invariants are watched in the big one.</p>
+<h2 id="three-tips">Three tips</h2>
+<ul><li>If two parts of <code>Next</code> are both possible, the dice choose between them, so give them guards that exclude each other.</li><li>There are only integers, so keep slow things in small units, such as tenths of a pixel.</li><li>For a set that shrinks during play, begin with <code>{&lt;&lt;x, y&gt;&gt; : x \in A, y \in B}</code>, not <code>A \X B</code>. TLC keeps the latter as a formula, and <code>s' = s \ {x \in s : P(x)}</code> then costs twice as much at every step.</li></ul>
+<h2 id="seen-but-no-part-of-the-state">Seen, but no part of the state</h2>
+<p>A particle is not worth a state. These are played by the clock on the wall, so a game has as many states with them as without:</p>
+<pre class="listing tla" tabindex="0">Draw == &lt;&lt;
+    ClearBackground(BLACK),
+    Smooth("hero", 80, DrawCircle(x, y, 9, GOLD)),   \* glides there in 80 ms
+    Animation(120, &lt;&lt;Walk(1), Walk(2), Walk(3)&gt;&gt;)    \* each for 120 ms, for ever
+  &gt;&gt;
+
+Effects ==
+    IF lives' &lt; lives THEN Shake(8, 300)
+    ELSE IF score' &gt; score THEN Burst(&lt;&lt;x, y&gt;&gt;, 20, GOLD, 180, 500) ELSE &lt;&lt;&gt;&gt;</pre>
+<p>In a browser, <code>Shake</code> and <code>Flash</code> are left out for people who have asked their system for less motion.</p>
+<h2 id="levels">Levels</h2>
+<p>A level is a picture made of text. <code>EXTENDS Studio, Grid</code>, and:</p>
+<pre class="listing tla" tabindex="0">Level == &lt;&lt;
+    "##########",
+    "#@   *   #",
+    "#  ####  #",
+    "##########" &gt;&gt;
+
+Walls == CellsWith(Level, {"#"})
+Init  == \E c \in CellsWith(Level, {"@"}) : man = c
+
+Walk(keys) ==
+    \E k \in keys :
+        LET to == &lt;&lt;man[1] + Toward[k][1], man[2] + Toward[k][2]&gt;&gt;
+        IN  to \notin Walls /\ man' = to
+
+Draw == {DrawRectangleRec(CellRec(c, 32), GRAY) : c \in Walls}</pre>
+<p><b>Pictures without files.</b> A picture can be written in the spec, a letter for each dot, and drawn as large as you like:</p>
+<pre class="listing tla" tabindex="0">Ghost == &lt;&lt; ".ggg.", "gwgwg", "ggggg", "ggggg", "g.g.g" &gt;&gt;
+Draw  == DrawPixels(Ghost, x, y, 6, [g |-&gt; VIOLET, w |-&gt; WHITE])</pre>
+<p>A letter that has no colour is see-through. A scale of -6 looks the other way. Other colours are another enemy.</p>
+<p>With a sheet of tiles, <code>DrawTiles("tiles.png", 8, 16, Level, [c \in {"#", "."} |-&gt; IF c = "#" THEN 3 ELSE 0])</code> draws it whole. <code>Reachable</code> gives what can be walked to, which makes a good invariant: <em>the door can be reached</em>.</p>
+<p>For a game with many levels, let <code>Init</code> allow each of them as a start in the <code>.cfg</code> for checking, and <code>tstudio solve --each</code> says of every level whether it can be done, and in how many steps. See <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Cavern.tla">Cavern</a>.</p>
+<h2 id="moving-among-walls">Moving among walls</h2>
+<p><code>EXTENDS Studio, Physics</code>, and <code>Move(rec, velocity, solids)</code> takes a rectangle as far as it can go among other rectangles, sliding along them. It cannot go through a wall, however fast: the checker has tried <a href="https://github.com/soasme/TemporalGameStudio/blob/main/tests/PhysicsTest.tla">every small case</a>. A jump is a few lines:</p>
+<pre class="listing tla" tabindex="0">Tick(keys) ==
+    LET fall == IF OnFloor(man, Solids) THEN IF "up" \in keys THEN -9 ELSE 0 ELSE Min(v + 1, 9)
+        dx   == IF "right" \in keys THEN 3 ELSE IF "left" \in keys THEN -3 ELSE 0
+        to   == Move(man, &lt;&lt;dx, fall&gt;&gt;, Solids)
+    IN  man' = to /\ v' = IF to.y = man.y + fall THEN fall ELSE 0</pre>
+<p>Give it the solids that are near, not the whole level: <code>CellsUnder(rec, size)</code> has the cells to look in.</p>
+<h2 id="a-camera">A camera</h2>
+<p><code>Mode2D(Camera2D(offset, target, rotation, zoom), frame)</code> draws a frame of the world with <code>target</code> at the place <code>offset</code> of the window. To follow somebody, without leaving the world:</p>
+<pre class="listing tla" tabindex="0">View(frame) == Mode2D(Camera2D(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;Clamp(man.x - 320, 0, WorldW - 640), 0&gt;&gt;, 0, 100), frame)
+Draw == &lt;&lt; ClearBackground(SKYBLUE), View(World), DrawText(score, 10, 10, 20, WHITE) &gt;&gt;</pre>
+<p>What is outside <code>View</code> stays where it is, such as the score.</p>
+<h2 id="in-3d">In 3D</h2>
+<p>The state of a 3D game need not know of three dimensions. Keep it flat, on a board, and let <code>Draw</code> build the world: <code>x</code> goes right, <code>y</code> goes up, and <code>z</code> comes towards you. Lengths are in hundredths, so a cube of 100 is raylib's cube of 1.</p>
+<pre class="listing tla" tabindex="0">At(c, up) == &lt;&lt;c[1] * 100, up, c[2] * 100&gt;&gt;
+Eye       == Camera3D(&lt;&lt;300, 700, 900&gt;&gt;, &lt;&lt;300, 0, 200&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 45, CAMERA_PERSPECTIVE)
+World     == &lt;&lt; DrawPlane(&lt;&lt;300, 0, 200&gt;&gt;, &lt;&lt;800, 600&gt;&gt;, DARKGREEN),
+                {DrawCube(At(c, 50), 100, 100, 100, BEIGE) : c \in Walls},
+                Smooth("me", 120, DrawSphere(At(man, 40), 40, RED)) &gt;&gt;
+Draw      == &lt;&lt; ClearBackground(SKYBLUE), Mode3D(Eye, World), DrawText("what is after it lies on top", 10, 10, 20, WHITE) &gt;&gt;</pre>
+<ul><li>Solids are shaded, so that their sides can be told apart. There are cubes, spheres, cylinders (and cones: a top of 0), planes and triangles.</li><li><code>SmoothMode3D</code> lets the camera glide after somebody. For the view from someone's own eyes, put the camera into his cell and let it look one cell ahead: see the <a href="../templates/#a-maze-in-3d-from-your-own-eyes">maze</a>.</li><li><code>Turn3D(origin, axis, degrees, frame)</code> turns a frame. A <code>DrawBillboard</code> is a flat picture that faces you, which is the quickest way to put characters in. <code>DrawModel("ship.glb", ...)</code> shows a model that you made elsewhere.</li></ul>
+<h2 id="pictures-and-sounds">Pictures and sounds</h2>
+<p>Put the files beside the spec, and name them: <code>DrawTexture("cat.png", x, y, WHITE)</code>, <code>PlaySound("purr.wav")</code>. A sheet of pictures of one size is one file: <code>SheetRec(index, columns, width, height)</code> is the part to draw, and</p>
+<pre class="listing tla" tabindex="0">Run == Animation(100, [i \in 1..4 |-&gt; DrawTextureRec("cat.png", SheetRec(i - 1, 4, 16, 16), &lt;&lt;x, y&gt;&gt;, WHITE)])</pre>
+<p>is a cat that runs. For a cat that looks the other way, give the part a negative width.</p>
+<p>Sounds can do without files. <code>PlayTone(440, 80)</code> is a beep, and <code>PlayToneEx("noise", 800, 100, 200, 50)</code> a crash: a kind of wave, that slides from one frequency to another, for so many milliseconds, at half the volume.</p>
+<h2 id="music">Music</h2>
+<p><code>Sound</code> is about a step, and <code>Music</code> about a state: it says what is to be heard while the game is in it.</p>
+<pre class="listing tla" tabindex="0">Music == IF phase = "menu" THEN PlayMusicStream("theme.ogg")
+         ELSE &lt;&lt;PlayMusicStream("cave.ogg"), SetMusicVolume("cave.ogg", IF paused THEN 20 ELSE 80)&gt;&gt;</pre>
+<p>It goes round and round for as long as it is there, and fades when it is not. A tune needs no file: <code>PlayTune(&lt;&lt;MidiNote(60), 0, MidiNote(64)&gt;&gt;, 150, "triangle", 40)</code>. F7 mutes everything.</p>
+<h2 id="what-is-kept">What is kept</h2>
+<p><code>Kept == {"best"}</code> keeps the variable <code>best</code> when the game is closed, or begins again. A new game starts in a state of <code>Init</code>, but with <code>best</code> as it was. If the invariants say that this cannot be, as after a change of the rules, it starts as <code>Init</code> says. The state of a game to go on with later can be kept in the same way: name all the variables.</p>
+<p>To the checker, a best score makes a new state of each old one. Leave it out of the <code>VIEW</code>, as <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Snake.tla">Snake</a> does.</p>
+<p>A program keeps it in the user's data folder, and a page in the browser, by the name of the game.</p>
+<h2 id="when-it-is-slow">When it is slow</h2>
+<p>A tick and its picture should take a few milliseconds. When they do not:</p>
+<ul><li>Look for something worked out again for each of many things. Give it a name in a <code>LET</code>, or, if it never changes, make it an operator without arguments: such are worked out once.</li><li>A table is quicker than a search: <code>Near == [c \in Cells(9, 9) |-&gt; Beside(c) \ Walls]</code>, and then <code>Near[c]</code>.</li><li>To check sooner, make the world smaller, count in larger steps, and leave out of the state what does not matter (<code>VIEW</code> in the <code>.cfg</code>). <code>Smooth</code> hides that a step is large: Cavern moves in steps of 8 pixels, 20 times a second, and nobody sees it.</li></ul>
+<p>In the browser it is the tick that is slow, not the picture: a tick takes several times as long there as on the desktop, and longer still on a phone, while a frame of a thousand commands is drawn in a millisecond or two. So lower <code>tps</code> in <code>Window</code> before you leave out something to draw.</p>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<p>The studio shows the line. While you play, F1 shows the state, F4 goes back in time, and F3 goes on a tick at a time. To see more, put it on the screen: <code>DrawText(anything, 10, 10, 10, RED)</code> writes any value.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/guide.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

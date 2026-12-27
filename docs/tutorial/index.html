@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial · Temporal Game Studio</title>
+<meta name="description" content="In a quarter of an hour you write a small game, find a bug in it that you would not have found by playing, and make a web page of it. You need no TLA⁺ to begin with. Install the studio first, or follow along in the playground, with nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/tutorial/">
+<meta property="og:title" content="Tutorial · Temporal Game Studio">
+<meta property="og:description" content="In a quarter of an hour you write a small game, find a bug in it that you would not have found by playing, and make a web page of it. You need no TLA⁺ to begin with. Install the studio first, or follow along in the playground, with nothing to install.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/" aria-current=page>Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="from-nothing-to-a-checked-game">From nothing to a checked game</h1>
+<p>In a quarter of an hour you write a small game, find a bug in it that you would not have found by playing, and make a web page of it. You need no TLA⁺ to begin with. <a href="https://github.com/soasme/TemporalGameStudio#start">Install the studio</a> first, or follow along in the <a href="https://temporalgamestudio.julin.ai/new/">playground</a>, with nothing to install.</p>
+<p>The game: stars fall, and you catch them in a basket.</p>
+<h2 id="1-a-picture">1. A picture</h2>
+<p>Make a file <code>Catch.tla</code>:</p>
+<pre class="listing tla" tabindex="0">---- MODULE Catch ----
+EXTENDS Studio
+
+VARIABLES x
+
+Window == [title |-&gt; "Catch", width |-&gt; 320, height |-&gt; 480, tps |-&gt; 12]
+
+Init == x = 4
+
+Next == UNCHANGED x
+
+Draw == &lt;&lt;
+    ClearBackground(DARKBLUE),
+    DrawRectangle(x * 32, 448, 64, 16, GOLD)
+  &gt;&gt;
+====</pre>
+<p>and play it:</p>
+<pre class="listing sh" tabindex="0">tstudio run --watch Catch.tla</pre>
+<p>A gold basket, that does nothing yet. The whole of a game is here:</p>
+<ul><li><code>VARIABLES</code> names what can change. It is all the state there is.</li><li><code>Init</code> says how it begins.</li><li><code>Next</code> says how one tick leads to the next. <code>UNCHANGED x</code> is what it says.</li><li><code>Draw</code> is the picture, as a value: a sequence of commands, between <code>&lt;&lt;</code> and <code>&gt;&gt;</code>. The names are <a href="../reference/">raylib's</a>.</li></ul>
+<p><code>x</code> counts columns of 32 pixels, not pixels. A coarse world is easier to think about, and we shall see that it is easier to check.</p>
+<p>Leave the window open. With <code>--watch</code>, the game goes on with the new rules each time you save.</p>
+<h2 id="2-a-player">2. A player</h2>
+<p>Replace <code>Next</code> with these two:</p>
+<pre class="listing tla" tabindex="0">Steer(keys) ==
+    x' = Clamp(x + (IF "right" \in keys THEN 1 ELSE 0)
+                 - (IF "left" \in keys THEN 1 ELSE 0), 0, 9)
+
+Next ==
+    \E keys \in KeysDown({"left", "right"}) : Steer(keys)</pre>
+<p>From here on it is the same each time: what has a name you know takes the place of the old, and what is new goes in where it stands in the piece, as TLA⁺ wants a thing defined before it is used.</p>
+<p>Save, and steer with the arrows.</p>
+<p><code>x'</code>, with a prime, is what <code>x</code> is after the tick. <code>\E keys \in ...</code> says <em>there are some keys</em>: there is a player, who holds some of these keys. When you play, they are the ones you hold. Later, they will be any at all.</p>
+<h2 id="3-a-star">3. A star</h2>
+<p>A star is a column and a row. Add it to the state, with a score and some lives:</p>
+<pre class="listing tla" tabindex="0">VARIABLES x, star, score, lives
+
+NewStar == (0..9) \X {0}
+
+Init ==
+    /\ x = 4
+    /\ star \in NewStar
+    /\ score = 0
+    /\ lives = 3</pre>
+<p><code>/\</code> is <em>and</em>. <code>star \in NewStar</code> says that the star is one of a set, and not which: any column, in row 0. What a spec leaves open, the dice decide when you play.</p>
+<p>Save now, and the studio complains, and shows where: <em>Next does not say what becomes of</em> the new variables. A step has to say what happens to everything.</p>
+<p>So let it fall, until it is in the last row, where it is caught or lost:</p>
+<pre class="listing tla" tabindex="0">Caught == star[1] \in x' .. x'+1
+
+Fall ==
+    IF star[2] &lt; 14
+    THEN /\ star' = &lt;&lt;star[1], star[2] + 1&gt;&gt;
+         /\ UNCHANGED &lt;&lt;score, lives&gt;&gt;
+    ELSE /\ star' \in NewStar
+         /\ score' = IF Caught THEN score + 1 ELSE score
+         /\ lives' = IF Caught THEN lives ELSE lives - 1
+
+Next ==
+    \E keys \in KeysDown({"left", "right"}) : Steer(keys) /\ Fall
+
+Draw == &lt;&lt;
+    ClearBackground(DARKBLUE),
+    DrawCircle(star[1] * 32 + 16, star[2] * 32 + 16, 12, YELLOW),
+    DrawRectangle(x * 32, 448, 64, 16, GOLD),
+    DrawText(score, 10, 10, 20, WHITE),
+    DrawText(lives, 290, 10, 20, RED)
+  &gt;&gt;</pre>
+<p><code>Caught</code> looks at <code>x'</code>, so a basket that arrives in the last moment counts.</p>
+<h2 id="4-an-end">4. An end</h2>
+<p>It should stop when the lives are gone, or at ten stars, and begin again with space:</p>
+<pre class="listing tla" tabindex="0">Won  == score = 10
+Over == Won \/ lives = 0
+
+Restart ==
+    /\ x' = 4
+    /\ star' \in NewStar
+    /\ score' = 0
+    /\ lives' = 3
+
+Next ==
+    IF Over
+    THEN \E taps \in KeysPressed({"space"}) : "space" \in taps /\ Restart
+    ELSE \E keys \in KeysDown({"left", "right"}) : Steer(keys) /\ Fall
+
+Draw == &lt;&lt;
+    ClearBackground(DARKBLUE),
+    DrawCircle(star[1] * 32 + 16, star[2] * 32 + 16, 12, YELLOW),
+    DrawRectangle(x * 32, 448, 64, 16, GOLD),
+    DrawText(score, 10, 10, 20, WHITE),
+    DrawText(lives, 290, 10, 20, RED),
+    IF Over THEN DrawTextCentered(IF Won THEN "you win!" ELSE "space to try again", 160, 200, 20, WHITE)
+    ELSE &lt;&lt;&gt;&gt;
+  &gt;&gt;</pre>
+<p><code>KeysDown</code> is what is held, and <code>KeysPressed</code> what was just pressed. An empty sequence, <code>&lt;&lt;&gt;&gt;</code>, draws nothing.</p>
+<h2 id="5-some-life">5. Some life</h2>
+<p>The star jumps from row to row. Let it glide, and make some noise:</p>
+<pre class="listing tla" tabindex="0">Star == DrawCircle(star[1] * 32 + 16, star[2] * 32 + 16, 12, YELLOW)
+
+Draw == &lt;&lt;
+    ClearBackground(DARKBLUE),
+    IF star[2] = 0 THEN Star ELSE Smooth("star", 83, Star),
+    Smooth("basket", 83, DrawRectangle(x * 32, 448, 64, 16, GOLD)),
+    DrawText(score, 10, 10, 20, WHITE),
+    DrawText(lives, 290, 10, 20, RED),
+    IF Over THEN DrawTextCentered(IF Won THEN "you win!" ELSE "space to try again", 160, 200, 20, WHITE)
+    ELSE &lt;&lt;&gt;&gt;
+  &gt;&gt;
+
+Sound ==
+    IF score' &gt; score THEN PlayTone(880, 80)
+    ELSE IF lives' &lt; lives THEN PlayTone(110, 300)
+    ELSE &lt;&lt;&gt;&gt;
+
+Effects ==
+    IF score' &gt; score THEN Burst(&lt;&lt;star[1] * 32 + 16, 448&gt;&gt;, 20, YELLOW, 180, 400)
+    ELSE IF lives' &lt; lives THEN Shake(8, 300)
+    ELSE &lt;&lt;&gt;&gt;</pre>
+<p><code>Smooth</code> draws its frame on the way from where it was to where it is, over 83 milliseconds, a tick. <code>Sound</code> and <code>Effects</code> look at a tick, so they can compare <code>score'</code> with <code>score</code>. None of this is part of the state: the game has as many states as before.</p>
+<h2 id="6-every-possible-player">6. Every possible player</h2>
+<p>Nobody has caught ten stars yet, and already there is a bug. Say what should always hold:</p>
+<pre class="listing tla" tabindex="0">InTheWindow == x &gt;= 0 /\ x + 1 &lt;= 9</pre>
+<p>The basket is two columns wide, <code>x</code> and <code>x + 1</code>, and there are ten, from 0 to 9. Now a file <code>Catch.cfg</code>, to say what to check:</p>
+<pre class="listing cfg" tabindex="0">INVARIANT InTheWindow</pre>
+<pre class="listing sh" tabindex="0">tstudio check Catch.tla</pre>
+<pre class="listing text" tabindex="0">Error: Invariant InTheWindow is violated.</pre>
+<p>In a moment the checker has played as every player there can be, against all dice, and found that one can go too far. It saved the shortest play that does; watch it with <code>tstudio replay Catch.tla Catch.trace</code>. The mistake is in step 2: <code>Clamp(..., 0, 9)</code> stops the left end of the basket, not the right. Fix it:</p>
+<pre class="listing tla" tabindex="0">Steer(keys) ==
+    x' = Clamp(x + (IF "right" \in keys THEN 1 ELSE 0)
+                 - (IF "left" \in keys THEN 1 ELSE 0), 0, 8)</pre>
+<p>and check again. <em>No error has been found</em>, in any play, by anyone. It is not a sample: there are no others.</p>
+<h2 id="7-can-it-be-won">7. Can it be won?</h2>
+<p>A checker can be asked for good things, too. We have said what <code>Won</code> is, so</p>
+<pre class="listing sh" tabindex="0">tstudio solve Catch.tla</pre>
+<p>finds the shortest way to win: the keys to press on each of 150 ticks. While you play, F6 gives the next of them as a hint. If you make the game harder until it cannot be won, <code>solve</code> will say so.</p>
+<h2 id="8-tests">8. Tests</h2>
+<p>What you know about the game now should stay true. Write it down, in <code>Catch.test</code>:</p>
+<pre class="listing test" tabindex="0">test a star in the basket is a point
+    given star = &lt;&lt;4, 14&gt;&gt;
+    wait
+    expect score = 1 /\ lives = 3
+    expect plays Burst
+
+test a basket that arrives in the last moment counts
+    given star = &lt;&lt;6, 14&gt;&gt;
+    hold right
+    expect score = 1
+
+test a star beside it costs a life
+    given star = &lt;&lt;9, 14&gt;&gt;
+    wait
+    expect score = 0 /\ lives = 2
+
+test ten stars win, and space starts again
+    given score = 9
+    given star = &lt;&lt;5, 14&gt;&gt;
+    wait
+    expect Won
+    expect draws DrawTextCentered
+    press space
+    expect score = 0
+
+test it can be won, and in no less than ten falls
+    can Won in 150</pre>
+<pre class="listing sh" tabindex="0">tstudio test Catch.tla</pre>
+<p><a href="../testing/">Testing a game</a> has the rest of the language.</p>
+<h2 id="9-give-it-away">9. Give it away</h2>
+<pre class="listing sh" tabindex="0">tstudio build --html Catch.tla     # Catch.html: one page, for any web site or a disk
+tstudio build Catch.tla            # catch: a program</pre>
+<p>The page plays on phones, with a button for each key.</p>
+<h2 id="where-to-go-from-here">Where to go from here</h2>
+<ul><li><a href="../guide/">Writing a game</a>: cells and levels, moving among walls, cameras, sprite sheets, two sizes of world.</li><li><a href="../reference/">Reference</a>: every command, with a picture.</li><li>The <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples">examples</a>, from Pong to a platformer. Take one and change it.</li></ul>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/tutorial.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

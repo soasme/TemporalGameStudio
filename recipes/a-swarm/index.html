@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A swarm · Recipes · Temporal Game Studio</title>
+<meta name="description" content="Three wishes, and it looks like birds. Go where the others go, stay near them, and do not touch. Each looks only at its neighbours, and nobody leads.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/a-swarm/">
+<meta property="og:title" content="A swarm">
+<meta property="og:description" content="Three wishes, and it looks like birds.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/a-swarm.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#fair-fights">Fair fights</a>
+      <a rel="prev" href="../he-sees-as-far-as-his-lamp/">Previous</a>
+      <a rel="next" href="../so-far-and-then-home/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>A swarm</h1><p>Three wishes, and it looks like birds.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage drag">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="A swarm"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Go where the others go, stay near them, and do not touch. Each looks only at its neighbours, and nobody leads.</p>
+    <p class="also">Also known as flocking, boids, birds.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div hidden>
+    <h2>Check it</h2>
+    <p>The last lines claim . The checker plays as every possible player at once, looking for one who can break them.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of A swarm"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../a-swarm.tla">ASwarm.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../so-far-and-then-home/">Next: So far, and then home</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"ASwarm","files":{"ASwarm.tla":"---- MODULE ASwarm ----\nEXTENDS Kit\n\nWindow == [title |-> \"A swarm\", width |-> 640, height |-> 360, tps |-> 30]\nN == 14\nVARIABLES at, v      \\* in tenths\nInit == at = [i \\in 1..N |-> <<(i * 1370) % 6400, (i * 890) % 3600>>] /\\ v = [i \\in 1..N |-> <<30 - ((i * 17) % 60), 30 - ((i * 23) % 60)>>]\nSumOf(S, f(_)) == LET RECURSIVE G(_) G(T) == IF T = {} THEN 0 ELSE LET x == CHOOSE x \\in T : TRUE IN f(x) + G(T \\ {x}) IN G(S)\nNext == \\E m \\in MousePosition(640, 360) :\n    LET near(i) == {j \\in 1..N \\ {i} : Distance(at[i], at[j]) < 900}\n        Wish(i, k) == LET S == near(i)  n == Max(1, Cardinality(S)) IN\n            IF S = {} THEN 0 ELSE LET mean(j) == at[j][k]  speed(j) == v[j][k]  push(j) == IF Distance(at[i], at[j]) < 260 THEN Sign(at[i][k] - at[j][k]) * 9 ELSE 0 IN\n                (SumOf(S, mean) \\div n - at[i][k]) \\div 110 + (SumOf(S, speed) \\div n - v[i][k]) \\div 6 + SumOf(S, push)\n        New(i, k) == Clamp(v[i][k] + Wish(i, k) + (10 * m[k] - at[i][k]) \\div 300, -75, 75)\n    IN  v' = [i \\in 1..N |-> <<New(i, 1), New(i, 2)>>] /\\ at' = [i \\in 1..N |-> <<at[i][1] + v[i][1], at[i][2] + v[i][2]>>]\nDraw == <<Meadow, [i \\in 1..N |-> DrawThing(\"bird\", at[i][1] \\div 10, at[i][2] \\div 10, IF v[i][1] < 0 THEN -2 ELSE 2)], Say(\"they like the mouse\")>>\n====\n","ASwarm.cfg":"INIT Init\nNEXT Next\n"},"assets":{},"window":{"title":"A swarm","width":640,"height":360,"fps":60,"tps":30},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":true,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three alike · Recipes · Temporal Game Studio</title>
+<meta name="description" content="Change two, and three in a line are gone. Only a change that makes a line is a change. What falls into place may make another, and nobody had planned it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/three-alike/">
+<meta property="og:title" content="Three alike">
+<meta property="og:description" content="Change two, and three in a line are gone.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/three-alike.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#worlds-that-go-on">Worlds that go on</a>
+      <a rel="prev" href="../blocks-that-fall-when-they-can/">Previous</a>
+      <a rel="next" href="../mines/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>Three alike</h1><p>Change two, and three in a line are gone.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="Three alike"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Only a change that makes a line is a change. What falls into place may make another, and nobody had planned it.</p>
+    <p class="also">Also known as match three, swap, cascade.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div hidden>
+    <h2>Check it</h2>
+    <p>The last lines claim . The checker plays as every possible player at once, looking for one who can break them.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of Three alike"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../three-alike.tla">ThreeAlike.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../mines/">Next: Mines</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"ThreeAlike","files":{"ThreeAlike.tla":"---- MODULE ThreeAlike ----\nEXTENDS Kit\n\nWindow == [title |-> \"Three alike\", width |-> 640, height |-> 360, tps |-> 8]\nN == 8\nVARIABLES board, at, held, score\nWhat == <<\"gem\", \"heart\", \"star\", \"potion\", \"coin\">>\nLines(b) == UNION {{c, d, e} : <<c, d, e>> \\in {t \\in {<<c, <<c[1] + k[1], c[2] + k[2]>>, <<c[1] + 2 * k[1], c[2] + 2 * k[2]>>>> : c \\in Cells(N, N), k \\in {<<1, 0>>, <<0, 1>>}} : t[3] \\in Cells(N, N) /\\ b[t[1]] = b[t[2]] /\\ b[t[2]] = b[t[3]] /\\ b[t[1]] > 0}}\nInit == board = [c \\in Cells(N, N) |-> 1 + ((c[1] + 2 * c[2]) % 5)] /\\ at = <<4, 4>> /\\ held = FALSE /\\ score = 0\nNext == \\E taps \\in KeysPressed(DOMAIN Toward \\cup {\"space\"}), new \\in 1..5 :\n    LET gone == Lines(board)  holes == {c \\in DOMAIN board : board[c] = 0}\n        to == <<Clamp(at[1] + Axis(taps, \"left\", \"right\"), 1, N), Clamp(at[2] + Axis(taps, \"up\", \"down\"), 1, N)>>\n        swap == [board EXCEPT ![at] = board[to], ![to] = board[at]]\n    IN  IF gone # {} THEN board' = [c \\in DOMAIN board |-> IF c \\in gone THEN 0 ELSE board[c]] /\\ score' = score + Cardinality(gone) /\\ UNCHANGED <<at, held>>\n        ELSE IF holes # {} THEN /\\ UNCHANGED <<at, held, score>>\n             /\\ board' = [c \\in DOMAIN board |-> LET deep(x) == Cardinality({h \\in holes : h[1] = c[1] /\\ h[2] > x})  low == {y \\in 1..N : board[<<c[1], y>>] = 0} IN\n                    IF low = {} THEN board[c] ELSE LET y == CHOOSE y \\in low : \\A z \\in low : z <= y IN IF c[2] > y THEN board[c] ELSE IF c[2] = 1 THEN 1 + ((new + c[1] * 3 + score) % 5) ELSE board[<<c[1], c[2] - 1>>]]\n        ELSE IF held /\\ to # at THEN held' = FALSE /\\ UNCHANGED score /\\ (IF Lines(swap) # {} THEN board' = swap /\\ at' = to ELSE UNCHANGED <<board, at>>)\n        ELSE held' = (IF \"space\" \\in taps THEN ~held ELSE held) /\\ at' = (IF held THEN at ELSE to) /\\ UNCHANGED <<board, score>>\nDraw == <<Room, {IF board[c] = 0 THEN <<>> ELSE DrawThing(What[board[c]], 140 + 40 * c[1], 14 + 38 * c[2], 3) : c \\in DOMAIN board}, DrawRectangleLinesEx(Rectangle(121 + 40 * at[1], 38 * at[2] - 5, 38, 38), IF held THEN 4 ELSE 2, IF held THEN GOLD ELSE WHITE), DrawText(score, 520, 160, 40, GOLD), DrawText(\"space, and then a way\", 10, 338, 20, GRAY)>>\n====\n","ThreeAlike.cfg":"INIT Init\nNEXT Next\n"},"assets":{},"window":{"title":"Three alike","width":640,"height":360,"fps":60,"tps":8},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":false,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

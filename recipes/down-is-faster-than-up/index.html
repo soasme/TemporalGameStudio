@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Down is faster than up · Recipes · Temporal Game Studio</title>
+<meta name="description" content="A jump that falls quicker than it rises has weight. Use up to twice the gravity on the way down, and put a limit on the fall. The same gravity both ways feels like the moon. That may be what you want, but want it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/down-is-faster-than-up/">
+<meta property="og:title" content="Down is faster than up">
+<meta property="og:description" content="A jump that falls quicker than it rises has weight.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/down-is-faster-than-up.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#moving">Moving</a>
+      <a rel="prev" href="../a-tap-hops-a-hold-leaps/">Previous</a>
+      <a rel="next" href="../a-breath-at-the-top/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>Down is faster than up</h1><p>A jump that falls quicker than it rises has weight.</p></div>
+    <div class="switch" role="group" aria-label="With or without it">
+      <button id="without" aria-pressed="false">Without</button>
+      <button id="with" aria-pressed="true">With</button>
+    </div>
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="Down is faster than up"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Use up to twice the gravity on the way down, and put a limit on the fall. The same gravity both ways feels like the moon. That may be what you want, but want it.</p>
+    <p class="also">Also known as fall gravity, fast fall.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div hidden>
+    <h2>Check it</h2>
+    <p>The last lines claim . The checker plays as every possible player at once, looking for one who can break them.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of Down is faster than up"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../down-is-faster-than-up.tla">DownIsFasterThanUp.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../a-breath-at-the-top/">Next: A breath at the top</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"DownIsFasterThanUp","files":{"DownIsFasterThanUp.tla":"---- MODULE DownIsFasterThanUp ----\nEXTENDS Kit\n\nWith == 1\nVARIABLES y, v      \\* in tenths\nInit == y = 0 /\\ v = 0\nNext == \\E taps \\in KeysPressed({\"space\"}) :\n    LET up == IF y = 0 THEN (IF \"space\" \\in taps THEN 130 ELSE 0) ELSE Max(-150, v - (IF v < 0 /\\ With = 1 THEN 12 ELSE 6))\n    IN  y' = Max(0, y + up) /\\ v' = IF y + up <= 0 THEN 0 ELSE up\nDraw == <<Meadow, DrawSolids({Rectangle(0, 300, 640, 60)}), DrawHero(320, 300 - y \\div 10, 1, IF y > 0 THEN \"jump\" ELSE \"stand\"), Say(\"feel how it comes down\")>>\nWindow == [title |-> \"Down is faster than up\", width |-> 640, height |-> 360, tps |-> 60]\n====\n","DownIsFasterThanUp.cfg":"INIT Init\nNEXT Next\n"},"assets":{},"window":{"title":"Down is faster than up","width":640,"height":360,"fps":60,"tps":60},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":false,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

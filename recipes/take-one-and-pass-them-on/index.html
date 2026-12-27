@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Take one, and pass them on · Recipes · Temporal Game Studio</title>
+<meta name="description" content="What you leave, the other gets. Choosing is then two questions at once: what do I need, and what must he not have? The checker sees that nothing is had twice.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/take-one-and-pass-them-on/">
+<meta property="og:title" content="Take one, and pass them on">
+<meta property="og:description" content="What you leave, the other gets.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/take-one-and-pass-them-on.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#turns-cards-and-dice">Turns, cards and dice</a>
+      <a rel="prev" href="../both-at-once/">Previous</a>
+      <a rel="next" href="../take-the-square/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>Take one, and pass them on</h1><p>What you leave, the other gets.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="Take one, and pass them on"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Choosing is then two questions at once: what do I need, and what must he not have? The checker sees that nothing is had twice.</p>
+    <p class="also">Also known as drafting, set collection, opponent.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div>
+    <h2>Check it</h2>
+    <p>The last lines claim <code>AlwaysOnce</code>. The checker plays as every possible player at once, looking for one who can break it.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of Take one, and pass them on"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../take-one-and-pass-them-on.tla">TakeOneAndPassThemOn.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../take-the-square/">Next: Take the square</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"TakeOneAndPassThemOn","files":{"TakeOneAndPassThemOn.tla":"---- MODULE TakeOneAndPassThemOn ----\nEXTENDS Kit\n\nWindow == [title |-> \"Take one, and pass them on\", width |-> 640, height |-> 360, tps |-> 20]\nWorth == [coin |-> 1, gem |-> 3, star |-> 5, sword |-> 2, shield |-> 2, key |-> 1, potion |-> 2]      \\* and a sword with a shield is worth 4 more\nVARIABLES table, mine, his, at\nAll == <<\"coin\", \"gem\", \"star\", \"sword\", \"shield\", \"key\", \"potion\">>\nInit == table = All /\\ mine = <<>> /\\ his = <<>> /\\ at = 1\nWithout(s, i) == SubSeq(s, 1, i - 1) \\o SubSeq(s, i + 1, Len(s))\nRECURSIVE Sum(_)\nSum(s) == IF s = <<>> THEN 0 ELSE Worth[Head(s)] + Sum(Tail(s))\nScore(s) == Sum(s) + 4 * One({\"sword\", \"shield\"} \\subseteq Range(s))\nNext == \\E taps \\in KeysPressed({\"left\", \"right\", \"space\"}) :\n    IF table = <<>> THEN (IF \"space\" \\in taps THEN table' = All /\\ mine' = <<>> /\\ his' = <<>> /\\ at' = 1 ELSE UNCHANGED <<table, mine, his, at>>)\n    ELSE IF \"space\" \\notin taps THEN at' = Clamp(at + Axis(taps, \"left\", \"right\"), 1, Len(table)) /\\ UNCHANGED <<table, mine, his>>\n    ELSE LET left == Without(table, at)  best == {i \\in DOMAIN left : \\A j \\in DOMAIN left : Score(Append(his, left[i])) >= Score(Append(his, left[j]))} IN\n         mine' = Append(mine, table[at]) /\\ at' = 1 /\\ IF left = <<>> THEN table' = left /\\ UNCHANGED his ELSE LET i == CHOOSE i \\in best : TRUE IN table' = Without(left, i) /\\ his' = Append(his, left[i])\nDraw == <<Room, [i \\in DOMAIN table |-> <<DrawRectangleRounded(Rectangle(28 + 86 * (i - 1), 130, 76, 90), 16, 6, IF i = at THEN GOLD ELSE <<80, 84, 130>>), DrawThing(table[i], 66 + 86 * (i - 1), 165, 5), DrawTextCentered(Worth[table[i]], 66 + 86 * (i - 1), 194, 20, WHITE)>>], [i \\in DOMAIN mine |-> DrawThing(mine[i], 60 + 60 * i, 290, 4)], DrawText(<<\"you\", Score(mine)>>, 20, 320, 20, LIME), [i \\in DOMAIN his |-> DrawThing(his[i], 60 + 60 * i, 80, 4)], DrawText(<<\"he\", Score(his)>>, 20, 100, 20, RED), Say(IF table = <<>> THEN \"space: again\" ELSE \"sword and shield are worth four more together\")>>\nAlwaysOnce == Cardinality(Range(table) \\cup Range(mine) \\cup Range(his)) = Len(table) + Len(mine) + Len(his)\n====\n","TakeOneAndPassThemOn.cfg":"INIT Init\nNEXT Next\nINVARIANT AlwaysOnce\n"},"assets":{},"window":{"title":"Take one, and pass them on","width":640,"height":360,"fps":60,"tps":20},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":["AlwaysOnce"],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":["AlwaysOnce"],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":false,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

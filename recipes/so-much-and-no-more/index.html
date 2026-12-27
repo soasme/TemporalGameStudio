@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>So much, and no more · Recipes · Temporal Game Studio</title>
+<meta name="description" content="A few points in each turn, and better ideas than points. Every deed has a price, and what is left is gone at the end of the turn. Three points and five things to do is a whole genre.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/so-much-and-no-more/">
+<meta property="og:title" content="So much, and no more">
+<meta property="og:description" content="A few points in each turn, and better ideas than points.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/so-much-and-no-more.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#turns-cards-and-dice">Turns, cards and dice</a>
+      <a rel="prev" href="../a-hand-like-a-fan/">Previous</a>
+      <a rel="next" href="../who-is-next/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>So much, and no more</h1><p>A few points in each turn, and better ideas than points.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="So much, and no more"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Every deed has a price, and what is left is gone at the end of the turn. Three points and five things to do is a whole genre.</p>
+    <p class="also">Also known as energy, action points, deck builder combat.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div>
+    <h2>Check it</h2>
+    <p>The last lines claim <code>AlwaysPaid</code>. The checker plays as every possible player at once, looking for one who can break it.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+      <button id="win">Watch the shortest win</button>
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of So much, and no more"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../so-much-and-no-more.tla">SoMuchAndNoMore.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../who-is-next/">Next: Who is next?</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"SoMuchAndNoMore","files":{"SoMuchAndNoMore.tla":"---- MODULE SoMuchAndNoMore ----\nEXTENDS Kit\n\nWindow == [title |-> \"So much, and no more\", width |-> 640, height |-> 360, tps |-> 20]\nDeeds == [z |-> [say |-> \"strike: 6\", cost |-> 1, hits |-> 6, guards |-> 0], x |-> [say |-> \"guard: 5\", cost |-> 1, hits |-> 0, guards |-> 5], c |-> [say |-> \"smash: 15\", cost |-> 2, hits |-> 15, guards |-> 0]]\nVARIABLES power, foe, me, guard, turn\nInit == power = 3 /\\ foe = 60 /\\ me = 30 /\\ guard = 0 /\\ turn = 1\nNext == \\E taps \\in KeysPressed(DOMAIN Deeds \\cup {\"space\"}) :\n    LET can == {k \\in taps \\ {\"space\"} : Deeds[k].cost <= power} IN\n    IF foe <= 0 \\/ me <= 0 THEN \"space\" \\in taps /\\ power' = 3 /\\ foe' = 60 /\\ me' = 30 /\\ guard' = 0 /\\ turn' = 1\n    ELSE IF \"space\" \\in taps THEN power' = 3 /\\ guard' = 0 /\\ me' = me - Max(0, 5 + 2 * turn - guard) /\\ turn' = turn + 1 /\\ UNCHANGED foe\n    ELSE IF can = {} THEN UNCHANGED <<power, foe, me, guard, turn>>\n    ELSE LET d == Deeds[CHOOSE k \\in can : TRUE] IN power' = power - d.cost /\\ foe' = foe - d.hits /\\ guard' = guard + d.guards /\\ UNCHANGED <<me, turn>>\nWon == foe <= 0\nDraw == <<Room, DrawSolids({Rectangle(0, 260, 640, 100)}), DrawHero(160, 260, 1, \"stand\"), DrawBar(110, 210, 100, 10, me, 30, RED), DrawText(<<\"guard\", guard>>, 110, 180, 20, SKYBLUE), DrawThing(\"brute\", 460, 224, -6), DrawBar(410, 170, 100, 10, foe, 60, RED), DrawText(<<\"will hit for\", 5 + 2 * turn>>, 390, 140, 20, ORANGE), [i \\in 1..power |-> DrawCircle(30 + 30 * (i - 1), 60, 11, GOLD)],\n          DrawText(\"z  strike 6        x  guard 5        c  smash 15 (two points)\", 30, 290, 20, WHITE), Say(IF foe <= 0 THEN \"won! space\" ELSE IF me <= 0 THEN \"lost. space\" ELSE \"space ends the turn\")>>\nAlwaysPaid == power \\in 0..3\n====\n","SoMuchAndNoMore.cfg":"INIT Init\nNEXT Next\nINVARIANT AlwaysPaid\n"},"assets":{},"window":{"title":"So much, and no more","width":640,"height":360,"fps":60,"tps":20},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":["AlwaysPaid"],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":["AlwaysPaid"],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":false,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

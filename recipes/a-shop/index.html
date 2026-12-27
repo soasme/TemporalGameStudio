@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A shop · Recipes · Temporal Game Studio</title>
+<meta name="description" content="Money, a price, and a no that is polite. What costs more than you have is shown, and dimmed. The checker makes sure that nobody ever owes anything.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/a-shop/">
+<meta property="og:title" content="A shop">
+<meta property="og:description" content="Money, a price, and a no that is polite.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/a-shop.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#reward">Reward</a>
+      <a rel="prev" href="../common-rare-and-what-was-that/">Previous</a>
+      <a rel="next" href="../make-one-from-two/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>A shop</h1><p>Money, a price, and a no that is polite.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="A shop"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">What costs more than you have is shown, and dimmed. The checker makes sure that nobody ever owes anything.</p>
+    <p class="also">Also known as store, currency, buy, economy.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div>
+    <h2>Check it</h2>
+    <p>The last lines claim <code>AlwaysPaid</code>. The checker plays as every possible player at once, looking for one who can break it.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of A shop"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../a-shop.tla">AShop.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../make-one-from-two/">Next: Make one from two</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"AShop","files":{"AShop.tla":"---- MODULE AShop ----\nEXTENDS Kit\n\nGoods == <<[name |-> \"potion\", cost |-> 3], [name |-> \"sword\", cost |-> 7], [name |-> \"shield\", cost |-> 9]>>\nVARIABLES money, at, bag, no\nInit == money = 20 /\\ at = 1 /\\ bag = <<0, 0, 0>> /\\ no = 0\nNext == \\E taps \\in KeysPressed({\"left\", \"right\", \"space\", \"x\"}) :\n    LET buy == \"space\" \\in taps  can == money >= Goods[at].cost\n    IN  /\\ at' = Clamp(at + Axis(taps, \"left\", \"right\"), 1, 3) /\\ no' = (IF buy /\\ ~can THEN 15 ELSE Max(0, no - 1))\n        /\\ money' = Min(40, money - (IF buy /\\ can THEN Goods[at].cost ELSE 0) + 5 * One(\"x\" \\in taps)) /\\ bag' = IF buy /\\ can THEN [bag EXCEPT ![at] = Min(9, @ + 1)] ELSE bag\nDraw == <<Room, [i \\in 1..3 |-> LET g == Goods[i]  x == 130 + 190 * (i - 1) + (IF i = at /\\ no > 0 THEN 6 * ((no % 3) - 1) ELSE 0) IN <<DrawRectangleRounded(Rectangle(x - 80, 90, 160, 170), 12, 6, IF i = at THEN <<120, 126, 190>> ELSE <<80, 84, 130>>), IF money >= g.cost THEN DrawThing(g.name, x, 150, 7) ELSE DrawShape(g.name, x, 150, 7, <<60, 64, 100>>), DrawTextCentered(g.cost, x, 200, 30, IF money >= g.cost THEN GOLD ELSE RED), DrawTextCentered(\"you have \" \\o ToString(bag[i]), x, 270, 20, GRAY)>>], DrawThing(\"coin\", 30, 320, 4), DrawText(money, 56, 308, 30, GOLD), Say(\"space buys, x earns five\")>>\nAlwaysPaid == money >= 0\nWindow == [title |-> \"A shop\", width |-> 640, height |-> 360, tps |-> 60]\n====\n","AShop.cfg":"INIT Init\nNEXT Next\nINVARIANT AlwaysPaid\n"},"assets":{},"window":{"title":"A shop","width":640,"height":360,"fps":60,"tps":60},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":["AlwaysPaid"],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":["AlwaysPaid"],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":false,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

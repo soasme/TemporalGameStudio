@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing · Temporal Game Studio</title>
+<meta name="description" content="A game that is a pure description of states and steps is easy to test: put it in a state, press keys, look at the state. It can also be asked things that no other engine can answer, such as whether a level can be finished at all.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/testing/">
+<meta property="og:title" content="Testing · Temporal Game Studio">
+<meta property="og:description" content="A game that is a pure description of states and steps is easy to test: put it in a state, press keys, look at the state. It can also be asked things that no other engine can answer, such as whether a level can be finished at all.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/" aria-current=page>Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="testing-a-game">Testing a game</h1>
+<p>A game that is a pure description of states and steps is easy to test: put it in a state, press keys, look at the state. It can also be <em>asked</em> things that no other engine can answer, such as whether a level can be finished at all.</p>
+<p>The tests of <code>Snake.tla</code> are in <code>Snake.test</code>, beside it:</p>
+<pre class="listing text" tabindex="0">test eats and grows
+    given food = &lt;&lt;3, 1&gt;&gt;
+    hold right where food = &lt;&lt;9, 9&gt;&gt;
+    expect Len(snake) = 3
+    expect plays Burst
+
+test dies on the wall
+    hold up until phase = "dead"
+    press space
+    expect phase = "play"</pre>
+<pre class="listing sh" tabindex="0">tstudio test Snake.tla            # or a folder, for all the games in it
+tstudio test --only wall Snake.tla</pre>
+<pre class="listing text" tabindex="0">Snake.test
+  ok    eats and grows
+  FAIL  dies on the wall
+        Snake.test, line 11, after 2 ticks:
+          expect phase = "play"
+        phase is "dead", not "play"
+        The state:
+          /\ snake = &lt;&lt;&lt;&lt;2, 1&gt;&gt;, &lt;&lt;1, 1&gt;&gt;&gt;&gt;
+          ...</pre>
+<p>No window opens, so tests run as well on a server. The command fails if a test does.</p>
+<h2 id="the-language">The language</h2>
+<p>A line that begins with <code>test</code> begins a test, and the rest of it is its name. Each line after that is a step: a word, and what it is about. A line that is further in goes on with the step before it. <code>\*</code> begins a comment. Steps before the first test are done at the start of every test.</p>
+<p>What is expected, and every value, is TLA+, evaluated in the game's own module: all of its operators and constants are there to be used.</p>
+<h3 id="beginning">Beginning</h3>
+<p>Every test starts in an initial state, with the constants you play with (<code>Snake.play.cfg</code> if there is one), and the same dice each time.</p>
+<pre class="listing" tabindex="0">given food = &lt;&lt;3, 1&gt;&gt;          change a variable, as if the game had come to it
+start piece.kind = "I"         the initial state that is like this
+config Snake.cfg               other constants, such as a smaller world
+seed 7                         other dice</pre>
+<h3 id="playing">Playing</h3>
+<pre class="listing" tabindex="0">press space                    tap a key, for one tick
+press left left up             one after another
+press up+space                 two at once
+hold right 10                  hold a key for ten ticks
+hold right until x = 100       until something is true (after one tick at least)
+wait 5                         press nothing; `wait until` too
+click 40 30                    the left button, at a place
+point 40 30                    only the mouse
+play 500                       500 ticks of a player who presses anything</pre>
+<p>Dice fall as the seed says. Where a test needs them to fall one way, say what the next state is to be like: <code>press space where ball.dx &gt; 0</code>. The invariants of the <code>.cfg</code> are watched after every tick, and a test in which one breaks has failed.</p>
+<h3 id="looking">Looking</h3>
+<pre class="listing" tabindex="0">expect lives = 2
+expect draws DrawText("length 3", 6, 3, 20, LIGHTGRAY)
+expect not draws DrawCircle
+expect plays PlayTone
+snapshot</pre>
+<p><code>draws</code> looks in the frame, and <code>plays</code> in the sounds and effects of the last tick. Give them a whole command, or its name.</p>
+<p><code>snapshot</code> holds the whole frame to what it was. <code>tstudio test --update</code> writes the frames into <code>Snake.snapshots/</code>, as text with a command on each line, so that a change to a picture can be read in a diff. Keep them with the spec.</p>
+<h3 id="asking-the-checker">Asking the checker</h3>
+<p>These look at <em>every</em> way to go on from where the test is: every player, and every dice.</p>
+<pre class="listing" tabindex="0">can Won                        there is a way
+can Won in 23                  and the shortest takes 23 ticks
+never lives &lt; 0                there is no way
+always can Won                 wherever one can get to from here, there is still a way: no traps
+check                          every play from the beginning keeps the invariants</pre>
+<p>This is how to hold on to a level's design. From <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Cavern.test">Cavern</a>:</p>
+<pre class="listing text" tabindex="0">test level 3
+    config Cavern.cfg
+    start level = 3
+    can Won in Best[level]</pre>
+<p>If a change to the jump makes the level impossible, or opens a way round, this fails and shows the keys. The checker needs a small world to answer soon, so such tests often begin with <code>config</code>. It gives up after 60 seconds; <code>--seconds</code> changes that.</p>
+<p>Mind that <code>never</code> means no player at all. If the game can be restarted, a player who restarts it counts.</p>
+<h3 id="recordings">Recordings</h3>
+<pre class="listing" tabindex="0">replay bug.trace               what was recorded can still be played, step for step</pre>
+<p>Record one with <code>tstudio run --record bug.trace Snake.tla</code>. A trace that <code>tstudio check</code> saved will do too, though once the bug is fixed the test should then fail.</p>
+<h2 id="what-the-tests-miss">What the tests miss</h2>
+<pre class="listing" tabindex="0">tstudio test --coverage Snake.tla</pre>
+<pre class="listing text" tabindex="0">  24 of the 26 ways that the IFs of the spec can go (92%)
+    Snake.tla, line 45: IF free = {}   was never TRUE
+    Snake.tla, line 75: IF phase = "won"   was never TRUE</pre>
+<p>Each <code>IF</code> can go two ways. This says which way the tests never went, by playing or drawing: here, that no test fills the board. <code>tstudio explore</code> asks the same of <em>every</em> play, so what it finds can never happen at all:</p>
+<pre class="listing text" tabindex="0">What never happens in any play:
+    Pong.tla, line 59: IF Touches(0, left', x, y)   is never TRUE</pre>
+<p>That was a mistake of ours. In the small Pong that we checked, the ball went two units at a time, and stepped over the paddle. Every invariant held.</p>
+<h2 id="what-to-test">What to test</h2>
+<ul><li>Small steps that you would explain to someone: <em>a ball past the paddle is a point for the other side</em>.</li><li>Claims about all plays, as invariants in the <code>.cfg</code>: <em>nothing is ever inside a wall</em>. <code>check</code> covers those.</li><li>That good things are possible: <code>can Won</code>, <code>can score[1] = Goal</code>. An invariant holds easily in a world where nothing happens.</li><li>The screens that matter, with <code>snapshot</code>.</li></ul>
+<p>Each game in <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples">examples</a> has a file of tests to start from. All the words are in the <a href="../commands/#the-words-of-a-test">list of commands</a>.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/testing.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

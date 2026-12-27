@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates · Temporal Game Studio</title>
+<meta name="description" content="There is a template for each kind of game: a small one that works. Every one is a file of forty to a hundred lines, with a small world to check and tests that pass. Take the nearest, and change it into yours.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/templates/">
+<meta property="og:title" content="Templates · Temporal Game Studio">
+<meta property="og:description" content="There is a template for each kind of game: a small one that works. Every one is a file of forty to a hundred lines, with a small world to check and tests that pass. Take the nearest, and change it into yours.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/" aria-current=page>Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="templates">Templates</h1>
+<p>There is a template for each kind of game: a small one that works. Every one is a file of forty to a hundred lines, with a small world to check and tests that pass. Take the nearest, and change it into yours.</p>
+<pre class="listing sh" tabindex="0">tstudio new --template platformer mygame
+tstudio run --watch mygame/Mygame.tla</pre>
+<p>In the <a href="https://temporalgamestudio.julin.ai/new/">playground</a>, choose one under <em>Template</em>.</p>
+<p>The changes below are to be put in place of what has the same name, one kind at a time. They run: the tests of the studio make each of them, and play.</p>
+<h2 id="platformer">Platformer</h2>
+<p><img src="../img/templates/platformer.png" alt="Platformer" loading="lazy"></p>
+<p><code>tstudio new --template platformer</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Platformer.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Platformer.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=platformer">play</a>)</p>
+<p><b>How it works.</b> The hero is a rectangle in units of a quarter of a cell. <code>Move</code> of the <a href="../reference/#moving-among-solids">Physics</a> module takes him as far as he can go. <code>v</code> is how fast he falls, in halves, so that a jump has a curve.</p>
+<p><b>What to ask.</b> The level is text: draw a longer one, and <code>tstudio solve</code> says whether it can be done. <code>always can Won</code>, in the tests, fails if you make a pit that nobody can climb out of.</p>
+<p><b>A higher jump, that cannot be cut short:</b></p>
+<pre class="listing tla" tabindex="0">Tick(keys) ==
+    LET floor == v &gt;= 0 /\ OnFloor(man, Near)
+        fall  == IF floor THEN IF "up" \in keys THEN -8 ELSE 0 ELSE Min(6, 1 + v)
+        dx    == (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0)
+        to    == Move(man, &lt;&lt;dx, fall \div 2&gt;&gt;, Near)
+        under == CellsUnder(to, Cell)
+    IN  IF under \cap Spikes # {}
+        THEN man' = Begin /\ v' = 0 /\ coins' = CellsWith(Level, {"o"}) /\ UNCHANGED done
+        ELSE /\ man' = to
+             /\ v' = IF to.y = man.y + (fall \div 2) THEN fall ELSE 0
+             /\ coins' = coins \ under
+             /\ done' = (coins' = {} /\ under \cap Flag # {})</pre>
+<p><b>Then try:</b></p>
+<ul><li>Ice: keep a speed across, and let it change slowly (<a href="../recipes/#speed-up-and-slow-down">recipe</a>).</li><li>Jump just after an edge (<a href="../recipes/#jumps-that-forgive">recipe</a>).</li><li>A lift: a solid whose place is a function of a clock.</li></ul>
+<h2 id="shooter">Shooter</h2>
+<p><img src="../img/templates/shooter.png" alt="Shooter" loading="lazy"></p>
+<p><code>tstudio new --template shooter</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Shooter.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Shooter.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=shooter">play</a>)</p>
+<p><b>How it works.</b> Shots and rocks are sets of cells. A tick moves each, and what is hit is left out of the new set. Whether a rock comes, and where, is left open, so the dice decide.</p>
+<p><b>What to ask.</b> Check a world of 3 by 4 with one rock: a mistake with shots that pass through rocks shows there as well as in a large one.</p>
+<p><b>Rocks that also drift:</b></p>
+<pre class="listing tla" tabindex="0">Fly(keys, taps) ==
+    LET rise  == {&lt;&lt;s[1], s[2] - 1&gt;&gt; : s \in {s \in shots : s[2] &gt; 0}}
+                 \cup (IF "space" \in taps THEN {&lt;&lt;ship, Rows - 2&gt;&gt;} ELSE {})
+        hit   == {r \in rocks : r \in rise \/ r \in shots}
+        fall  == {&lt;&lt;(r[1] + (r[2] % 2)) % Cols, r[2] + 1&gt;&gt; : r \in rocks \ hit}
+        down  == {r \in fall : r[2] = Rows - 1}
+    IN  /\ ship' = Clamp(ship + (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0), 0, Cols - 1)
+        /\ shots' = {s \in rise : &lt;&lt;s[1], s[2]&gt;&gt; \notin rocks}
+        /\ score' = score + Cardinality(hit)
+        /\ lives' = Max(0, lives - Cardinality(down))
+        /\ \E new \in IF Cardinality(rocks) &lt; Most THEN {{}} \cup {{&lt;&lt;c, 0&gt;&gt;} : c \in 0..Cols-1} ELSE {{}} :
+               rocks' = (fall \ down) \cup new</pre>
+<p><b>Then try:</b></p>
+<ul><li>Rocks that take two shots: make each <code>&lt;&lt;column, row, hits&gt;&gt;</code>.</li><li>A pause between shots (<a href="../recipes/#a-cooldown">recipe</a>).</li><li>A boss: one rock of many cells.</li></ul>
+<h2 id="endless-runner">Endless runner</h2>
+<p><img src="../img/templates/runner.png" alt="Endless runner" loading="lazy"></p>
+<p><code>tstudio new --template runner</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Runner.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Runner.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=runner">play</a>)</p>
+<p><b>How it works.</b> The road is a sequence of the columns ahead: each tick takes the first away and puts a new one at the end. Only what is on the screen is state.</p>
+<p><b>What to ask.</b> <code>Room</code> says when a cactus may come. Loosen it, and ask <code>never</code> whether there is a road that nobody can survive.</p>
+<p><b>Two cacti in a row, sometimes:</b></p>
+<pre class="listing tla" tabindex="0">Room   == \A i \in Ahead-3..Ahead-1 : road[i] = 0</pre>
+<p><b>Then try:</b></p>
+<ul><li>Go faster with time: let the road move two columns when <code>run</code> is large.</li><li>Coins above the cacti.</li><li>Birds, that you have to run under.</li></ul>
+<h2 id="puzzle">Puzzle</h2>
+<p><img src="../img/templates/puzzle.png" alt="Puzzle" loading="lazy"></p>
+<p><code>tstudio new --template puzzle</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Puzzle.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Puzzle.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=puzzle">play</a>)</p>
+<p><b>How it works.</b> A set of the lights that are on. A click takes the light and those beside it out of the set, or puts them in: <code>(s \ near) \cup (near \ s)</code>.</p>
+<p><b>What to ask.</b> Each board begins from none lit and three clicks, so it can be solved. <code>always can Won</code> shows that no click ever spoils it.</p>
+<p><b>Corners as well:</b></p>
+<pre class="listing tla" tabindex="0">Turn(s, c)   == LET near == {c} \cup (Around(c) \cap Board) IN (s \ near) \cup (near \ s)</pre>
+<p><b>Then try:</b></p>
+<ul><li>Three colours instead of on and off: a function from cells to <code>0..2</code>.</li><li>Say what the fewest clicks are: <code>solve</code> with the board as it is.</li><li>Push crates instead: <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Sokoban.tla">Sokoban</a>.</li></ul>
+<h2 id="board-game">Board game</h2>
+<p><img src="../img/templates/board.png" alt="Board game" loading="lazy"></p>
+<p><code>tstudio new --template board</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Board.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Board.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=board">play</a>)</p>
+<p><b>How it works.</b> The board is a function from cells to stones. Your move and the answer are one step, so there are no half states.</p>
+<p><b>What to ask.</b> The other player puts a stone anywhere. <code>can Lost</code> is true, so that is enough to lose to, but not much of an opponent.</p>
+<p><b>An opponent who sees when you are about to win, or when he can:</b></p>
+<pre class="listing tla" tabindex="0">Answer(s) ==
+    LET wins(who) == {c \in Free(s) : Has([s EXCEPT ![c] = who], who)}
+        best      == IF wins("O") # {} THEN wins("O") ELSE IF wins("X") # {} THEN wins("X") ELSE Free(s)
+    IN  IF Has(s, "X") \/ Free(s) = {} THEN {s} ELSE {[s EXCEPT ![c] = "O"] : c \in best}</pre>
+<p><b>Then try:</b></p>
+<ul><li>Play it by two people: leave the answer out, and take turns.</li><li>Four in a row, where stones fall down.</li><li>Ask whether your opponent can be beaten at all: <code>can Won</code>.</li></ul>
+<h2 id="card-game">Card game</h2>
+<p><img src="../img/templates/cards.png" alt="Card game" loading="lazy"></p>
+<p><code>tstudio new --template cards</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Cards.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Cards.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=cards">play</a>)</p>
+<p><b>How it works.</b> The deck is a set, and drawing takes one out. There is no shuffling: which card comes is open, and open means dice.</p>
+<p><b>What to ask.</b> With four ranks, the checker goes through every order that the cards can come in.</p>
+<p><b>An ace counts high:</b></p>
+<pre class="listing tla" tabindex="0">Guess(up) ==
+    \E c \in deck :
+        LET worth(x) == IF x[1] = 1 THEN Ranks + 1 ELSE x[1]
+            right == IF up THEN worth(c) &gt;= worth(Last) ELSE worth(c) &lt;= worth(Last)
+        IN  /\ shown' = Append(shown, c)
+            /\ deck' = deck \ {c}
+            /\ state' = IF ~right THEN "lost" ELSE IF Len(shown) + 1 = Need THEN "won" ELSE "guess"</pre>
+<p><b>Then try:</b></p>
+<ul><li>Bets: a purse, and a stake chosen with up and down.</li><li>Twenty-one: add up what is shown, and choose to stop.</li><li>A hand to choose from: a sequence, and an index into it.</li></ul>
+<h2 id="story">Story</h2>
+<p><img src="../img/templates/story.png" alt="Story" loading="lazy"></p>
+<p><code>tstudio new --template story</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Story.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Story.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=story">play</a>)</p>
+<p><b>How it works.</b> <code>Pages</code> is the whole story, as data. What you carry is a set of names, and a way can need one or give one.</p>
+<p><b>What to ask.</b> <code>always can Ended</code> finds the page from which there is no way out, however you came there and whatever you have.</p>
+<p><b>Begin somewhere else:</b></p>
+<pre class="listing tla" tabindex="0">Init   == page = "well" /\ bag = {} /\ choice = 1</pre>
+<p><b>Then try:</b></p>
+<ul><li>Numbers as well as things: courage, time, coins.</li><li>Remember where the reader has been, and say so in the text.</li><li>Pictures: name a file for each page, and draw it first.</li></ul>
+<h2 id="tower-defence">Tower defence</h2>
+<p><img src="../img/templates/defence.png" alt="Tower defence" loading="lazy"></p>
+<p><code>tstudio new --template defence</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Defence.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Defence.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=defence">play</a>)</p>
+<p><b>How it works.</b> The road is written on the map with 1 to 9 and a to g, in order. A walker is how far along it he is, and his health.</p>
+<p><b>What to ask.</b> The small map is one straight road. <code>can Won</code> and <code>can lives = 1</code> say that it can be held, and need not be.</p>
+<p><b>Towers that reach further:</b></p>
+<pre class="listing tla" tabindex="0">Hit(w)  == Cardinality({t \in towers : Steps(Road[w[1]], t) &lt;= 3})</pre>
+<p><b>Then try:</b></p>
+<ul><li>Two kinds of towers: make each <code>&lt;&lt;cell, kind&gt;&gt;</code>.</li><li>Walkers that are tougher as time goes on.</li><li>Sell a tower for a coin.</li></ul>
+<h2 id="stealth">Stealth</h2>
+<p><img src="../img/templates/stealth.png" alt="Stealth" loading="lazy"></p>
+<p><code>tstudio new --template stealth</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Stealth.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Stealth.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=stealth">play</a>)</p>
+<p><b>How it works.</b> Nothing moves until you do. The guards are not in the state: <code>At(g, t)</code> says where one is at a turn, so <code>turn</code> is all there is to keep, and it goes round. What they will see after your next step is dotted, so that being seen is your own fault.</p>
+<p><b>What to ask.</b> <code>tstudio solve --each</code> finds the shortest way through each level. <code>tstudio compare Stealth.tla Sight=1..4</code> says how far the guards may see: with 3 cells, one of the two levels cannot be won any more.</p>
+<p><b>Dogs, that notice you on every side, but not far:</b></p>
+<pre class="listing tla" tabindex="0">Seen(g, t)  == {At(g, t)} \cup Beside(At(g, t))</pre>
+<p><b>Then try:</b></p>
+<ul><li>A third level: a map, and the guards' cells beside it. <code>GuardsWalk</code> fails if one walks into a wall, or if <code>Round</code> does not suit his way.</li><li>Walls that hide you, for guards that see further.</li><li>A key and a door, or floor that gives way behind you. Then ask for traps.</li></ul>
+<h2 id="a-ball-in-3d">A ball in 3D</h2>
+<p><img src="../img/templates/space.png" alt="A ball in 3D" loading="lazy"></p>
+<p><code>tstudio new --template space</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Space.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Space.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=space">play</a>)</p>
+<p><b>How it works.</b> The state is flat: a cell, and the stars that are left. Only <code>Draw</code> knows of three dimensions, and <code>SmoothMode3D</code> lets the camera follow.</p>
+<p><b>What to ask.</b> What is true of the flat game is true of the one you see. So a 3D game is no harder to check than a board.</p>
+<p><b>See it from above, without perspective:</b></p>
+<pre class="listing tla" tabindex="0">Camera   == Camera3D(Vector3Add(At(ball, 0), &lt;&lt;0, 1000, 1&gt;&gt;), At(ball, 0), &lt;&lt;0, 1, 0&gt;&gt;, 900, CAMERA_ORTHOGRAPHIC)</pre>
+<p><b>Then try:</b></p>
+<ul><li>Height: a second map of digits, and steps that can be climbed one at a time.</li><li>Something that hunts the ball (<a href="../recipes/#enemies-that-find-their-way">recipe</a>).</li><li>A shadow, if anything leaves the ground (<a href="../recipes/#a-fall-in-3d-with-a-shadow">recipe</a>).</li></ul>
+<h2 id="a-maze-in-3d-from-your-own-eyes">A maze in 3D, from your own eyes</h2>
+<p><img src="../img/templates/maze.png" alt="A maze in 3D, from your own eyes" loading="lazy"></p>
+<p><code>tstudio new --template maze</code> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Maze.tla">spec</a>, <a href="https://github.com/soasme/TemporalGameStudio/blob/main/templates/Maze.test">tests</a>, <a href="https://temporalgamestudio.julin.ai/new/?template=maze">play</a>)</p>
+<p><b>How it works.</b> Where you are, and which of four ways you face. The camera stands a little behind the middle of the cell and looks along <code>Way[facing]</code>.</p>
+<p><b>What to ask.</b> 304 states in all: <code>always can Won</code> is answered at once, so walls can be moved without fear.</p>
+<p><b>Brick by brick, in another colour:</b></p>
+<pre class="listing tla" tabindex="0">Paint(c) == IF (c[1] + c[2]) % 2 = 0 THEN &lt;&lt;90, 120, 150&gt;&gt; ELSE &lt;&lt;105, 135, 165&gt;&gt;</pre>
+<p><b>Then try:</b></p>
+<ul><li>A map in the corner: draw the level small, after the 3D.</li><li>Somebody else in the maze, as a <code>DrawBillboard</code>.</li><li>Doors that close behind you. Then ask for traps.</li></ul>
+<h2 id="something-else">Something else</h2>
+<p>Most ideas are two of these at once: a tower defence with cards, a story in a maze. Put the variables of both side by side, and give <code>Next</code> a part for each. If it is none of these, <code>tstudio new mygame</code> begins from almost nothing, and the <a href="../recipes/">recipes</a> have pieces.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/templates.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

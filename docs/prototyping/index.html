@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyping · Temporal Game Studio</title>
+<meta name="description" content="A prototype is a question: is this fun?, is it too hard?, does this rule make sense with that one? The sooner it answers, the better it is. Here is how to get from an idea to an answer, with an example.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/prototyping/">
+<meta property="og:title" content="Prototyping · Temporal Game Studio">
+<meta property="og:description" content="A prototype is a question: is this fun?, is it too hard?, does this rule make sense with that one? The sooner it answers, the better it is. Here is how to get from an idea to an answer, with an example.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/" aria-current=page>Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="prototyping">Prototyping</h1>
+<p>A prototype is a question: <em>is this fun?</em>, <em>is it too hard?</em>, <em>does this rule make sense with that one?</em> The sooner it answers, the better it is. Here is how to get from an idea to an answer, with an example.</p>
+<h2 id="the-loop">The loop</h2>
+<ol><li><b>Say the rule in a sentence.</b> "You can only move onto tiles of your own colour, and stepping changes your colour."</li><li><b>Write only what the sentence needs.</b> Squares and circles will do. No menu, no sound, no levels.</li><li><b>Play, and turn the numbers while you do.</b> F8, or the sliders in the playground. Go back with F4 and try the same moment again.</li><li><b>Ask.</b> <code>explore</code> says how big the thing is, what the shortest win is, and where it can no longer be won.</li><li><b>Decide.</b> Keep the rule, bend it, or throw it away. It took ten minutes.</li></ol>
+<h2 id="an-example-colour-steps">An example: colour steps</h2>
+<p>The idea: a board of three colours. You may step onto a tile that has your colour, or the next one round. Stepping onto the next one makes it yours.</p>
+<pre class="listing tla" tabindex="0">VARIABLES me, colour
+Board  == &lt;&lt; &lt;&lt;2, 2, 3, 1&gt;&gt;, &lt;&lt;3, 1, 1, 1&gt;&gt;, &lt;&lt;1, 3, 3, 3&gt;&gt;, &lt;&lt;2, 2, 1, 2&gt;&gt; &gt;&gt;
+Paint  == &lt;&lt;RED, GOLD, BLUE&gt;&gt;
+Way    == [left |-&gt; &lt;&lt;-1, 0&gt;&gt;, right |-&gt; &lt;&lt;1, 0&gt;&gt;, up |-&gt; &lt;&lt;0, -1&gt;&gt;, down |-&gt; &lt;&lt;0, 1&gt;&gt;]
+Tile(c) == Board[c[2]][c[1]]
+
+Init == me = &lt;&lt;1, 1&gt;&gt; /\ colour = Tile(&lt;&lt;1, 1&gt;&gt;)
+Next == \E taps \in KeysPressed(DOMAIN Way) : \E k \in taps :
+    LET to == &lt;&lt;me[1] + Way[k][1], me[2] + Way[k][2]&gt;&gt;
+    IN  /\ to \in (1..4) \X (1..4)
+        /\ Tile(to) \in {colour, (colour % 3) + 1}
+        /\ me' = to /\ colour' = Tile(to)
+Won == me = &lt;&lt;4, 4&gt;&gt;
+
+Draw == &lt;&lt;
+    ClearBackground(DARKGRAY),
+    {DrawRectangle(c[1] * 80, c[2] * 80 - 40, 76, 76, Paint[Tile(c)]) : c \in (1..4) \X (1..4)},
+    Smooth("me", 90, DrawCircle(me[1] * 80 + 38, me[2] * 80 - 2, 20, WHITE))
+  &gt;&gt;</pre>
+<p>That is all of it, between <code>---- MODULE Colours ----</code>, <code>EXTENDS Studio</code> and <code>====</code>. Put it into <code>Colours.tla</code>, play it for a minute, and then:</p>
+<pre class="listing sh" tabindex="0">$ tstudio explore Colours.tla
+looking at every state...
+16 states, from 1 start, the furthest 8 ticks away. 1.9 ways on from each. (0.0 s)
+
+Won can be reached in 8 ticks.
+And from everywhere there is still a way to it: there are no traps.
+
+Every IF of the rules goes both ways in any play.</pre>
+<p>This is a finding. The shortest way is eight steps, which is good, but there are no traps: whatever you do, you can still win, so there is nothing to think about. The rule is a maze, not a puzzle. What if a tile can be stepped on only once?</p>
+<pre class="listing tla" tabindex="0">VARIABLES me, colour, gone
+
+Init == me = &lt;&lt;1, 1&gt;&gt; /\ colour = Tile(&lt;&lt;1, 1&gt;&gt;) /\ gone = {&lt;&lt;1, 1&gt;&gt;}
+Next == \E taps \in KeysPressed(DOMAIN Way) : \E k \in taps :
+    LET to == &lt;&lt;me[1] + Way[k][1], me[2] + Way[k][2]&gt;&gt;
+    IN  /\ to \in ((1..4) \X (1..4)) \ gone
+        /\ Tile(to) \in {colour, (colour % 3) + 1}
+        /\ me' = to /\ colour' = Tile(to) /\ gone' = gone \cup {to}
+
+Draw == &lt;&lt;
+    ClearBackground(DARKGRAY),
+    {DrawRectangle(c[1] * 80, c[2] * 80 - 40, 76, 76, Paint[Tile(c)]) : c \in ((1..4) \X (1..4)) \ gone},
+    Smooth("me", 90, DrawCircle(me[1] * 80 + 38, me[2] * 80 - 2, 20, WHITE))
+  &gt;&gt;</pre>
+<pre class="listing text" tabindex="0">67 states, from 1 start, the furthest 15 ticks away. 1.0 ways on from each. (0.0 s)
+
+Won can be reached in 8 ticks.
+But from 58 states (86%) there is no way to it any more. The soonest of these traps, after 1 ticks:
+    right
+    /\ me = &lt;&lt;2, 1&gt;&gt;
+    /\ colour = 2
+    /\ gone = {&lt;&lt;1, 1&gt;&gt;, &lt;&lt;2, 1&gt;&gt;}
+...</pre>
+<p>Now it is a puzzle: the shortest win is as long as before, but most of what you can do is wrong, and you do not notice at once. Two rules tried and judged, in less time than a menu takes elsewhere. Which of them is <em>fun</em> is still for you to say, by playing.</p>
+<p>The first board that we wrote for this page looked fine, and could not be won at all. We would not have known.</p>
+<h2 id="find-the-numbers-that-feel-right">Find the numbers that feel right</h2>
+<p>Give a name to each number that you wonder about, on a line of its own, and say what it is:</p>
+<pre class="listing tla" tabindex="0">Jump   == 6         \* how fast he leaves the ground
+Speed  == 1         \* to the sides, in units a tick
+Window == [title |-&gt; "Mygame", width |-&gt; 640, height |-&gt; 288, tps |-&gt; 20]</pre>
+<p>Those, <code>tps</code>, and the constants of the <code>.cfg</code> can be turned while you play. In the <a href="https://temporalgamestudio.julin.ai/new/?template=platformer">playground</a> they are sliders under the game. On your computer, F8 takes the next of them, and - and = change it. The game goes on from where it was. What you turn is the text itself, so a number that feels right is already saved. One that does not work is put back, and you are told why.</p>
+<p>Your fingers say which numbers feel right. The checker says which are possible:</p>
+<pre class="listing sh" tabindex="0">$ tstudio compare Platformer.tla Jump=4..7 Speed=1,2
+ Jump  Speed     states  furthest  win in  traps   ends     breaks
+    4      1        896        40   never   100%      0          -
+    4      2      2,788        48   never   100%      0          -
+    5      1     20,266       112      70     0%      0          -
+    5      2     26,038        64      39     0%      0          -
+    6      1     24,657       113      70     0%      0          -
+    6      2     30,628        63      37     0%      0          -
+    7      1     28,300       113      70     0%      0          -
+    7      2     34,274        64      38     0%      0          -</pre>
+<p>With a jump of 4 nobody can reach the flag, however well they play, and 7 gives nothing that 6 did not. Each line looked at every play there is. <em>Traps</em> are the states from which it cannot be won any more, <em>ends</em> those where nothing can happen, and <em>breaks</em> is the invariant that some player can break. <code>--show score</code> adds what the score is, on average, after some random plays.</p>
+<p>The playground asks the same under <em>Check it</em>: open <em>Compare numbers</em>, choose one, and say from what to what. The table fills row by row, a tap on a value puts it into your game, and <em>Stop</em> keeps the rows that are there. It tries one number at a time, at most 20 values, and gives each of them up to three minutes.</p>
+<h2 id="levels-that-nobody-drew">Levels that nobody drew</h2>
+<p>A level is what <code>Init</code> begins with. Leave it open, and there are as many levels as you like:</p>
+<pre class="listing text" tabindex="0">EXTENDS Studio, Grid, Randomization
+Init == man = Home /\ rocks \in RandomSetOfSubsets(5000, 13, Cells(9, 7) \ {Home, Fish})</pre>
+<p>That is five thousand boards with some thirteen rocks each. Most of them are bad: many cannot be won, and most of the others are too easy. The checker plays each to the end, in every way there is, and picks:</p>
+<pre class="listing sh" tabindex="0">$ tstudio levels --cfg Glide.search.cfg --within 8..12 --best 3 Glide.tla
+5,000 levels, and 2,237 can be won, in 2 to 16 ticks.
+252 of them in 8..12.
+
+Levels == &lt;&lt;
+    [rocks |-&gt; {&lt;&lt;1, 6&gt;&gt;, &lt;&lt;1, 7&gt;&gt;, ...}],   \* 12 ticks, 22 states, 0% traps</pre>
+<p>What it prints is TLA+, to put into your spec. All six levels of <a href="https://temporalgamestudio.julin.ai/glide/">Glide</a> (<a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Glide.tla">spec</a>) were found like this, in half a minute. <code>--seed 2</code> looks at five thousand others.</p>
+<p>In the playground, <em>Find dead ends</em> does this too, where <code>Won</code> is defined and <code>Init</code> allows more than one start: under its answer are the five starts that take longest to win, each with a <em>Play</em> button that begins there.</p>
+<h2 id="what-to-ask-and-when">What to ask, and when</h2>
+<div class="scroll"><table><thead><tr><th>You wonder</th><th>Ask</th></tr></thead><tbody><tr><td>Is this level possible?</td><td><code>tstudio solve</code>, with <code>Won</code> defined</td></tr><tr><td>Are all my levels?</td><td><code>tstudio solve --each</code></td></tr><tr><td>Where do I get more of them?</td><td><code>tstudio levels</code>, with an <code>Init</code> that leaves the level open</td></tr><tr><td>Which number is right here?</td><td><code>tstudio compare Game.tla Jump=4..7</code>, and <code>--show</code> for what a random player gets</td></tr><tr><td>Is it too easy?</td><td>how long the shortest win is, and how many traps there are: <code>tstudio explore</code></td></tr><tr><td>Does this rule ever matter?</td><td><code>explore</code> lists the <code>IF</code>s that only ever go one way</td></tr><tr><td>Can a player break it?</td><td>write what must always hold as an invariant, and <code>tstudio check</code></td></tr><tr><td>Can it be lost by bad luck alone?</td><td>give the invariant that says so, and look at the dice in what it finds</td></tr><tr><td>Is there a strategy that is always right?</td><td>define what it does as a <code>Next</code> of its own, and check that it wins</td></tr><tr><td>Did my change break something?</td><td><code>tstudio test</code>: a claim that you wrote down once is asked each time</td></tr></tbody></table></div>
+<h2 id="keep-it-small">Keep it small</h2>
+<p>A checker sees every state, so what counts is how many there are. That is a good discipline for a prototype, too.</p>
+<ul><li><b>Cells before pixels.</b> A board of 10 by 10 has a hundred places. A window of 640 by 480 has three hundred thousand.</li><li><b>Two sizes of world.</b> A small one to ask questions of, in <code>Game.cfg</code>, and a large one to play in, in <code>Game.play.cfg</code>.</li><li><b>Only what matters is state.</b> Particles, glides, shakes and animations are not: see <a href="../guide/#seen-but-no-part-of-the-state">effects</a>.</li></ul>
+<h2 id="show-it-to-someone">Show it to someone</h2>
+<p>In the playground, <em>Send it to a player</em> makes a link that opens the game and nothing else, as large as the phone. There is nothing to install, and nothing is uploaded: the game is in the link. When something odd happens, or something good, the player taps <em>Send it back</em>, and you get a link with the last part of the play in it. Open it, step through what was done, and press <em>Play on from here</em> where it became interesting.</p>
+<p><em>Share it with its rules</em> is for whoever wants to change them. <code>tstudio build --html</code> makes one file that needs no web site at all, and <code>tstudio run --record</code> keeps a play on your own computer.</p>
+<p>Watch what they try that you did not think of. Then ask the checker who else could.</p>
+<h2 id="when-the-answer-is-yes">When the answer is yes</h2>
+<p>A spec that has been played and questioned is a good thing to build a big version from. It says what happens in every case, including those that a description in words leaves out. Give it to whoever writes the big one, with its tests, and with the recordings (<code>tstudio run --record</code>) of plays that felt right.</p>
+<p>Or stay: a small game that is right is a fine thing to finish. <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Cavern.tla">Cavern</a> and <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Tumble.tla">Tumble</a> are about 200 lines each.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/prototyping.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

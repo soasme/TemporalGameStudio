@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small pieces · Temporal Game Studio</title>
+<meta name="description" content="For how a game feels, and for whole mechanics, there are 272 recipes to play. Here are the plain pieces that games are put together from. Each is the inside of a game: paste it between EXTENDS Studio and ====, in the playground or in a file of your own, and play it. Then take the part you need. The tests of the studio play every one of them.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/recipes/">
+<meta property="og:title" content="Small pieces · Temporal Game Studio">
+<meta property="og:description" content="For how a game feels, and for whole mechanics, there are 272 recipes to play. Here are the plain pieces that games are put together from. Each is the inside of a game: paste it between EXTENDS Studio and ====, in the playground or in a file of your own, and play it. Then take the part you need. The tests of the studio play every one of them.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/" aria-current=page>Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="small-pieces">Small pieces</h1>
+<p>For how a game feels, and for whole mechanics, there are <a href="https://temporalgamestudio.julin.ai/recipes/">272 recipes to play</a>. Here are the plain pieces that games are put together from. Each is the inside of a game: paste it between <code>EXTENDS Studio</code> and <code>====</code>, in the <a href="https://temporalgamestudio.julin.ai/new/">playground</a> or in a file of your own, and play it. Then take the part you need. The tests of the studio play every one of them.</p>
+<h2 id="moving">Moving</h2>
+<h3 id="speed-up-and-slow-down">Speed up and slow down</h3>
+<p>A speed is one more variable, and what it changes by is the feel of the thing. Count in tenths of a pixel, as there are only whole numbers.</p>
+<pre class="listing tla" tabindex="0">VARIABLES x, v
+Init == x = 3000 /\ v = 0
+Next == \E keys \in KeysDown({"left", "right"}) :
+    LET push == (IF "right" \in keys THEN 6 ELSE 0) - (IF "left" \in keys THEN 6 ELSE 0)
+        \* Without a push, friction: a little nearer to standing still.
+        next == IF push # 0 THEN Clamp(v + push, -70, 70) ELSE v - 3 * Sign(v)
+    IN  /\ v' = IF push = 0 /\ Abs(v) &lt; 3 THEN 0 ELSE next
+        /\ x' = Clamp(x + v, 0, 6000)
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawCircle(x \div 10 + 20, 240, 20, BLUE)&gt;&gt;</pre>
+<h3 id="in-eight-ways-as-fast-across-as-along">In eight ways, as fast across as along</h3>
+<pre class="listing tla" tabindex="0">VARIABLE at
+Init == at = &lt;&lt;3200, 2400&gt;&gt;
+Next == \E keys \in KeysDown({"left", "right", "up", "down"}) :
+    LET dx   == (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0)
+        dy   == (IF "down" \in keys THEN 1 ELSE 0) - (IF "up" \in keys THEN 1 ELSE 0)
+        step == IF dx # 0 /\ dy # 0 THEN 28 ELSE 40       \* 40 divided by the root of 2
+    IN  at' = &lt;&lt;Wrap(at[1] + step * dx, 0, 6400), Wrap(at[2] + step * dy, 0, 4800)&gt;&gt;    \* out at one side, in at the other
+Draw == &lt;&lt;ClearBackground(BLACK), DrawCircle(at[1] \div 10, at[2] \div 10, 12, SKYBLUE)&gt;&gt;</pre>
+<h3 id="a-cell-at-a-time">A cell at a time</h3>
+<p>Turn-based games, and many that are not, are easier on a board. <code>Smooth</code> hides the jumps.</p>
+<pre class="listing tla" tabindex="0">VARIABLE at
+Way  == [left |-&gt; &lt;&lt;-1, 0&gt;&gt;, right |-&gt; &lt;&lt;1, 0&gt;&gt;, up |-&gt; &lt;&lt;0, -1&gt;&gt;, down |-&gt; &lt;&lt;0, 1&gt;&gt;]
+Init == at = &lt;&lt;5, 5&gt;&gt;
+Next == \E taps \in KeysPressed(DOMAIN Way) : \E k \in taps :
+    at' = &lt;&lt;Clamp(at[1] + Way[k][1], 0, 9), Clamp(at[2] + Way[k][2], 0, 9)&gt;&gt;
+Draw == &lt;&lt;ClearBackground(DARKGREEN), Smooth("me", 90, DrawRectangle(at[1] * 48, at[2] * 48, 46, 46, GOLD))&gt;&gt;</pre>
+<h3 id="follow-the-mouse">Follow the mouse</h3>
+<pre class="listing tla" tabindex="0">VARIABLE at
+Init == at = &lt;&lt;320, 240&gt;&gt;
+Next == \E m \in MousePosition(640, 480) :
+    at' = &lt;&lt;at[1] + (m[1] - at[1]) \div 8, at[2] + (m[2] - at[2]) \div 8&gt;&gt;    \* an eighth of the way, each tick
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawCircleV(at, 16, MAROON)&gt;&gt;</pre>
+<h2 id="time">Time</h2>
+<h3 id="a-cooldown">A cooldown</h3>
+<p>A timer is a number that goes down.</p>
+<pre class="listing tla" tabindex="0">VARIABLES wait, shots
+Init == wait = 0 /\ shots = 0
+Next == \E keys \in KeysDown({"space"}) :
+    IF "space" \in keys /\ wait = 0
+    THEN shots' = shots + 1 /\ wait' = 20
+    ELSE wait' = Max(0, wait - 1) /\ UNCHANGED shots
+Draw == &lt;&lt;ClearBackground(BLACK), DrawText(shots, 20, 20, 40, WHITE), DrawRectangle(20, 80, 10 * wait, 10, RED)&gt;&gt;</pre>
+<h3 id="something-now-and-then">Something now and then</h3>
+<p>Let the dice say when, but not too rarely: a clock forces it. A checker looks at every way that it can come.</p>
+<pre class="listing tla" tabindex="0">VARIABLES clock, drops
+Init == clock = 0 /\ drops = &lt;&lt;&gt;&gt;
+Next ==
+    \/ clock &lt; 90 /\ clock' = clock + 1 /\ UNCHANGED drops
+    \/ clock &gt; 30 /\ clock' = 0 /\ \E x \in {40 * i : i \in 1..15} : drops' = Append(drops, x)
+Draw == &lt;&lt;ClearBackground(DARKBLUE), [i \in DOMAIN drops |-&gt; DrawCircle(drops[i], 460 - (i % 12) * 30, 12, SKYBLUE)]&gt;&gt;</pre>
+<h3 id="seldom">Seldom</h3>
+<p><code>\/</code> gives each way that is possible the same chance. For a chance of one in fifty, roll:</p>
+<pre class="listing tla" tabindex="0">VARIABLES n, lucky
+Init == n = 0 /\ lucky = 0
+Next == \E roll \in 1..50 :
+    n' = n + 1 /\ lucky' = IF roll = 1 THEN lucky + 1 ELSE lucky
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawText(&lt;&lt;lucky, "of", n&gt;&gt;, 20, 20, 30, DARKGRAY)&gt;&gt;</pre>
+<h2 id="many-things">Many things</h2>
+<h3 id="shots">Shots</h3>
+<p>A set holds as many as there are, and a set of steps moves them all. What is left out of it is gone.</p>
+<pre class="listing tla" tabindex="0">VARIABLES ship, shots
+Init == ship = 320 /\ shots = {}
+Next == \E keys \in KeysDown({"left", "right"}), taps \in KeysPressed({"space"}) :
+    /\ ship' = Clamp(ship + (IF "right" \in keys THEN 6 ELSE 0) - (IF "left" \in keys THEN 6 ELSE 0), 20, 620)
+    /\ shots' = {&lt;&lt;s[1], s[2] - 10&gt;&gt; : s \in {s \in shots : s[2] &gt; 0}}
+                \cup (IF "space" \in taps THEN {&lt;&lt;ship, 420&gt;&gt;} ELSE {})
+Draw == &lt;&lt;ClearBackground(BLACK), {DrawRectangle(s[1] - 2, s[2], 4, 12, YELLOW) : s \in shots},
+          DrawTriangle(&lt;&lt;ship, 420&gt;&gt;, &lt;&lt;ship - 16, 455&gt;&gt;, &lt;&lt;ship + 16, 455&gt;&gt;, SKYBLUE)&gt;&gt;</pre>
+<h3 id="enemies-that-walk-to-and-fro">Enemies that walk to and fro</h3>
+<p>Each is a record in a sequence, and <code>[i \in DOMAIN foes |-&gt; ...]</code> says what becomes of each.</p>
+<pre class="listing tla" tabindex="0">VARIABLE foes
+Init == foes = [i \in 1..4 |-&gt; [x |-&gt; 100 * i, dx |-&gt; IF i % 2 = 0 THEN 2 ELSE -3]]
+Next == foes' = [i \in DOMAIN foes |-&gt;
+    LET f == foes[i]  x == f.x + f.dx
+    IN  IF x \in 0..600 THEN [f EXCEPT !.x = x] ELSE [f EXCEPT !.dx = -@]]
+Draw == &lt;&lt;ClearBackground(RAYWHITE), [i \in DOMAIN foes |-&gt; DrawRectangle(foes[i].x, 60 * i, 40, 40, MAROON)]&gt;&gt;</pre>
+<h3 id="enemies-that-find-their-way">Enemies that find their way</h3>
+<p>How far is each cell from you? Work that out once a move, and they need only step down.</p>
+<pre class="listing tla" tabindex="0">VARIABLES me, foe
+Map   == &lt;&lt;"..........", ".####.###.", ".#..#...#.", ".#.##.#.#.", "......#..."&gt;&gt;
+Open  == {&lt;&lt;x, y&gt;&gt; \in (1..10) \X (1..5) : SubSeq(Map[y], x, x) = "."}
+Near(c) == {&lt;&lt;c[1] - 1, c[2]&gt;&gt;, &lt;&lt;c[1] + 1, c[2]&gt;&gt;, &lt;&lt;c[1], c[2] - 1&gt;&gt;, &lt;&lt;c[1], c[2] + 1&gt;&gt;} \cap Open
+RECURSIVE Spread(_, _, _)
+\* The cells that are first come to in n steps, and all further ones, as a function to how far they are.
+Spread(edge, seen, n) ==
+    IF edge = {} THEN &lt;&lt;&gt;&gt;
+    ELSE LET next == (UNION {Near(c) : c \in edge}) \ seen
+         IN  [c \in edge |-&gt; n] @@ Spread(next, seen \cup next, n + 1)
+Far(from) == Spread({from}, {from}, 0)
+Init == me = &lt;&lt;1, 1&gt;&gt; /\ foe = &lt;&lt;10, 5&gt;&gt;
+Next == \E taps \in KeysPressed({"left", "right", "up", "down"}) : \E k \in taps :
+    LET to == CASE k = "left" -&gt; &lt;&lt;me[1] - 1, me[2]&gt;&gt; [] k = "right" -&gt; &lt;&lt;me[1] + 1, me[2]&gt;&gt;
+                [] k = "up" -&gt; &lt;&lt;me[1], me[2] - 1&gt;&gt; [] OTHER -&gt; &lt;&lt;me[1], me[2] + 1&gt;&gt;
+        far == Far(to)
+    IN  /\ to \in Open /\ me' = to
+        /\ foe' \in IF foe = to THEN {foe} ELSE {c \in Near(foe) : far[c] &lt; far[foe]}
+Draw == &lt;&lt;ClearBackground(DARKBROWN), {DrawRectangle(c[1] * 48, c[2] * 48, 47, 47, BEIGE) : c \in Open},
+          Smooth("foe", 120, DrawCircle(foe[1] * 48 + 24, foe[2] * 48 + 24, 18, RED)),
+          Smooth("me", 120, DrawCircle(me[1] * 48 + 24, me[2] * 48 + 24, 18, BLUE))&gt;&gt;</pre>
+<h3 id="a-shuffled-deck">A shuffled deck</h3>
+<p>There is no need to shuffle. Draw a card that is still there, and the dice decide which.</p>
+<pre class="listing tla" tabindex="0">VARIABLES deck, hand
+Init == deck = 1..52 /\ hand = &lt;&lt;&gt;&gt;
+Next == \E taps \in KeysPressed({"space"}) :
+    /\ "space" \in taps /\ Len(hand) &lt; 5
+    /\ \E c \in deck : hand' = Append(hand, c) /\ deck' = deck \ {c}
+Draw == &lt;&lt;ClearBackground(DARKGREEN), DrawText("space: draw a card", 20, 20, 20, WHITE),
+          [i \in DOMAIN hand |-&gt; &lt;&lt;DrawRectangle(90 * i, 100, 80, 110, WHITE), DrawText(hand[i], 90 * i + 10, 110, 30, BLACK)&gt;&gt;]&gt;&gt;</pre>
+<h2 id="around-the-game">Around the game</h2>
+<h3 id="a-title-the-game-and-the-end">A title, the game, and the end</h3>
+<p>A scene is a value of a variable. Give each its own part of <code>Next</code> and of <code>Draw</code>.</p>
+<pre class="listing tla" tabindex="0">VARIABLES scene, score, left
+Init == scene = "title" /\ score = 0 /\ left = 0
+Space(taps) == "space" \in taps
+Next == \E taps \in KeysPressed({"space"}) :
+    CASE scene = "title" -&gt; Space(taps) /\ scene' = "play" /\ score' = 0 /\ left' = 180
+      [] scene = "play"  -&gt; /\ score' = score + (IF Space(taps) THEN 1 ELSE 0)
+                            /\ left' = left - 1
+                            /\ scene' = IF left = 1 THEN "end" ELSE "play"
+      [] OTHER           -&gt; Space(taps) /\ scene' = "title" /\ UNCHANGED &lt;&lt;score, left&gt;&gt;
+Draw == &lt;&lt;
+    ClearBackground(DARKPURPLE),
+    CASE scene = "title" -&gt; DrawTextCentered("press space to begin", 320, 220, 30, WHITE)
+      [] scene = "play"  -&gt; &lt;&lt;DrawTextCentered("space! space!", 320, 200, 30, GOLD), DrawRectangle(0, 470, left * 4, 10, LIME)&gt;&gt;
+      [] OTHER           -&gt; DrawTextCentered("you pressed it " \o ToString(score) \o " times", 320, 220, 30, WHITE) &gt;&gt;</pre>
+<h3 id="a-menu">A menu</h3>
+<pre class="listing tla" tabindex="0">VARIABLES at, chosen
+Items == &lt;&lt;"new game", "options", "quit"&gt;&gt;
+Init == at = 1 /\ chosen = ""
+Next == \E taps \in KeysPressed({"up", "down", "enter"}) :
+    /\ at' = Wrap(at + (IF "down" \in taps THEN 1 ELSE 0) - (IF "up" \in taps THEN 1 ELSE 0), 1, Len(Items) + 1)
+    /\ chosen' = IF "enter" \in taps THEN Items[at] ELSE chosen
+Draw == &lt;&lt;ClearBackground(BLACK), [i \in DOMAIN Items |-&gt; DrawText(Items[i], 240, 160 + 40 * i, 30, IF i = at THEN GOLD ELSE GRAY)],
+          DrawText(chosen, 20, 440, 20, LIME)&gt;&gt;</pre>
+<h3 id="a-best-score-that-is-kept">A best score that is kept</h3>
+<pre class="listing tla" tabindex="0">VARIABLES score, best
+Kept == {"best"}
+Init == score = 0 /\ best = 0
+Next == \E taps \in KeysPressed({"space", "enter"}) :
+    /\ score' = IF "enter" \in taps THEN 0 ELSE IF "space" \in taps THEN score + 1 ELSE score
+    /\ best' = Max(best, score')
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawText(&lt;&lt;"score", score, "best", best&gt;&gt;, 20, 20, 30, DARKBLUE)&gt;&gt;</pre>
+<h3 id="a-button-to-click">A button to click</h3>
+<pre class="listing tla" tabindex="0">VARIABLE n
+Button == Rectangle(220, 200, 200, 60)
+Init == n = 0
+Next == \E taps \in KeysPressed({"mouse_left"}), at \in MousePosition(640, 480) :
+    n' = IF "mouse_left" \in taps /\ CheckCollisionPointRec(at, Button) THEN n + 1 ELSE n
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawRectangleRounded(Button, 40, 8, SKYBLUE), DrawTextCentered(n, 320, 215, 30, WHITE)&gt;&gt;</pre>
+<h2 id="seeing">Seeing</h2>
+<h3 id="a-walker-drawn-in-the-spec">A walker drawn in the spec</h3>
+<p>Two pictures, one for each step, and a scale below 0 when he looks to the left.</p>
+<pre class="listing tla" tabindex="0">VARIABLES x, side
+Init == x = 300 /\ side = 1
+Next == \E keys \in KeysDown({"left", "right"}) :
+    LET go == (IF "right" \in keys THEN 1 ELSE 0) - (IF "left" \in keys THEN 1 ELSE 0)
+    IN  x' = x + 3 * go /\ side' = IF go = 0 THEN side ELSE go
+Body  == &lt;&lt; "..rrr..", ".rrrrr.", "..sks..", "..sss..", ".rbbrr.", "s.bbb.s" &gt;&gt;
+Legs  == &lt;&lt; &lt;&lt;"..b.b..", ".kk.kk."&gt;&gt;, &lt;&lt;"...bb..", "...kkk."&gt;&gt; &gt;&gt;
+Paint == [r |-&gt; RED, s |-&gt; BEIGE, k |-&gt; DARKBROWN, b |-&gt; DARKBLUE]
+Draw  == &lt;&lt;ClearBackground(SKYBLUE), DrawPixels(Body \o Legs[1 + ((x \div 12) % 2)], x, 200, 8 * side, Paint)&gt;&gt;</pre>
+<h3 id="a-camera-that-follows-in-a-world-larger-than-the-window">A camera that follows, in a world larger than the window</h3>
+<pre class="listing tla" tabindex="0">VARIABLE x
+World == 3000
+Init == x = 100
+Next == \E keys \in KeysDown({"left", "right"}) :
+    x' = Clamp(x + (IF "right" \in keys THEN 8 ELSE 0) - (IF "left" \in keys THEN 8 ELSE 0), 0, World)
+Left == Clamp(x - 320, 0, World - 640)      \* of what is seen
+Draw == &lt;&lt;
+    ClearBackground(SKYBLUE),
+    \* What is far away goes by more slowly.
+    Mode2D(Camera2D(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;Left \div 3, 0&gt;&gt;, 0, 100), {DrawTriangle(&lt;&lt;i * 300, 200&gt;&gt;, &lt;&lt;i * 300 - 200, 400&gt;&gt;, &lt;&lt;i * 300 + 200, 400&gt;&gt;, DARKBLUE) : i \in 0..6}),
+    Mode2D(Camera2D(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;Left, 0&gt;&gt;, 0, 100), &lt;&lt;DrawRectangle(0, 400, World, 80, DARKGREEN),
+        {DrawRectangle(i * 200, 340, 20, 60, BROWN) : i \in 0..15}, DrawCircle(x, 380, 20, RED)&gt;&gt;),
+    DrawText(x, 10, 10, 20, WHITE) &gt;&gt;</pre>
+<h3 id="only-what-is-near-can-be-seen">Only what is near can be seen</h3>
+<pre class="listing tla" tabindex="0">VARIABLE at
+Init == at = &lt;&lt;10, 7&gt;&gt;
+Next == \E taps \in KeysPressed({"left", "right", "up", "down"}) : \E k \in taps :
+    at' = CASE k = "left" -&gt; &lt;&lt;Max(0, at[1] - 1), at[2]&gt;&gt; [] k = "right" -&gt; &lt;&lt;Min(19, at[1] + 1), at[2]&gt;&gt;
+            [] k = "up" -&gt; &lt;&lt;at[1], Max(0, at[2] - 1)&gt;&gt; [] OTHER -&gt; &lt;&lt;at[1], Min(14, at[2] + 1)&gt;&gt;
+Light(c) == Max(0, 230 - 45 * Max(Abs(c[1] - at[1]), Abs(c[2] - at[2])))
+Draw == &lt;&lt;ClearBackground(BLACK),
+          {LET l == Light(c) IN DrawRectangle(c[1] * 32, c[2] * 32, 31, 31, &lt;&lt;l, (l * 8) \div 10, l \div 2&gt;&gt;) : c \in {c \in (0..19) \X (0..14) : Light(c) &gt; 0}},
+          DrawCircle(at[1] * 32 + 16, at[2] * 32 + 16, 10, RED)&gt;&gt;</pre>
+<h3 id="a-3d-camera-that-goes-round">A 3D camera that goes round</h3>
+<p>There is no sine in whole numbers, but there is <code>Turn3D</code>: turn the world instead.</p>
+<pre class="listing tla" tabindex="0">VARIABLE angle
+Init == angle = 0
+Next == \E keys \in KeysDown({"left", "right"}) :
+    angle' = (angle + (IF "right" \in keys THEN 2 ELSE 0) - (IF "left" \in keys THEN 2 ELSE 0)) % 360
+Eye == Camera3D(&lt;&lt;0, 400, 700&gt;&gt;, &lt;&lt;0, 50, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 45, CAMERA_PERSPECTIVE)
+Draw == &lt;&lt;ClearBackground(RAYWHITE), Mode3D(Eye, Turn3D(&lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, angle,
+          &lt;&lt;DrawGrid(10, 100), DrawCube(&lt;&lt;-120, 50, 0&gt;&gt;, 100, 100, 100, RED), DrawCylinder(&lt;&lt;120, 0, 0&gt;&gt;, 0, 60, 150, 20, LIME)&gt;&gt;))&gt;&gt;</pre>
+<h3 id="a-fall-in-3d-with-a-shadow">A fall in 3D, with a shadow</h3>
+<p>A shadow says where a thing will land. Without one, nobody can jump in 3D.</p>
+<pre class="listing tla" tabindex="0">VARIABLES x, y, v
+Init == x = 0 /\ y = 0 /\ v = 0
+Next == \E keys \in KeysDown({"left", "right", "space"}) :
+    /\ x' = Clamp(x + (IF "right" \in keys THEN 10 ELSE 0) - (IF "left" \in keys THEN 10 ELSE 0), -300, 300)
+    /\ v' = IF y &gt; 0 THEN v - 2 ELSE IF "space" \in keys THEN 30 ELSE 0
+    /\ y' = Max(0, y + v')
+Eye == Camera3D(&lt;&lt;0, 350, 800&gt;&gt;, &lt;&lt;0, 100, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 45, CAMERA_PERSPECTIVE)
+Draw == &lt;&lt;ClearBackground(SKYBLUE), Mode3D(Eye, &lt;&lt;DrawPlane(&lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;800, 400&gt;&gt;, LIME),
+          DrawCylinder(&lt;&lt;x, 0, 0&gt;&gt;, 30, 30, 2, 20, DARKGREEN), DrawSphere(&lt;&lt;x, y + 40, 0&gt;&gt;, 40, ORANGE)&gt;&gt;)&gt;&gt;</pre>
+<h2 id="feel">Feel</h2>
+<h3 id="a-hit-that-is-felt">A hit that is felt</h3>
+<p>Draw the thing white for a moment, shake, and let it burst. Only the moment is state.</p>
+<pre class="listing tla" tabindex="0">VARIABLES hp, flash
+Init == hp = 5 /\ flash = 0
+Next == \E taps \in KeysPressed({"space"}) :
+    IF "space" \in taps /\ hp &gt; 0 THEN hp' = hp - 1 /\ flash' = 6 ELSE flash' = Max(0, flash - 1) /\ UNCHANGED hp
+Draw == &lt;&lt;ClearBackground(DARKGRAY),
+          IF hp &gt; 0 THEN DrawRectangle(270, 190, 100, 100, IF flash &gt; 0 THEN WHITE ELSE MAROON) ELSE &lt;&lt;&gt;&gt;,
+          DrawRectangle(270, 170, 20 * hp, 8, LIME)&gt;&gt;
+Effects == IF hp' &lt; hp THEN &lt;&lt;Shake(4 + 2 * (5 - hp'), 200), Burst(&lt;&lt;320, 240&gt;&gt;, IF hp' = 0 THEN 80 ELSE 12, MAROON, 300, 500)&gt;&gt; ELSE &lt;&lt;&gt;&gt;
+Sound == IF hp' &lt; hp THEN PlayToneEx("noise", 1200, 200, IF hp' = 0 THEN 500 ELSE 120, 70) ELSE &lt;&lt;&gt;&gt;</pre>
+<h3 id="jumps-that-forgive">Jumps that forgive</h3>
+<p>Good platformers let you jump a moment after the edge, and remember a press from a moment before you land. Two timers.</p>
+<pre class="listing tla" tabindex="0">VARIABLES y, v, late, early      \* late: since he stood. early: since the press
+Init == y = 0 /\ v = 0 /\ late = 9 /\ early = 9
+Next == \E taps \in KeysPressed({"space"}) :
+    LET press == IF "space" \in taps THEN 0 ELSE Min(9, early + 1)
+        stood == IF y = 0 THEN 0 ELSE Min(9, late + 1)
+        jumps == press &lt; 6 /\ stood &lt; 6
+        up    == IF jumps THEN 14 ELSE v - 1
+    IN  /\ y' = Max(0, y + up)
+        /\ v' = IF y' = 0 THEN 0 ELSE up
+        /\ late' = IF jumps THEN 9 ELSE stood
+        /\ early' = IF jumps THEN 9 ELSE press
+Draw == &lt;&lt;ClearBackground(RAYWHITE), DrawRectangle(0, 400, 640, 80, BEIGE), DrawRectangle(300, 360 - y, 40, 40, DARKBLUE)&gt;&gt;</pre>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/recipes.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

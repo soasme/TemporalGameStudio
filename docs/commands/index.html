@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands · Temporal Game Studio</title>
+<meta name="description" content="What tstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/commands/">
+<meta property="og:title" content="Commands · Temporal Game Studio">
+<meta property="og:description" content="What tstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/" aria-current=page>Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="commands">Commands</h1>
+<h2 id="tstudio-new">tstudio new</h2>
+<pre class="listing sh" tabindex="0">tstudio new [--template NAME] PATH</pre>
+<p>Start a new game: a small one that works, from a template for each kind of game.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--template NAME</code></td><td>what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story</td></tr></tbody></table></div>
+<h2 id="tstudio-run">tstudio run</h2>
+<pre class="listing sh" tabindex="0">tstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME</pre>
+<p>Play a game.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--watch</code></td><td>reload when the spec changes, keeping the state</td></tr><tr><td><code>--record FILE</code></td><td>save every state as a trace</td></tr><tr><td><code>--seed N</code></td><td>make the dice repeatable</td></tr><tr><td><code>--tps N</code></td><td>ticks per second</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-check">tstudio check</h2>
+<pre class="listing sh" tabindex="0">tstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME</pre>
+<p>Check every possible play.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--replay</code></td><td>show what is found, as a game</td></tr><tr><td><code>--tps N</code></td><td>ticks per second</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-test">tstudio test</h2>
+<pre class="listing sh" tabindex="0">tstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME</pre>
+<p>Run the tests of a game, or of all in a folder.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--only TEXT</code></td><td>the tests with this in their name</td></tr><tr><td><code>--update</code></td><td>write the snapshots anew</td></tr><tr><td><code>--coverage</code></td><td>say which IFs of the spec the tests take only one way</td></tr><tr><td><code>--seconds N</code></td><td>give up after this long</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr></tbody></table></div>
+<h2 id="tstudio-solve">tstudio solve</h2>
+<pre class="listing sh" tabindex="0">tstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME</pre>
+<p>Find the shortest play that makes the spec's Won true.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--each</code></td><td>from every start by itself, such as each level</td></tr><tr><td><code>--replay</code></td><td>show what is found, as a game</td></tr><tr><td><code>--play</code></td><td>use the constants for playing, not checking</td></tr><tr><td><code>--seconds N</code></td><td>give up after this long</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr><tr><td><code>--tps N</code></td><td>ticks per second</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-explore">tstudio explore</h2>
+<pre class="listing sh" tabindex="0">tstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME</pre>
+<p>Say what is in a game: how large it is, where a player can get stuck, and what never happens.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--goal EXPR</code></td><td>what to reach, instead of Won</td></tr><tr><td><code>--seconds N</code></td><td>give up after this long</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-levels">tstudio levels</h2>
+<pre class="listing sh" tabindex="0">tstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME</pre>
+<p>Search all that Init allows for the levels that take longest to win, or as long as you say.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--within A..B</code></td><td>only levels whose shortest win takes this many ticks</td></tr><tr><td><code>--best N</code></td><td>how many to show (5)</td></tr><tr><td><code>--seed N</code></td><td>make the dice repeatable</td></tr><tr><td><code>--goal EXPR</code></td><td>what to reach, instead of Won</td></tr><tr><td><code>--seconds N</code></td><td>give up after this long</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-compare">tstudio compare</h2>
+<pre class="listing sh" tabindex="0">tstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...</pre>
+<p>Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--show EXPR</code></td><td>also this expression, on average at the end of random plays</td></tr><tr><td><code>--runs N</code></td><td>runs (10)</td></tr><tr><td><code>--ticks N</code></td><td>ticks in a run (1000)</td></tr><tr><td><code>--seed N</code></td><td>make the dice repeatable</td></tr><tr><td><code>--seconds N</code></td><td>give up after this long</td></tr><tr><td><code>--workers N</code></td><td>processes that check (one per core)</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-guide">tstudio guide</h2>
+<pre class="listing sh" tabindex="0">tstudio guide </pre>
+<p>Print all that is to be known to write a game, for an assistant to read.</p>
+<h2 id="tstudio-build">tstudio build</h2>
+<pre class="listing sh" tabindex="0">tstudio build [--html] [-o FILE] GAME</pre>
+<p>Make a program, or with --html one web page, that is the game.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--html</code></td><td>one HTML5 page, not a program</td></tr><tr><td><code>-o FILE</code></td><td>the file to write</td></tr></tbody></table></div>
+<h2 id="tstudio-replay">tstudio replay</h2>
+<pre class="listing sh" tabindex="0">tstudio replay [--tps N] [--cfg FILE] GAME TRACE</pre>
+<p>Watch a trace that check or run --record saved.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--tps N</code></td><td>ticks per second</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="tstudio-sim">tstudio sim</h2>
+<pre class="listing sh" tabindex="0">tstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME</pre>
+<p>Play randomly without a window, checking the invariants.</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th></th></tr></thead><tbody><tr><td><code>--ticks N</code></td><td>ticks in a run (1000)</td></tr><tr><td><code>--runs N</code></td><td>runs (10)</td></tr><tr><td><code>--seed N</code></td><td>make the dice repeatable</td></tr><tr><td><code>--cfg FILE</code></td><td>use this .cfg file</td></tr></tbody></table></div>
+<h2 id="the-words-of-a-test">The words of a test</h2>
+<p>See <a href="../testing/">Testing</a> for how they are used.</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th></th></tr></thead><tbody><tr><td><code>config</code></td><td>FILE.cfg: use these constants, from the beginning. Without it, the ones for playing</td></tr><tr><td><code>seed</code></td><td>N: these dice, from the beginning. Without it, 1</td></tr><tr><td><code>start</code></td><td>EXPR: the initial state that is like this</td></tr><tr><td><code>given</code></td><td>VARIABLE = EXPR: change the state, as if the game had come to it</td></tr><tr><td><code>hold</code></td><td>KEYS [N], KEYS until EXPR: hold them, as in <code>right+space</code>, for N ticks, or until it is true. With <code>where EXPR</code> after it, the dice fall that way</td></tr><tr><td><code>press</code></td><td>KEYS...: tap them, a tick for each; <code>up+space</code> is both at once. It can have <code>where EXPR</code> too</td></tr><tr><td><code>wait</code></td><td>[N], until EXPR: hold nothing</td></tr><tr><td><code>point</code></td><td>X Y, or an expression for a position: put the mouse there</td></tr><tr><td><code>click</code></td><td>The same, and press the left button</td></tr><tr><td><code>play</code></td><td>[N]: N ticks (1000) of a random player, who draws every frame, too</td></tr><tr><td><code>replay</code></td><td>FILE: what <code>tstudio run --record</code> saved can still be played</td></tr><tr><td><code>expect</code></td><td>EXPR: it is true now. <code>draws COMMAND</code>, <code>plays COMMAND</code>: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. <code>not draws</code>, <code>not plays</code></td></tr><tr><td><code>snapshot</code></td><td>[NAME]: the frame is what it was when <code>tstudio test --update</code> wrote it down</td></tr><tr><td><code>can</code></td><td>EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer</td></tr><tr><td><code>never</code></td><td>EXPR: from here no player and no dice can make it true</td></tr><tr><td><code>always</code></td><td>can EXPR: wherever a player can get to from here, it can still be made true: there are no traps</td></tr><tr><td><code>check</code></td><td>[INVARIANT...]: every play keeps the invariants, those of the .cfg if none are named</td></tr></tbody></table></div>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/commands.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

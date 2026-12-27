@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>272 recipes for games that feel good · Temporal Game Studio</title>
+<meta name="description" content="272 tricks and mechanics, from coyote time to a deck of cards. Each is a small game: play it with and without, turn its numbers, and change its rules.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/">
+<meta property="og:title" content="272 recipes for games that feel good">
+<meta property="og:description" content="272 tricks and mechanics, from coyote time to a deck of cards. Each is a small game: play it with and without, turn its numbers, and change its rules.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/as-loud-as-it-was-great.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="book">
+<header class="top">
+  <div class="wide bar">
+    <a href="../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Site"><a href="../new/">Your own game</a> <a href="../docs/">Documentation</a></nav>
+  </div>
+  <div class="wide opening">
+    <h1>272 recipes for games that feel good</h1>
+    <p class="lede">Each one is a small game that you can play here. In 72 of them a switch takes the trick away again, so your hands can tell you what it does. Every number can be turned, every line can be changed, and 41 make a claim that the checker tries to break.</p>
+    <div class="seek">
+      <input id="seek" type="search" autocomplete="off" placeholder="coyote time, screen shake, inventory" aria-label="Find a recipe">
+      <button id="any">Any one</button>
+    </div>
+  </div>
+</header>
+<nav class="wide chapters" aria-label="Chapters">
+  <a href="#forgiveness">Forgiveness</a>
+  <a href="#moving">Moving</a>
+  <a href="#answering">Answering</a>
+  <a href="#impact">Impact</a>
+  <a href="#life-in-things">Life in things</a>
+  <a href="#camera">Camera</a>
+  <a href="#sound">Sound</a>
+  <a href="#fair-fights">Fair fights</a>
+  <a href="#teaching">Teaching</a>
+  <a href="#mastery">Mastery</a>
+  <a href="#reward">Reward</a>
+  <a href="#screens">Screens</a>
+  <a href="#for-everybody">For everybody</a>
+  <a href="#worlds-that-go-on">Worlds that go on</a>
+  <a href="#turns-cards-and-dice">Turns, cards and dice</a>
+  <a href="#three-dimensions">Three dimensions</a>
+  <a href="#making-it-good">Making it good</a>
+</nav>
+<main class="wide">
+<p id="none" class="none" role="status" hidden>Nothing has that name. Try one word of it, or <a href="../new/">write it yourself</a>.</p>
+<section id="forgiveness">
+<h2>Forgiveness</h2>
+<p>Judge what the player meant, and not the tick in which they said it.</p>
+<div class="cards">
+  <a class="card" href="coyote-time/"><img src="../img/recipes/coyote-time.png" alt="" loading="lazy" width="640" height="360"><b>Coyote time</b><span>You can still jump for a moment after you ran off the edge.</span><small>late jump, grace time, ledge forgiveness</small></a>
+  <a class="card" href="jump-buffering/"><img src="../img/recipes/jump-buffering.png" alt="" loading="lazy" width="640" height="360"><b>Jump buffering</b><span>Press jump just before you land, and you jump the moment you do.</span><small>input buffer, early jump</small></a>
+  <a class="card" href="one-order-kept-in-mind/"><img src="../img/recipes/one-order-kept-in-mind.png" alt="" loading="lazy" width="640" height="360"><b>One order kept in mind</b><span>Press attack while a move is still going on, and it comes out as soon as it may.</span><small>input queue, combat buffer</small></a>
+  <a class="card" href="round-the-corner-of-a-ceiling/"><img src="../img/recipes/round-the-corner-of-a-ceiling.png" alt="" loading="lazy" width="640" height="360"><b>Round the corner of a ceiling</b><span>Bump the edge of a block with your head, and you slip past it instead of falling.</span><small>corner correction, head bump</small></a>
+  <a class="card" href="over-the-lip/"><img src="../img/recipes/over-the-lip.png" alt="" loading="lazy" width="640" height="360"><b>Over the lip</b><span>A dash that meets the edge of a step a little too low takes the step.</span><small>step up, ledge snap, dash correction</small></a>
+  <a class="card" href="a-wall-need-not-be-touched/"><img src="../img/recipes/a-wall-need-not-be-touched.png" alt="" loading="lazy" width="640" height="360"><b>A wall need not be touched</b><span>You can kick off a wall that you are only near, or have just left.</span><small>wall jump leniency, wall coyote</small></a>
+  <a class="card" href="the-lift-gives-you-its-speed/"><img src="../img/recipes/the-lift-gives-you-its-speed.png" alt="" loading="lazy" width="640" height="360"><b>The lift gives you its speed</b><span>Jump off something that moves, and you go as fast as it did, even if it stopped just now.</span><small>lift momentum, moving platform, velocity storage</small></a>
+  <a class="card" href="near-misses-miss/"><img src="../img/recipes/near-misses-miss.png" alt="" loading="lazy" width="640" height="360"><b>Near misses miss</b><span>What hurts you is smaller than it looks, and what helps you is larger.</span><small>hitbox, hurtbox, grazing, smaller hitbox</small></a>
+  <a class="card" href="a-moment-of-mercy/"><img src="../img/recipes/a-moment-of-mercy.png" alt="" loading="lazy" width="640" height="360"><b>A moment of mercy</b><span>After a hit nothing can hurt you for a second.</span><small>invincibility frames, i-frames, damage grace</small></a>
+  <a class="card" href="the-right-motion-roughly/"><img src="../img/recipes/the-right-motion-roughly.png" alt="" loading="lazy" width="640" height="360"><b>The right motion, roughly</b><span>Down, forward and strike is a fireball, even if there was something in between.</span><small>fighting game motion, quarter circle, special move</small></a>
+  <a class="card" href="take-the-corner-early/"><img src="../img/recipes/take-the-corner-early.png" alt="" loading="lazy" width="640" height="360"><b>Take the corner early</b><span>Ask for a turn before you reach the crossing, and you turn there.</span><small>cornering, turn buffer, maze movement</small></a>
+  <a class="card" href="it-lies-but-it-is-not-fixed-yet/"><img src="../img/recipes/it-lies-but-it-is-not-fixed-yet.png" alt="" loading="lazy" width="640" height="360"><b>It lies, but it is not fixed yet</b><span>A piece that has landed can still be pushed for half a second.</span><small>lock delay, falling blocks, tetromino</small></a>
+  <a class="card" href="down-through-a-thin-floor/"><img src="../img/recipes/down-through-a-thin-floor.png" alt="" loading="lazy" width="640" height="360"><b>Down through a thin floor</b><span>Down and jump lets you fall through a platform that you jumped onto from below.</span><small>one-way platform, drop through</small></a>
+  <a class="card" href="a-cursor-that-sticks/"><img src="../img/recipes/a-cursor-that-sticks.png" alt="" loading="lazy" width="640" height="360"><b>A cursor that sticks</b><span>The cursor is drawn to what can be chosen, so you need not aim well.</span><small>magnetism, snapping, big targets, aim</small></a>
+  <a class="card" href="the-edge-will-not-take-you/"><img src="../img/recipes/the-edge-will-not-take-you.png" alt="" loading="lazy" width="640" height="360"><b>The edge will not take you</b><span>Walking, you stop at the edge. You have to mean it to fall.</span><small>ledge guard, edge stop, walk versus run</small></a>
+  <a class="card" href="hang-on/"><img src="../img/recipes/hang-on.png" alt="" loading="lazy" width="640" height="360"><b>Hang on</b><span>Miss the top of a wall by a hand, and you hang from it.</span><small>ledge grab, climbing up</small></a>
+  <a class="card" href="ask-before-it-is-gone/"><img src="../img/recipes/ask-before-it-is-gone.png" alt="" loading="lazy" width="640" height="360"><b>Ask before it is gone</b><span>What cannot be taken back takes a longer press.</span><small>hold to confirm, destructive action, undo</small></a>
+</div>
+</section>
+<section id="moving">
+<h2>Moving</h2>
+<p>It should be fun to go about in an empty room, before there is a level.</p>
+<div class="cards">
+  <a class="card" href="a-jump-from-its-height-and-its-time/"><img src="../img/recipes/a-jump-from-its-height-and-its-time.png" alt="" loading="lazy" width="640" height="360"><b>A jump from its height and its time</b><span>Say how high and how long, and let the sums find the gravity.</span><small>jump arc, gravity, jump height, apex</small></a>
+  <a class="card" href="a-tap-hops-a-hold-leaps/"><img src="../img/recipes/a-tap-hops-a-hold-leaps.png" alt="" loading="lazy" width="640" height="360"><b>A tap hops, a hold leaps</b><span>How long you hold the button is how high you go.</span><small>variable jump height, short hop</small></a>
+  <a class="card" href="down-is-faster-than-up/"><img src="../img/recipes/down-is-faster-than-up.png" alt="" loading="lazy" width="640" height="360"><b>Down is faster than up</b><span>A jump that falls quicker than it rises has weight.</span><small>fall gravity, fast fall</small></a>
+  <a class="card" href="a-breath-at-the-top/"><img src="../img/recipes/a-breath-at-the-top.png" alt="" loading="lazy" width="640" height="360"><b>A breath at the top</b><span>Hold the button, and the top of the jump lasts a little longer.</span><small>hang time, apex modifier</small></a>
+  <a class="card" href="quick-to-start-quicker-to-stop/"><img src="../img/recipes/quick-to-start-quicker-to-stop.png" alt="" loading="lazy" width="640" height="360"><b>Quick to start, quicker to stop</b><span>He is fast almost at once, and turns even faster.</span><small>acceleration, deceleration, friction</small></a>
+  <a class="card" href="steer-in-the-air/"><img src="../img/recipes/steer-in-the-air.png" alt="" loading="lazy" width="640" height="360"><b>Steer in the air</b><span>A jump that was begun badly can still end well.</span><small>air control, turnaround</small></a>
+  <a class="card" href="speed-that-you-keep/"><img src="../img/recipes/speed-that-you-keep.png" alt="" loading="lazy" width="640" height="360"><b>Speed that you keep</b><span>What you won on the way down, you have on the way up.</span><small>momentum, slopes, conserve speed</small></a>
+  <a class="card" href="dash/"><img src="../img/recipes/dash.png" alt="" loading="lazy" width="640" height="360"><b>Dash</b><span>A burst of speed: one straight answer to danger.</span><small>air dash, burst</small></a>
+  <a class="card" href="leave-early/"><img src="../img/recipes/leave-early.png" alt="" loading="lazy" width="640" height="360"><b>Leave early</b><span>The end of one move can be cut short by the beginning of another.</span><small>cancel, animation cancelling, recovery</small></a>
+  <a class="card" href="feet-on-the-hill/"><img src="../img/recipes/feet-on-the-hill.png" alt="" loading="lazy" width="640" height="360"><b>Feet on the hill</b><span>Running down a slope is running, and not a row of small falls.</span><small>slopes, ground snapping</small></a>
+  <a class="card" href="every-ground-has-its-own-feet/"><img src="../img/recipes/every-ground-has-its-own-feet.png" alt="" loading="lazy" width="640" height="360"><b>Every ground has its own feet</b><span>Ice, mud and grass feel different before you see that they are.</span><small>surfaces, ice, mud, friction</small></a>
+  <a class="card" href="double-jump/"><img src="../img/recipes/double-jump.png" alt="" loading="lazy" width="640" height="360"><b>Double jump</b><span>One more jump, in the air.</span><small>air jump, midair jump</small></a>
+  <a class="card" href="slide-down-a-wall-and-kick-off/"><img src="../img/recipes/slide-down-a-wall-and-kick-off.png" alt="" loading="lazy" width="640" height="360"><b>Slide down a wall, and kick off</b><span>Lean against a wall and you fall slowly, and from there you can jump away.</span><small>wall slide, wall jump</small></a>
+  <a class="card" href="glide/"><img src="../img/recipes/glide.png" alt="" loading="lazy" width="640" height="360"><b>Glide</b><span>Hold the button on the way down, and you sail.</span><small>parachute, paraglider, hover</small></a>
+  <a class="card" href="ground-pound/"><img src="../img/recipes/ground-pound.png" alt="" loading="lazy" width="640" height="360"><b>Ground pound</b><span>Turn in the air, wait a blink, and come down like a stone.</span><small>slam, stomp</small></a>
+  <a class="card" href="swing-on-a-rope/"><img src="../img/recipes/swing-on-a-rope.png" alt="" loading="lazy" width="640" height="360"><b>Swing on a rope</b><span>Throw a hook, and let the fall become a swing.</span><small>grappling hook, pendulum, rope</small></a>
+  <a class="card" href="ladder/"><img src="../img/recipes/ladder.png" alt="" loading="lazy" width="640" height="360"><b>Ladder</b><span>At a ladder, up and down take over from gravity.</span><small>climbing, vine</small></a>
+  <a class="card" href="crouch/"><img src="../img/recipes/crouch.png" alt="" loading="lazy" width="640" height="360"><b>Crouch</b><span>Smaller, slower, and through the gap.</span><small>duck, crawl</small></a>
+  <a class="card" href="swim/"><img src="../img/recipes/swim.png" alt="" loading="lazy" width="640" height="360"><b>Swim</b><span>Water holds you up, and slows whatever you do.</span><small>water, buoyancy, dive</small></a>
+  <a class="card" href="trampoline/"><img src="../img/recipes/trampoline.png" alt="" loading="lazy" width="640" height="360"><b>Trampoline</b><span>What you land on throws you higher than you came.</span><small>spring, bounce pad</small></a>
+  <a class="card" href="a-floor-that-moves-you/"><img src="../img/recipes/a-floor-that-moves-you.png" alt="" loading="lazy" width="640" height="360"><b>A floor that moves you</b><span>Belts carry you along, and running against one is running in place.</span><small>conveyor belt</small></a>
+  <a class="card" href="wind/"><img src="../img/recipes/wind.png" alt="" loading="lazy" width="640" height="360"><b>Wind</b><span>It pushes a jump, and hardly touches who stands.</span><small>updraft, fan, force</small></a>
+  <a class="card" href="jetpack/"><img src="../img/recipes/jetpack.png" alt="" loading="lazy" width="640" height="360"><b>Jetpack</b><span>Push against your own fall, for as long as there is fuel.</span><small>fuel, thrust</small></a>
+  <a class="card" href="turn-the-world-over/"><img src="../img/recipes/turn-the-world-over.png" alt="" loading="lazy" width="640" height="360"><b>Turn the world over</b><span>Up becomes down, and the ceiling is a floor.</span><small>gravity flip</small></a>
+  <a class="card" href="blink/"><img src="../img/recipes/blink.png" alt="" loading="lazy" width="640" height="360"><b>Blink</b><span>Here, and then there, with nothing in between.</span><small>teleport, warp</small></a>
+  <a class="card" href="wind-up-a-jump/"><img src="../img/recipes/wind-up-a-jump.png" alt="" loading="lazy" width="640" height="360"><b>Wind up a jump</b><span>The longer you hold, the further it goes.</span><small>charge jump, power meter</small></a>
+  <a class="card" href="a-car-that-drifts/"><img src="../img/recipes/a-car-that-drifts.png" alt="" loading="lazy" width="640" height="360"><b>A car that drifts</b><span>The nose turns at once, and the car goes after it.</span><small>drift, top-down car, handbrake</small></a>
+  <a class="card" href="tank/"><img src="../img/recipes/tank.png" alt="" loading="lazy" width="640" height="360"><b>Tank</b><span>One key turns, and the other goes ahead.</span><small>top-down vehicle, turret</small></a>
+  <a class="card" href="two-sticks/"><img src="../img/recipes/two-sticks.png" alt="" loading="lazy" width="640" height="360"><b>Two sticks</b><span>One hand walks, and the other aims.</span><small>twin-stick, aim and move</small></a>
+  <a class="card" href="go-where-i-point/"><img src="../img/recipes/go-where-i-point.png" alt="" loading="lazy" width="640" height="360"><b>Go where I point</b><span>One click, and he finds his own way there.</span><small>click to move, tap to move, pathing</small></a>
+  <a class="card" href="flap/"><img src="../img/recipes/flap.png" alt="" loading="lazy" width="640" height="360"><b>Flap</b><span>One button, and a world that will not wait.</span><small>one-button flight, tap to fly</small></a>
+  <a class="card" href="three-lanes/"><img src="../img/recipes/three-lanes.png" alt="" loading="lazy" width="640" height="360"><b>Three lanes</b><span>Left, right, and the road does the rest.</span><small>lane switching, endless runner</small></a>
+  <a class="card" href="out-of-breath/"><img src="../img/recipes/out-of-breath.png" alt="" loading="lazy" width="640" height="360"><b>Out of breath</b><span>Run as fast as you like, but not for as long.</span><small>stamina bar, sprint</small></a>
+  <a class="card" href="push-a-box/"><img src="../img/recipes/push-a-box.png" alt="" loading="lazy" width="640" height="360"><b>Push a box</b><span>One can be pushed, and two cannot.</span><small>block pushing, crates, grid movement</small></a>
+</div>
+</section>
+<section id="answering">
+<h2>Answering</h2>
+<p>What happens between the finger and the screen is where trust is won or lost.</p>
+<div class="cards">
+  <a class="card" href="answer-at-once/"><img src="../img/recipes/answer-at-once.png" alt="" loading="lazy" width="640" height="360"><b>Answer at once</b><span>Something on the screen changes in the very tick of the press.</span><small>input latency, responsiveness, lag</small></a>
+  <a class="card" href="they-warn-you-do-not/"><img src="../img/recipes/they-warn-you-do-not.png" alt="" loading="lazy" width="640" height="360"><b>They warn, you do not</b><span>Your strokes begin now. Theirs are announced.</span><small>telegraph, wind-up, anticipation, startup</small></a>
+  <a class="card" href="even-a-no-is-an-answer/"><img src="../img/recipes/even-a-no-is-an-answer.png" alt="" loading="lazy" width="640" height="360"><b>Even a no is an answer</b><span>A press that can do nothing still does something.</span><small>dry fire, denied, cooldown feedback, error sound</small></a>
+  <a class="card" href="the-newest-key-wins/"><img src="../img/recipes/the-newest-key-wins.png" alt="" loading="lazy" width="640" height="360"><b>The newest key wins</b><span>Roll from left to right, and you never stand still between them.</span><small>last key wins, opposite directions, SOCD</small></a>
+  <a class="card" href="hold-to-repeat/"><img src="../img/recipes/hold-to-repeat.png" alt="" loading="lazy" width="640" height="360"><b>Hold to repeat</b><span>One step at the press, a wait, and then many.</span><small>key repeat, auto repeat, DAS</small></a>
+  <a class="card" href="small-tilts-are-small/"><img src="../img/recipes/small-tilts-are-small.png" alt="" loading="lazy" width="640" height="360"><b>Small tilts are small</b><span>Push a little and it moves finely, push far and it is fast.</span><small>dead zone, analogue stick, virtual joystick</small></a>
+  <a class="card" href="tap-tap/"><img src="../img/recipes/tap-tap.png" alt="" loading="lazy" width="640" height="360"><b>Tap, tap</b><span>Twice in a short while is another button.</span><small>double tap, run</small></a>
+  <a class="card" href="short-is-one-thing-long-another/"><img src="../img/recipes/short-is-one-thing-long-another.png" alt="" loading="lazy" width="640" height="360"><b>Short is one thing, long another</b><span>A tap throws, and a hold aims.</span><small>tap versus hold, long press</small></a>
+  <a class="card" href="fire-for-as-long-as-it-is-held/"><img src="../img/recipes/fire-for-as-long-as-it-is-held.png" alt="" loading="lazy" width="640" height="360"><b>Fire for as long as it is held</b><span>Nobody should have to press a button a hundred times.</span><small>automatic fire, fire rate</small></a>
+  <a class="card" href="one-button-for-what-is-near/"><img src="../img/recipes/one-button-for-what-is-near.png" alt="" loading="lazy" width="640" height="360"><b>One button for what is near</b><span>The same key opens, takes and talks, and says which.</span><small>interact button, context action, prompt</small></a>
+  <a class="card" href="drag-and-drop/"><img src="../img/recipes/drag-and-drop.png" alt="" loading="lazy" width="640" height="360"><b>Drag and drop</b><span>Take it, carry it, and let it go where it fits.</span><small>pick up, inventory drag</small></a>
+  <a class="card" href="three-in-a-row/"><img src="../img/recipes/three-in-a-row.png" alt="" loading="lazy" width="640" height="360"><b>Three in a row</b><span>Press at the end of a blow, and the next one is stronger.</span><small>combo, attack chain, timing window</small></a>
+  <a class="card" href="the-world-goes-on-without-waiting-for-the-picture/"><img src="../img/recipes/the-world-goes-on-without-waiting-for-the-picture.png" alt="" loading="lazy" width="640" height="360"><b>The world goes on without waiting for the picture</b><span>However fast the screen is, the game runs at the same pace.</span><small>fixed timestep, interpolation, smooth motion</small></a>
+  <a class="card" href="swipe/"><img src="../img/recipes/swipe.png" alt="" loading="lazy" width="640" height="360"><b>Swipe</b><span>On a phone, a stroke of the thumb is a direction.</span><small>touch gesture, flick, mobile</small></a>
+</div>
+</section>
+<section id="impact">
+<h2>Impact</h2>
+<p>Every contact should say how hard it was.</p>
+<div class="cards">
+  <a class="card" href="hit-stop/"><img src="../img/recipes/hit-stop.png" alt="" loading="lazy" width="640" height="360"><b>Hit stop</b><span>Everything stands still for a blink, and the blow feels solid.</span><small>freeze frames, hit pause, hitlag</small></a>
+  <a class="card" href="shake-that-adds-up/"><img src="../img/recipes/shake-that-adds-up.png" alt="" loading="lazy" width="640" height="360"><b>Shake that adds up</b><span>Small knocks tremble, great ones throw the picture about.</span><small>screen shake, trauma, camera shake</small></a>
+  <a class="card" href="a-white-flash/"><img src="../img/recipes/a-white-flash.png" alt="" loading="lazy" width="640" height="360"><b>A white flash</b><span>For a blink the thing that was hit is all white.</span><small>hit flash, damage blink</small></a>
+  <a class="card" href="thrown-back/"><img src="../img/recipes/thrown-back.png" alt="" loading="lazy" width="640" height="360"><b>Thrown back</b><span>Force goes somewhere, and it goes both ways.</span><small>knockback, recoil, pushback</small></a>
+  <a class="card" href="sparks-that-point/"><img src="../img/recipes/sparks-that-point.png" alt="" loading="lazy" width="640" height="360"><b>Sparks that point</b><span>Dust and sparks fly the way that the blow went.</span><small>directional particles, impact</small></a>
+  <a class="card" href="a-shot-is-larger-than-a-shot/"><img src="../img/recipes/a-shot-is-larger-than-a-shot.png" alt="" loading="lazy" width="640" height="360"><b>A shot is larger than a shot</b><span>A bright shape at the muzzle, a bullet that is too big, and a gun that jumps.</span><small>muzzle flash, big bullets, fat projectiles, recoil</small></a>
+  <a class="card" href="time-holds-its-breath/"><img src="../img/recipes/time-holds-its-breath.png" alt="" loading="lazy" width="640" height="360"><b>Time holds its breath</b><span>The last blow of all is seen slowly.</span><small>slow motion, bullet time, near miss</small></a>
+  <a class="card" href="the-floor-remembers/"><img src="../img/recipes/the-floor-remembers.png" alt="" loading="lazy" width="640" height="360"><b>The floor remembers</b><span>What happened here can still be seen.</span><small>decals, scorch marks, permanence, corpses</small></a>
+  <a class="card" href="the-last-blow-is-the-greatest/"><img src="../img/recipes/the-last-blow-is-the-greatest.png" alt="" loading="lazy" width="640" height="360"><b>The last blow is the greatest</b><span>You always know which hit was the one that did it.</span><small>finisher, kill emphasis, last hit</small></a>
+  <a class="card" href="all-of-it-at-once/"><img src="../img/recipes/all-of-it-at-once.png" alt="" loading="lazy" width="640" height="360"><b>All of it at once</b><span>One event, and the eye, the ear and the hand all hear of it.</span><small>juice, layering, game feel, polish</small></a>
+  <a class="card" href="numbers-that-fly-up/"><img src="../img/recipes/numbers-that-fly-up.png" alt="" loading="lazy" width="640" height="360"><b>Numbers that fly up</b><span>How much it was, where it was.</span><small>damage numbers, critical hit, floating text</small></a>
+  <a class="card" href="red-at-the-edges/"><img src="../img/recipes/red-at-the-edges.png" alt="" loading="lazy" width="640" height="360"><b>Red at the edges</b><span>When it hurts, the edge of the picture says so.</span><small>damage vignette, low health</small></a>
+  <a class="card" href="it-breaks-into-pieces/"><img src="../img/recipes/it-breaks-into-pieces.png" alt="" loading="lazy" width="640" height="360"><b>It breaks into pieces</b><span>Things that are gone leave something behind.</span><small>shatter, debris, destructible</small></a>
+  <a class="card" href="off-the-wall/"><img src="../img/recipes/off-the-wall.png" alt="" loading="lazy" width="640" height="360"><b>Off the wall</b><span>What strikes at an angle leaves at the same one.</span><small>bounce, ball, reflection</small></a>
+  <a class="card" href="shadows-of-a-moment-ago/"><img src="../img/recipes/shadows-of-a-moment-ago.png" alt="" loading="lazy" width="640" height="360"><b>Shadows of a moment ago</b><span>Speed can be seen by what it leaves behind.</span><small>afterimage, motion trail</small></a>
+  <a class="card" href="a-ring-goes-out/"><img src="../img/recipes/a-ring-goes-out.png" alt="" loading="lazy" width="640" height="360"><b>A ring goes out</b><span>A circle that grows and thins says: from here, and this far.</span><small>shockwave, explosion ring</small></a>
+  <a class="card" href="the-camera-is-hit-as-well/"><img src="../img/recipes/the-camera-is-hit-as-well.png" alt="" loading="lazy" width="640" height="360"><b>The camera is hit as well</b><span>For a moment the picture comes nearer.</span><small>camera kick, punch zoom</small></a>
+  <a class="card" href="one-thing-after-another/"><img src="../img/recipes/one-thing-after-another.png" alt="" loading="lazy" width="640" height="360"><b>One thing after another</b><span>A blast sets off its neighbours, a moment later each.</span><small>chain reaction, domino, explosion</small></a>
+  <a class="card" href="so-many-in-a-row/"><img src="../img/recipes/so-many-in-a-row.png" alt="" loading="lazy" width="640" height="360"><b>So many in a row</b><span>Hits that follow one another are counted, and the count wants to go on.</span><small>combo counter, streak, hit counter</small></a>
+</div>
+</section>
+<section id="life-in-things">
+<h2>Life in things</h2>
+<p>Plain shapes that move well are better than fine ones that do not.</p>
+<div class="cards">
+  <a class="card" href="squash-and-stretch/"><img src="../img/recipes/squash-and-stretch.png" alt="" loading="lazy" width="640" height="360"><b>Squash and stretch</b><span>A box that is flat when it lands and long when it leaps is alive.</span><small>deformation, jelly, landing</small></a>
+  <a class="card" href="what-hangs-behind/"><img src="../img/recipes/what-hangs-behind.png" alt="" loading="lazy" width="640" height="360"><b>What hangs behind</b><span>Hair, capes and tails arrive a little later.</span><small>follow-through, secondary motion, scarf, tail, chain</small></a>
+  <a class="card" href="arrive-softly/"><img src="../img/recipes/arrive-softly.png" alt="" loading="lazy" width="640" height="360"><b>Arrive softly</b><span>Things come quickly and settle slowly.</span><small>easing, tween, ease out, curves</small></a>
+  <a class="card" href="lean-into-it/"><img src="../img/recipes/lean-into-it.png" alt="" loading="lazy" width="640" height="360"><b>Lean into it</b><span>The body shows where the speed goes.</span><small>tilt, banking, acceleration lean</small></a>
+  <a class="card" href="hold-the-picture-that-says-it/"><img src="../img/recipes/hold-the-picture-that-says-it.png" alt="" loading="lazy" width="640" height="360"><b>Hold the picture that says it</b><span>One pose, kept for a moment, is worth ten that go by.</span><small>smear, held pose, key frame, silhouette</small></a>
+  <a class="card" href="alive-when-nothing-happens/"><img src="../img/recipes/alive-when-nothing-happens.png" alt="" loading="lazy" width="640" height="360"><b>Alive when nothing happens</b><span>He breathes, he looks about, he gets bored.</span><small>idle animation, breathing, fidget</small></a>
+  <a class="card" href="eyes-that-see-you/"><img src="../img/recipes/eyes-that-see-you.png" alt="" loading="lazy" width="640" height="360"><b>Eyes that see you</b><span>What looks at you matters.</span><small>look at, googly eyes, gaze</small></a>
+  <a class="card" href="dust-at-the-feet/"><img src="../img/recipes/dust-at-the-feet.png" alt="" loading="lazy" width="640" height="360"><b>Dust at the feet</b><span>The ground answers a landing, a start and a turn.</span><small>landing dust, footsteps, particles</small></a>
+  <a class="card" href="the-grass-bends/"><img src="../img/recipes/the-grass-bends.png" alt="" loading="lazy" width="640" height="360"><b>The grass bends</b><span>The still parts of the world move a little, and make way.</span><small>interactive foliage, vegetation</small></a>
+  <a class="card" href="legs-that-go-with-the-ground/"><img src="../img/recipes/legs-that-go-with-the-ground.png" alt="" loading="lazy" width="640" height="360"><b>Legs that go with the ground</b><span>The feet do not slide, however fast he is.</span><small>walk cycle, foot sliding, stride</small></a>
+  <a class="card" href="it-wobbles/"><img src="../img/recipes/it-wobbles.png" alt="" loading="lazy" width="640" height="360"><b>It wobbles</b><span>Push it, and it swings past where it was, and comes to rest.</span><small>spring, damped oscillation, jiggle</small></a>
+  <a class="card" href="letters-that-come-one-by-one/"><img src="../img/recipes/letters-that-come-one-by-one.png" alt="" loading="lazy" width="640" height="360"><b>Letters that come one by one</b><span>Text is spoken, not shown.</span><small>typewriter text, text crawl, dialogue</small></a>
+  <a class="card" href="one-after-the-other/"><img src="../img/recipes/one-after-the-other.png" alt="" loading="lazy" width="640" height="360"><b>One after the other</b><span>A row of things that pops up together is a table. One by one, it is a treat.</span><small>stagger, cascade, list animation</small></a>
+  <a class="card" href="water/"><img src="../img/recipes/water.png" alt="" loading="lazy" width="640" height="360"><b>Water</b><span>A line that goes up and down, and whatever is on it.</span><small>waves, sine, ocean, floating</small></a>
+  <a class="card" href="fire/"><img src="../img/recipes/fire.png" alt="" loading="lazy" width="640" height="360"><b>Fire</b><span>A few circles that rise and shrink, and nobody asks further.</span><small>flame, particles, campfire</small></a>
+  <a class="card" href="rain-and-snow/"><img src="../img/recipes/rain-and-snow.png" alt="" loading="lazy" width="640" height="360"><b>Rain and snow</b><span>Weather is a hundred lines that nobody looks at.</span><small>weather, precipitation</small></a>
+  <a class="card" href="from-day-to-night/"><img src="../img/recipes/from-day-to-night.png" alt="" loading="lazy" width="640" height="360"><b>From day to night</b><span>The light goes round, and everything with it.</span><small>day and night cycle, lighting, dusk</small></a>
+  <a class="card" href="from-one-scene-to-the-next/"><img src="../img/recipes/from-one-scene-to-the-next.png" alt="" loading="lazy" width="640" height="360"><b>From one scene to the next</b><span>Close the picture, change it in the dark, and open it again.</span><small>transition, iris wipe, fade</small></a>
+  <a class="card" href="turn-a-card/"><img src="../img/recipes/turn-a-card.png" alt="" loading="lazy" width="640" height="360"><b>Turn a card</b><span>It gets narrow, and when it is wide again it is another.</span><small>card flip, 3D flip, memory</small></a>
+</div>
+</section>
+<section id="camera">
+<h2>Camera</h2>
+<p>The best camera is the one that nobody speaks of.</p>
+<div class="cards">
+  <a class="card" href="look-where-he-looks/"><img src="../img/recipes/look-where-he-looks.png" alt="" loading="lazy" width="640" height="360"><b>Look where he looks</b><span>You see more of where you are going than of where you have been.</span><small>look-ahead, lead camera</small></a>
+  <a class="card" href="a-box-to-be-free-in/"><img src="../img/recipes/a-box-to-be-free-in.png" alt="" loading="lazy" width="640" height="360"><b>A box to be free in</b><span>Small steps do not move the world.</span><small>camera window, dead zone</small></a>
+  <a class="card" href="do-not-nod-at-each-jump/"><img src="../img/recipes/do-not-nod-at-each-jump.png" alt="" loading="lazy" width="640" height="360"><b>Do not nod at each jump</b><span>The height of the picture changes when he lands, and not before.</span><small>platform snapping, vertical camera</small></a>
+  <a class="card" href="glide-but-not-for-ever/"><img src="../img/recipes/glide-but-not-for-ever.png" alt="" loading="lazy" width="640" height="360"><b>Glide, but not for ever</b><span>The camera goes a part of the way in each tick.</span><small>smoothing, lerp, damping, follow camera</small></a>
+  <a class="card" href="keep-the-danger-in-the-picture/"><img src="../img/recipes/keep-the-danger-in-the-picture.png" alt="" loading="lazy" width="640" height="360"><b>Keep the danger in the picture</b><span>Everything that can hurt you can be seen.</span><small>zoom to fit, two targets, boss camera</small></a>
+  <a class="card" href="rooms/"><img src="../img/recipes/rooms.png" alt="" loading="lazy" width="640" height="360"><b>Rooms</b><span>The picture is a room, and at the door it goes on to the next.</span><small>room transition, screen by screen, flick screen</small></a>
+  <a class="card" href="show-the-goal-first/"><img src="../img/recipes/show-the-goal-first.png" alt="" loading="lazy" width="640" height="360"><b>Show the goal first</b><span>The camera goes and looks, and comes back to you.</span><small>establishing shot, pan, reveal</small></a>
+  <a class="card" href="fast-looks-wide/"><img src="../img/recipes/fast-looks-wide.png" alt="" loading="lazy" width="640" height="360"><b>Fast looks wide</b><span>The quicker you are, the more you see.</span><small>speed zoom, field of view, sense of speed</small></a>
+  <a class="card" href="the-world-has-an-end/"><img src="../img/recipes/the-world-has-an-end.png" alt="" loading="lazy" width="640" height="360"><b>The world has an end</b><span>At the edge, the hero goes on and the picture stays.</span><small>camera bounds, clamp, level edge</small></a>
+  <a class="card" href="two-at-one-screen/"><img src="../img/recipes/two-at-one-screen.png" alt="" loading="lazy" width="640" height="360"><b>Two at one screen</b><span>Each has a half, and a camera of their own.</span><small>split screen, multiplayer, couch co-op</small></a>
+  <a class="card" href="far-things-go-slowly/"><img src="../img/recipes/far-things-go-slowly.png" alt="" loading="lazy" width="640" height="360"><b>Far things go slowly</b><span>Hills behind trees behind grass: a flat picture gets deep.</span><small>parallax, layers, background</small></a>
+  <a class="card" href="a-map-in-the-corner/"><img src="../img/recipes/a-map-in-the-corner.png" alt="" loading="lazy" width="640" height="360"><b>A map in the corner</b><span>The same world once more, very small.</span><small>minimap, radar</small></a>
+  <a class="card" href="at-the-edge-of-the-screen-the-map-moves/"><img src="../img/recipes/at-the-edge-of-the-screen-the-map-moves.png" alt="" loading="lazy" width="640" height="360"><b>At the edge of the screen the map moves</b><span>Put the pointer to the rim, and you go there.</span><small>edge scrolling, strategy camera, pan</small></a>
+</div>
+</section>
+<section id="sound">
+<h2>Sound</h2>
+<p>Half of the feeling, and most games get it in their last week. Here it is one line.</p>
+<div class="cards">
+  <a class="card" href="a-sound-for-every-verb/"><img src="../img/recipes/a-sound-for-every-verb.png" alt="" loading="lazy" width="640" height="360"><b>A sound for every verb</b><span>What you hear yourself do, you believe.</span><small>sound effects, audio feedback, jump sound</small></a>
+  <a class="card" href="never-twice-the-same/"><img src="../img/recipes/never-twice-the-same.png" alt="" loading="lazy" width="640" height="360"><b>Never twice the same</b><span>The hundredth step does not sound like a machine.</span><small>pitch variation, random pitch, footsteps</small></a>
+  <a class="card" href="each-one-higher-than-the-last/"><img src="../img/recipes/each-one-higher-than-the-last.png" alt="" loading="lazy" width="640" height="360"><b>Each one higher than the last</b><span>A row of coins is a scale, and nobody stops in the middle of one.</span><small>rising pitch, combo sound, coin streak</small></a>
+  <a class="card" href="music-that-knows/"><img src="../img/recipes/music-that-knows.png" alt="" loading="lazy" width="640" height="360"><b>Music that knows</b><span>The nearer the danger, the more instruments.</span><small>adaptive music, dynamic layers, tension</small></a>
+  <a class="card" href="make-room-for-what-matters/"><img src="../img/recipes/make-room-for-what-matters.png" alt="" loading="lazy" width="640" height="360"><b>Make room for what matters</b><span>The music steps back when somebody speaks.</span><small>ducking, sidechain, dialogue mix</small></a>
+  <a class="card" href="you-hear-it-before-you-see-it/"><img src="../img/recipes/you-hear-it-before-you-see-it.png" alt="" loading="lazy" width="640" height="360"><b>You hear it before you see it</b><span>Every danger has a sound that comes first, by half a second at least.</span><small>off-screen warning, audio cue, stereo</small></a>
+  <a class="card" href="silence-is-louder/"><img src="../img/recipes/silence-is-louder.png" alt="" loading="lazy" width="640" height="360"><b>Silence is louder</b><span>Stop everything, and then let it come.</span><small>silence, mute, contrast, suspense</small></a>
+  <a class="card" href="in-tune-with-the-song/"><img src="../img/recipes/in-tune-with-the-song.png" alt="" loading="lazy" width="640" height="360"><b>In tune with the song</b><span>Whatever you pick up is a note of the music.</span><small>quantised, scale, musical feedback</small></a>
+  <a class="card" href="where-it-comes-from/"><img src="../img/recipes/where-it-comes-from.png" alt="" loading="lazy" width="640" height="360"><b>Where it comes from</b><span>Left is left, and far is quiet.</span><small>spatial audio, panning, distance</small></a>
+  <a class="card" href="a-heart-that-beats/"><img src="../img/recipes/a-heart-that-beats.png" alt="" loading="lazy" width="640" height="360"><b>A heart that beats</b><span>With little life left, you hear it.</span><small>low health, heartbeat, tension</small></a>
+  <a class="card" href="an-engine/"><img src="../img/recipes/an-engine.png" alt="" loading="lazy" width="640" height="360"><b>An engine</b><span>Its sound is the speed.</span><small>engine sound, revs, gears</small></a>
+  <a class="card" href="hit-it-on-the-beat/"><img src="../img/recipes/hit-it-on-the-beat.png" alt="" loading="lazy" width="640" height="360"><b>Hit it on the beat</b><span>A game that is a song.</span><small>rhythm game, timing, judgement</small></a>
+  <a class="card" href="songs-that-nobody-wrote/"><img src="../img/recipes/songs-that-nobody-wrote.png" alt="" loading="lazy" width="640" height="360"><b>Songs that nobody wrote</b><span>Dice and a scale of five notes, and it is never wrong.</span><small>procedural music, generated melody</small></a>
+</div>
+</section>
+<section id="fair-fights">
+<h2>Fair fights</h2>
+<p>Nobody remembers the numbers of a fight. Everybody remembers whether it was fair.</p>
+<div class="cards">
+  <a class="card" href="he-says-what-he-will-do/"><img src="../img/recipes/he-says-what-he-will-do.png" alt="" loading="lazy" width="640" height="360"><b>He says what he will do</b><span>When you are hit, you know what you should have done.</span><small>telegraph, attack warning, wind-up</small></a>
+  <a class="card" href="the-first-shot-goes-by/"><img src="../img/recipes/the-first-shot-goes-by.png" alt="" loading="lazy" width="640" height="360"><b>The first shot goes by</b><span>An ambush should make you jump, and not kill you.</span><small>bullet miss, enemy accuracy, warning shot</small></a>
+  <a class="card" href="the-last-drop-is-a-large-one/"><img src="../img/recipes/the-last-drop-is-a-large-one.png" alt="" loading="lazy" width="640" height="360"><b>The last drop is a large one</b><span>You get away with almost nothing left, more often than chance would have it.</span><small>hidden health, last hit points, close call</small></a>
+  <a class="card" href="they-take-turns/"><img src="../img/recipes/they-take-turns.png" alt="" loading="lazy" width="640" height="360"><b>They take turns</b><span>Ten of them stand round you, and two attack.</span><small>attack tokens, kung fu circle, crowd</small></a>
+  <a class="card" href="nobody-shoots-from-outside/"><img src="../img/recipes/nobody-shoots-from-outside.png" alt="" loading="lazy" width="640" height="360"><b>Nobody shoots from outside</b><span>Whatever hits you, you could have seen.</span><small>off-screen enemies, fairness, indicator</small></a>
+  <a class="card" href="a-little-help-with-the-aim/"><img src="../img/recipes/a-little-help-with-the-aim.png" alt="" loading="lazy" width="640" height="360"><b>A little help with the aim</b><span>Your shots go where you meant them to go.</span><small>aim assist, sticky aim, auto aim</small></a>
+  <a class="card" href="the-fist-finds-him/"><img src="../img/recipes/the-fist-finds-him.png" alt="" loading="lazy" width="640" height="360"><b>The fist finds him</b><span>When you strike, you slide the last step.</span><small>attack magnetism, lunge, soft lock</small></a>
+  <a class="card" href="chance-as-people-feel-it/"><img src="../img/recipes/chance-as-people-feel-it.png" alt="" loading="lazy" width="640" height="360"><b>Chance as people feel it</b><span>Nine out of ten should feel like nine out of ten.</span><small>pseudo-random, pity, bad luck protection, critical</small></a>
+  <a class="card" href="it-eases-off/"><img src="../img/recipes/it-eases-off.png" alt="" loading="lazy" width="640" height="360"><b>It eases off</b><span>The game gives way a little when you struggle, and you do not see it.</span><small>dynamic difficulty, adaptive difficulty</small></a>
+  <a class="card" href="the-brave-move-heals/"><img src="../img/recipes/the-brave-move-heals.png" alt="" loading="lazy" width="640" height="360"><b>The brave move heals</b><span>Who goes near gets something for it.</span><small>risk and reward, rally, lifesteal</small></a>
+  <a class="card" href="each-asks-another-question/"><img src="../img/recipes/each-asks-another-question.png" alt="" loading="lazy" width="640" height="360"><b>Each asks another question</b><span>A foe is a job: one chases, one blocks, one shoots.</span><small>enemy archetypes, chase, ambush, flee, AI</small></a>
+  <a class="card" href="a-race-that-stays-close/"><img src="../img/recipes/a-race-that-stays-close.png" alt="" loading="lazy" width="640" height="360"><b>A race that stays close</b><span>Who is behind is a little faster.</span><small>rubber banding, catch-up, racing</small></a>
+  <a class="card" href="parry/"><img src="../img/recipes/parry.png" alt="" loading="lazy" width="640" height="360"><b>Parry</b><span>Raise the shield at the last moment, and the blow is his.</span><small>deflect, perfect block, counter</small></a>
+  <a class="card" href="roll-through-it/"><img src="../img/recipes/roll-through-it.png" alt="" loading="lazy" width="640" height="360"><b>Roll through it</b><span>For a third of a second you are not there.</span><small>dodge roll, invincibility, evade</small></a>
+  <a class="card" href="until-he-staggers/"><img src="../img/recipes/until-he-staggers.png" alt="" loading="lazy" width="640" height="360"><b>Until he staggers</b><span>A strong foe does not mind a blow, but he minds five.</span><small>stagger bar, posture, poise, guard break</small></a>
+  <a class="card" href="get-behind-him/"><img src="../img/recipes/get-behind-him.png" alt="" loading="lazy" width="640" height="360"><b>Get behind him</b><span>The shield is in front, and so you have to move.</span><small>backstab, flank, facing</small></a>
+  <a class="card" href="a-boss-in-three-acts/"><img src="../img/recipes/a-boss-in-three-acts.png" alt="" loading="lazy" width="640" height="360"><b>A boss in three acts</b><span>With less life he learns something new.</span><small>boss phases, health bar segments</small></a>
+  <a class="card" href="a-pattern-of-shots/"><img src="../img/recipes/a-pattern-of-shots.png" alt="" loading="lazy" width="640" height="360"><b>A pattern of shots</b><span>A flower that opens, with a way through it.</span><small>bullet hell, danmaku, spiral</small></a>
+  <a class="card" href="a-shot-that-follows/"><img src="../img/recipes/a-shot-that-follows.png" alt="" loading="lazy" width="640" height="360"><b>A shot that follows</b><span>It turns towards you, but not as quickly as you do.</span><small>homing missile, seeker</small></a>
+  <a class="card" href="he-sees-as-far-as-his-lamp/"><img src="../img/recipes/he-sees-as-far-as-his-lamp.png" alt="" loading="lazy" width="640" height="360"><b>He sees as far as his lamp</b><span>A cone of light, and what is behind a wall is not seen.</span><small>vision cone, stealth, line of sight</small></a>
+  <a class="card" href="a-swarm/"><img src="../img/recipes/a-swarm.png" alt="" loading="lazy" width="640" height="360"><b>A swarm</b><span>Three wishes, and it looks like birds.</span><small>flocking, boids, birds</small></a>
+  <a class="card" href="so-far-and-then-home/"><img src="../img/recipes/so-far-and-then-home.png" alt="" loading="lazy" width="640" height="360"><b>So far, and then home</b><span>He runs after you, but not to the end of the world.</span><small>leash, aggro radius, return home</small></a>
+  <a class="card" href="a-path-round-the-walls/"><img src="../img/recipes/a-path-round-the-walls.png" alt="" loading="lazy" width="640" height="360"><b>A path round the walls</b><span>He comes by the shortest way, wherever you go.</span><small>pathfinding, breadth first search, chase, A*</small></a>
+  <a class="card" href="poison/"><img src="../img/recipes/poison.png" alt="" loading="lazy" width="640" height="360"><b>Poison</b><span>It is not the blow that hurts, but the while after it.</span><small>damage over time, status effect, burn</small></a>
+  <a class="card" href="load-again-and-well/"><img src="../img/recipes/load-again-and-well.png" alt="" loading="lazy" width="640" height="360"><b>Load again, and well</b><span>A second press at the right moment, and it is done at once.</span><small>active reload, timing bonus</small></a>
+  <a class="card" href="here-one-will-come/"><img src="../img/recipes/here-one-will-come.png" alt="" loading="lazy" width="640" height="360"><b>Here one will come</b><span>A mark on the ground, before there is anybody.</span><small>spawn warning, spawner, portal</small></a>
+</div>
+</section>
+<section id="teaching">
+<h2>Teaching</h2>
+<p>The level is the manual, and nobody reads the other one.</p>
+<div class="cards">
+  <a class="card" href="one-way-out/"><img src="../img/recipes/one-way-out.png" alt="" loading="lazy" width="640" height="360"><b>One way out</b><span>Put him where the only thing to do is what you want to teach.</span><small>funnel, first screen, tutorial level, readability</small></a>
+  <a class="card" href="first-without-danger/"><img src="../img/recipes/first-without-danger.png" alt="" loading="lazy" width="640" height="360"><b>First without danger</b><span>Every idea is shown, then tried where it can hurt, then turned round.</span><small>safe practice, introduce a hazard, kishotenketsu</small></a>
+  <a class="card" href="watch-somebody-else/"><img src="../img/recipes/watch-somebody-else.png" alt="" loading="lazy" width="640" height="360"><b>Watch somebody else</b><span>See it work before you need it.</span><small>show do not tell, demonstration, ghost</small></a>
+  <a class="card" href="follow-the-coins/"><img src="../img/recipes/follow-the-coins.png" alt="" loading="lazy" width="640" height="360"><b>Follow the coins</b><span>A row of things that shine is an arrow that nobody resents.</span><small>breadcrumbs, coins as guides, path</small></a>
+  <a class="card" href="a-tower-to-steer-by/"><img src="../img/recipes/a-tower-to-steer-by.png" alt="" loading="lazy" width="640" height="360"><b>A tower to steer by</b><span>One tall thing in each place, and nobody is lost.</span><small>landmark, weenie, orientation, 3D navigation</small></a>
+  <a class="card" href="what-looks-alike-is-alike/"><img src="../img/recipes/what-looks-alike-is-alike.png" alt="" loading="lazy" width="640" height="360"><b>What looks alike is alike</b><span>If it broke once, it breaks wherever it is.</span><small>visual language, consistency, affordance</small></a>
+  <a class="card" href="help-that-waits/"><img src="../img/recipes/help-that-waits.png" alt="" loading="lazy" width="640" height="360"><b>Help that waits</b><span>A hint comes when you have failed three times, or stood still for long.</span><small>delayed hint, adaptive tutorial, stuck</small></a>
+  <a class="card" href="a-door-you-cannot-open-yet/"><img src="../img/recipes/a-door-you-cannot-open-yet.png" alt="" loading="lazy" width="640" height="360"><b>A door you cannot open yet</b><span>See the lock first, then find the key, and come back.</span><small>gating, metroidvania, lock and key, foreshadowing</small></a>
+  <a class="card" href="the-way-back-is-short/"><img src="../img/recipes/the-way-back-is-short.png" alt="" loading="lazy" width="640" height="360"><b>The way back is short</b><span>After a long way round, a door opens to where you began.</span><small>shortcut, unlock from behind, loop</small></a>
+  <a class="card" href="a-place-to-try-things/"><img src="../img/recipes/a-place-to-try-things.png" alt="" loading="lazy" width="640" height="360"><b>A place to try things</b><span>A room where nothing can go wrong.</span><small>playground, sandbox, hub, practice</small></a>
+  <a class="card" href="it-says-so-when-you-can/"><img src="../img/recipes/it-says-so-when-you-can.png" alt="" loading="lazy" width="640" height="360"><b>It says so when you can</b><span>A prompt that is there only as long as it is needed.</span><small>contextual tutorial, first use, prompt</small></a>
+</div>
+</section>
+<section id="mastery">
+<h2>Mastery</h2>
+<p>Hands learn when the rules are honest, the next try is quick, and there is room above.</p>
+<div class="cards">
+  <a class="card" href="the-same-press-the-same-jump/"><img src="../img/recipes/the-same-press-the-same-jump.png" alt="" loading="lazy" width="640" height="360"><b>The same press, the same jump</b><span>What you do with the same hands comes out the same.</span><small>consistency, determinism, predictable</small></a>
+  <a class="card" href="again-at-once/"><img src="../img/recipes/again-at-once.png" alt="" loading="lazy" width="640" height="360"><b>Again, at once</b><span>You are trying again before you can be annoyed.</span><small>instant restart, quick retry, death</small></a>
+  <a class="card" href="the-flag-before-the-hard-part/"><img src="../img/recipes/the-flag-before-the-hard-part.png" alt="" loading="lazy" width="640" height="360"><b>The flag before the hard part</b><span>Practise the jump, and not the walk to it.</span><small>checkpoint, respawn, save point</small></a>
+  <a class="card" href="a-level-with-a-beat/"><img src="../img/recipes/a-level-with-a-beat.png" alt="" loading="lazy" width="640" height="360"><b>A level with a beat</b><span>At full speed, the jumps come as in a song.</span><small>rhythm level, sync, music</small></a>
+  <a class="card" href="gaps-measured-in-jumps/"><img src="../img/recipes/gaps-measured-in-jumps.png" alt="" loading="lazy" width="640" height="360"><b>Gaps measured in jumps</b><span>Every gap looks as hard as it is.</span><small>level metrics, gap width, reach</small></a>
+  <a class="card" href="good-and-perfect/"><img src="../img/recipes/good-and-perfect.png" alt="" loading="lazy" width="640" height="360"><b>Good, and perfect</b><span>Everybody gets through, and some shine.</span><small>timing windows, tiers, skill shot</small></a>
+  <a class="card" href="the-brave-way/"><img src="../img/recipes/the-brave-way.png" alt="" loading="lazy" width="640" height="360"><b>The brave way</b><span>Two ways to the same place, and the harder has more on it.</span><small>optional challenge, risk route, high road</small></a>
+  <a class="card" href="up-and-rest/"><img src="../img/recipes/up-and-rest.png" alt="" loading="lazy" width="640" height="360"><b>Up, and rest</b><span>After a hard minute there comes an easy one.</span><small>pacing, difficulty curve, tension and release</small></a>
+  <a class="card" href="see-yourself-get-better/"><img src="../img/recipes/see-yourself-get-better.png" alt="" loading="lazy" width="640" height="360"><b>See yourself get better</b><span>Your last self runs beside you.</span><small>personal best, progress, time trial</small></a>
+  <a class="card" href="fetch-it-back/"><img src="../img/recipes/fetch-it-back.png" alt="" loading="lazy" width="640" height="360"><b>Fetch it back</b><span>What you lost lies where you lost it.</span><small>corpse run, recover what was lost</small></a>
+  <a class="card" href="why-it-went-wrong/"><img src="../img/recipes/why-it-went-wrong.png" alt="" loading="lazy" width="640" height="360"><b>Why it went wrong</b><span>A moment to see what it was.</span><small>death replay, readable failure, kill cam</small></a>
+  <a class="card" href="bronze-silver-gold/"><img src="../img/recipes/bronze-silver-gold.png" alt="" loading="lazy" width="640" height="360"><b>Bronze, silver, gold</b><span>Three marks on the same clock.</span><small>medals, par time, targets</small></a>
+  <a class="card" href="slower-to-learn-it/"><img src="../img/recipes/slower-to-learn-it.png" alt="" loading="lazy" width="640" height="360"><b>Slower, to learn it</b><span>Half as fast is the same game.</span><small>practice mode, game speed, slow</small></a>
+</div>
+</section>
+<section id="reward">
+<h2>Reward</h2>
+<p>Give people a reason to say "once more", and never a trap.</p>
+<div class="cards">
+  <a class="card" href="coins-that-come-to-you/"><img src="../img/recipes/coins-that-come-to-you.png" alt="" loading="lazy" width="640" height="360"><b>Coins that come to you</b><span>Go near, and it is yours.</span><small>magnet, pickup radius, vacuum, attraction</small></a>
+  <a class="card" href="watch-it-add-up/"><img src="../img/recipes/watch-it-add-up.png" alt="" loading="lazy" width="640" height="360"><b>Watch it add up</b><span>The number runs up to what it is already.</span><small>count up, rolling number, score</small></a>
+  <a class="card" href="as-loud-as-it-was-great/"><img src="../img/recipes/as-loud-as-it-was-great.png" alt="" loading="lazy" width="640" height="360"><b>As loud as it was great</b><span>Three sizes of joy: a blink, a second, and a feast.</span><small>fanfare, celebration, level complete, scale of reward</small></a>
+  <a class="card" href="what-you-came-for-and-a-bit-more/"><img src="../img/recipes/what-you-came-for-and-a-bit-more.png" alt="" loading="lazy" width="640" height="360"><b>What you came for, and a bit more</b><span>The prize is certain, and now and then there is another.</span><small>surprise, random bonus, variable reward, chest</small></a>
+  <a class="card" href="the-odd-wall-was-odd/"><img src="../img/recipes/the-odd-wall-was-odd.png" alt="" loading="lazy" width="640" height="360"><b>The odd wall was odd</b><span>Something for those who look where there is nothing.</span><small>secret, hidden room, fake wall</small></a>
+  <a class="card" href="a-power-is-a-new-verb/"><img src="../img/recipes/a-power-is-a-new-verb.png" alt="" loading="lazy" width="640" height="360"><b>A power is a new verb</b><span>Not ten percent more, but something you could not do before.</span><small>ability unlock, upgrade, double jump</small></a>
+  <a class="card" href="unstoppable-for-a-while/"><img src="../img/recipes/unstoppable-for-a-while.png" alt="" loading="lazy" width="640" height="360"><b>Unstoppable, for a while</b><span>Ten seconds in which everybody runs from you.</span><small>power-up, star, invincible, rampage</small></a>
+  <a class="card" href="one-of-three/"><img src="../img/recipes/one-of-three.png" alt="" loading="lazy" width="640" height="360"><b>One of three</b><span>Two you cannot have, and you will think of them.</span><small>upgrade choice, roguelike draft, pick one</small></a>
+  <a class="card" href="a-village-that-grows/"><img src="../img/recipes/a-village-that-grows.png" alt="" loading="lazy" width="640" height="360"><b>A village that grows</b><span>What you did can be seen from the window.</span><small>visible progress, base building, town</small></a>
+  <a class="card" href="goals-within-goals/"><img src="../img/recipes/goals-within-goals.png" alt="" loading="lazy" width="640" height="360"><b>Goals within goals</b><span>Something is always nearly done.</span><small>goal layers, short and long loops</small></a>
+  <a class="card" href="a-little-stronger-each-time/"><img src="../img/recipes/a-little-stronger-each-time.png" alt="" loading="lazy" width="640" height="360"><b>A little stronger each time</b><span>Points become levels, and each level asks for more points.</span><small>experience, XP, level up, curve</small></a>
+  <a class="card" href="common-rare-and-what-was-that/"><img src="../img/recipes/common-rare-and-what-was-that.png" alt="" loading="lazy" width="640" height="360"><b>Common, rare, and what was that?</b><span>A colour tells you to be glad before you have read anything.</span><small>loot, rarity tiers, drop table, weighted random</small></a>
+  <a class="card" href="a-shop/"><img src="../img/recipes/a-shop.png" alt="" loading="lazy" width="640" height="360"><b>A shop</b><span>Money, a price, and a no that is polite.</span><small>store, currency, buy, economy</small></a>
+  <a class="card" href="make-one-from-two/"><img src="../img/recipes/make-one-from-two.png" alt="" loading="lazy" width="640" height="360"><b>Make one from two</b><span>Things that are poor alone are something together.</span><small>crafting, recipes, combining</small></a>
+  <a class="card" href="it-earns-while-you-look/"><img src="../img/recipes/it-earns-while-you-look.png" alt="" loading="lazy" width="640" height="360"><b>It earns while you look</b><span>More makes more, and the numbers run away.</span><small>idle, incremental, clicker, passive income</small></a>
+  <a class="card" href="end-well/"><img src="../img/recipes/end-well.png" alt="" loading="lazy" width="640" height="360"><b>End well</b><span>What is remembered is the best moment and the last one.</span><small>ending, peak-end rule, last level, credits</small></a>
+</div>
+</section>
+<section id="screens">
+<h2>Screens</h2>
+<p>Take away whatever stands between wanting to play and playing.</p>
+<div class="cards">
+  <a class="card" href="the-bar-that-empties-twice/"><img src="../img/recipes/the-bar-that-empties-twice.png" alt="" loading="lazy" width="640" height="360"><b>The bar that empties twice</b><span>You see how much that blow has cost.</span><small>health bar, damage lag, double bar, boss bar</small></a>
+  <a class="card" href="it-is-written-on-him/"><img src="../img/recipes/it-is-written-on-him.png" alt="" loading="lazy" width="640" height="360"><b>It is written on him</b><span>You never look away from the fight.</span><small>diegetic interface, HUD, charge ring</small></a>
+  <a class="card" href="known-by-its-shadow/"><img src="../img/recipes/known-by-its-shadow.png" alt="" loading="lazy" width="640" height="360"><b>Known by its shadow</b><span>What it is can be told from its outline.</span><small>silhouette, readability, character design</small></a>
+  <a class="card" href="loud-soft-and-still/"><img src="../img/recipes/loud-soft-and-still.png" alt="" loading="lazy" width="640" height="360"><b>Loud, soft and still</b><span>The eye goes first to what matters.</span><small>contrast, visual hierarchy, saturation</small></a>
+  <a class="card" href="he-tells-you-his-plan/"><img src="../img/recipes/he-tells-you-his-plan.png" alt="" loading="lazy" width="640" height="360"><b>He tells you his plan</b><span>You see what will happen, and what your move would do.</span><small>intent, enemy preview, turn-based, deterministic combat</small></a>
+  <a class="card" href="take-it-back/"><img src="../img/recipes/take-it-back.png" alt="" loading="lazy" width="640" height="360"><b>Take it back</b><span>A mistake costs nothing, and so you dare.</span><small>undo, rewind, puzzle, tower of Hanoi</small></a>
+  <a class="card" href="a-menu-that-is-nice-to-touch/"><img src="../img/recipes/a-menu-that-is-nice-to-touch.png" alt="" loading="lazy" width="640" height="360"><b>A menu that is nice to touch</b><span>Even the pause is a part of the game.</span><small>main menu, pause menu, focus, buttons</small></a>
+  <a class="card" href="words-above-the-head/"><img src="../img/recipes/words-above-the-head.png" alt="" loading="lazy" width="640" height="360"><b>Words above the head</b><span>A talk with answers, and it remembers what you said.</span><small>dialogue tree, conversation, branching, speech bubble</small></a>
+  <a class="card" href="a-bag-with-squares/"><img src="../img/recipes/a-bag-with-squares.png" alt="" loading="lazy" width="640" height="360"><b>A bag with squares</b><span>Things have a place, and can be moved.</span><small>inventory grid, slots, swap</small></a>
+  <a class="card" href="a-wheel-of-choices/"><img src="../img/recipes/a-wheel-of-choices.png" alt="" loading="lazy" width="640" height="360"><b>A wheel of choices</b><span>Eight things, one hand, and no looking.</span><small>radial menu, weapon wheel</small></a>
+  <a class="card" href="a-shadow-that-goes-round/"><img src="../img/recipes/a-shadow-that-goes-round.png" alt="" loading="lazy" width="640" height="360"><b>A shadow that goes round</b><span>How long until it can be used again, without a number.</span><small>cooldown sweep, ability icons, hotbar</small></a>
+  <a class="card" href="news-in-the-corner/"><img src="../img/recipes/news-in-the-corner.png" alt="" loading="lazy" width="640" height="360"><b>News in the corner</b><span>It comes, it can be read, and it goes, and it asks for nothing.</span><small>toast, notification, log</small></a>
+  <a class="card" href="the-map-that-you-have-seen/"><img src="../img/recipes/the-map-that-you-have-seen.png" alt="" loading="lazy" width="640" height="360"><b>The map that you have seen</b><span>Dark where you never were, pale where you were, bright where you are.</span><small>fog of war, exploration, map reveal</small></a>
+  <a class="card" href="three-two-one/"><img src="../img/recipes/three-two-one.png" alt="" loading="lazy" width="640" height="360"><b>Three, two, one</b><span>A moment to put your hands in place.</span><small>countdown, ready set go, race start</small></a>
+  <a class="card" href="how-loud/"><img src="../img/recipes/how-loud.png" alt="" loading="lazy" width="640" height="360"><b>How loud?</b><span>A slider answers with what it changes.</span><small>settings, volume slider, options</small></a>
+</div>
+</section>
+<section id="for-everybody">
+<h2>For everybody</h2>
+<p>Comfort is good feel for those whom the first version forgot.</p>
+<div class="cards">
+  <a class="card" href="your-own-keys/"><img src="../img/recipes/your-own-keys.png" alt="" loading="lazy" width="640" height="360"><b>Your own keys</b><span>The game fits your hands, whatever they are.</span><small>remapping, rebinding, controls, accessibility</small></a>
+  <a class="card" href="hold-it-or-press-it-once/"><img src="../img/recipes/hold-it-or-press-it-once.png" alt="" loading="lazy" width="640" height="360"><b>Hold it, or press it once</b><span>No hand has to be tired by a game.</span><small>toggle, sprint, crouch, accessibility</small></a>
+  <a class="card" href="never-by-colour-alone/"><img src="../img/recipes/never-by-colour-alone.png" alt="" loading="lazy" width="640" height="360"><b>Never by colour alone</b><span>It can be played in grey.</span><small>colour blind, shapes, symbols</small></a>
+  <a class="card" href="less-shaking-less-flashing/"><img src="../img/recipes/less-shaking-less-flashing.png" alt="" loading="lazy" width="640" height="360"><b>Less shaking, less flashing</b><span>One number that goes down to nothing.</span><small>reduce motion, photosensitivity, flashes</small></a>
+  <a class="card" href="help-without-a-word-about-it/"><img src="../img/recipes/help-without-a-word-about-it.png" alt="" loading="lazy" width="640" height="360"><b>Help without a word about it</b><span>Slower, more hearts, or nothing that hurts: as you like.</span><small>assist mode, difficulty options, invincibility</small></a>
+  <a class="card" href="sounds-that-can-be-read/"><img src="../img/recipes/sounds-that-can-be-read.png" alt="" loading="lazy" width="640" height="360"><b>Sounds that can be read</b><span>Who made it, and from where.</span><small>captions, subtitles, sound cues</small></a>
+  <a class="card" href="large-enough/"><img src="../img/recipes/large-enough.png" alt="" loading="lazy" width="640" height="360"><b>Large enough</b><span>It can be read from a sofa, and by whoever left their glasses upstairs.</span><small>text size, legibility, safe area</small></a>
+  <a class="card" href="one-button/"><img src="../img/recipes/one-button.png" alt="" loading="lazy" width="640" height="360"><b>One button</b><span>The whole game, for one finger, or one switch.</span><small>switch access, scanning, single button</small></a>
+  <a class="card" href="a-line-round-everything/"><img src="../img/recipes/a-line-round-everything.png" alt="" loading="lazy" width="640" height="360"><b>A line round everything</b><span>What matters stands out on any ground.</span><small>outline, high contrast, rim</small></a>
+  <a class="card" href="stop-whenever-you-like/"><img src="../img/recipes/stop-whenever-you-like.png" alt="" loading="lazy" width="640" height="360"><b>Stop whenever you like</b><span>The world waits for you, exactly as it was.</span><small>pause, resume, save anywhere</small></a>
+</div>
+</section>
+<section id="worlds-that-go-on">
+<h2>Worlds that go on</h2>
+<p>Simple rules on squares, and more comes out than was put in.</p>
+<div class="cards">
+  <a class="card" href="caves/"><img src="../img/recipes/caves.png" alt="" loading="lazy" width="640" height="360"><b>Caves</b><span>Throw stones at random, and let each square do as its neighbours do.</span><small>cellular automaton, cave generation</small></a>
+  <a class="card" href="rooms-and-corridors/"><img src="../img/recipes/rooms-and-corridors.png" alt="" loading="lazy" width="640" height="360"><b>Rooms and corridors</b><span>Boxes that do not touch, and a way from each to the next.</span><small>dungeon generation, roguelike, rooms</small></a>
+  <a class="card" href="a-maze/"><img src="../img/recipes/a-maze.png" alt="" loading="lazy" width="640" height="360"><b>A maze</b><span>Go on into the dark, and turn back when you cannot.</span><small>maze generation, backtracking, depth first</small></a>
+  <a class="card" href="hills-from-nothing/"><img src="../img/recipes/hills-from-nothing.png" alt="" loading="lazy" width="640" height="360"><b>Hills from nothing</b><span>A height for a few points, and gentle ways between them.</span><small>noise, terrain generation, island, biome</small></a>
+  <a class="card" href="sand/"><img src="../img/recipes/sand.png" alt="" loading="lazy" width="640" height="360"><b>Sand</b><span>It falls, and where it cannot, it slides.</span><small>falling sand, powder, cellular</small></a>
+  <a class="card" href="fire-in-the-wood/"><img src="../img/recipes/fire-in-the-wood.png" alt="" loading="lazy" width="640" height="360"><b>Fire in the wood</b><span>It goes from tree to tree, and stops where there is none.</span><small>fire spread, forest fire, percolation</small></a>
+  <a class="card" href="water-finds-its-way/"><img src="../img/recipes/water-finds-its-way.png" alt="" loading="lazy" width="640" height="360"><b>Water finds its way</b><span>It fills whatever is low, and then the next.</span><small>fluid, liquid simulation, flow</small></a>
+  <a class="card" href="blocks-that-fall-when-they-can/"><img src="../img/recipes/blocks-that-fall-when-they-can.png" alt="" loading="lazy" width="640" height="360"><b>Blocks that fall when they can</b><span>Take one away, and what was on it comes down.</span><small>gravity blocks, collapse, chain, same colour</small></a>
+  <a class="card" href="three-alike/"><img src="../img/recipes/three-alike.png" alt="" loading="lazy" width="640" height="360"><b>Three alike</b><span>Change two, and three in a line are gone.</span><small>match three, swap, cascade</small></a>
+  <a class="card" href="mines/"><img src="../img/recipes/mines.png" alt="" loading="lazy" width="640" height="360"><b>Mines</b><span>A number says how many are near, and all the rest is thinking.</span><small>minesweeper, flood fill, deduction</small></a>
+  <a class="card" href="lights-out/"><img src="../img/recipes/lights-out.png" alt="" loading="lazy" width="640" height="360"><b>Lights out</b><span>Each switch turns its neighbours as well.</span><small>toggle puzzle, neighbours</small></a>
+  <a class="card" href="two-and-two-are-four/"><img src="../img/recipes/two-and-two-are-four.png" alt="" loading="lazy" width="640" height="360"><b>Two and two are four</b><span>Everything slides, and what is alike becomes one.</span><small>merge, 2048, sliding numbers</small></a>
+  <a class="card" href="hunters-and-hares/"><img src="../img/recipes/hunters-and-hares.png" alt="" loading="lazy" width="640" height="360"><b>Hunters and hares</b><span>Many hares feed many hunters, who eat the hares.</span><small>predator and prey, ecosystem, simulation</small></a>
+  <a class="card" href="a-field-to-sow/"><img src="../img/recipes/a-field-to-sow.png" alt="" loading="lazy" width="640" height="360"><b>A field to sow</b><span>What is planted grows while you do something else.</span><small>farming, crops, growth, harvest</small></a>
+  <a class="card" href="belts-and-boxes/"><img src="../img/recipes/belts-and-boxes.png" alt="" loading="lazy" width="640" height="360"><b>Belts and boxes</b><span>Things go from square to square, and a machine is a picture of it.</span><small>factory, conveyor, automation, logistics</small></a>
+  <a class="card" href="a-lift-with-a-mind/"><img src="../img/recipes/a-lift-with-a-mind.png" alt="" loading="lazy" width="640" height="360"><b>A lift with a mind</b><span>It goes on in one way as long as anybody there wants it.</span><small>elevator, scheduling, queue</small></a>
+  <a class="card" href="traffic/"><img src="../img/recipes/traffic.png" alt="" loading="lazy" width="640" height="360"><b>Traffic</b><span>Everybody drives as fast as they can, and there is a jam that nobody made.</span><small>traffic jam, cars, simulation, emergent</small></a>
+</div>
+</section>
+<section id="turns-cards-and-dice">
+<h2>Turns, cards and dice</h2>
+<p>Nobody is in a hurry, and so every choice counts.</p>
+<div class="cards">
+  <a class="card" href="a-deck/"><img src="../img/recipes/a-deck.png" alt="" loading="lazy" width="640" height="360"><b>A deck</b><span>There is no need to shuffle, if each draw is one of those that are left.</span><small>draw pile, discard, shuffle, deck building</small></a>
+  <a class="card" href="a-hand-like-a-fan/"><img src="../img/recipes/a-hand-like-a-fan.png" alt="" loading="lazy" width="640" height="360"><b>A hand like a fan</b><span>Cards that lie in an arc, and the one that you mean comes up.</span><small>card hand, fan, hover</small></a>
+  <a class="card" href="so-much-and-no-more/"><img src="../img/recipes/so-much-and-no-more.png" alt="" loading="lazy" width="640" height="360"><b>So much, and no more</b><span>A few points in each turn, and better ideas than points.</span><small>energy, action points, deck builder combat</small></a>
+  <a class="card" href="who-is-next/"><img src="../img/recipes/who-is-next.png" alt="" loading="lazy" width="640" height="360"><b>Who is next?</b><span>The quick come more often, and all can see when.</span><small>initiative, turn order, timeline, speed</small></a>
+  <a class="card" href="six-sides-are-better-than-four/"><img src="../img/recipes/six-sides-are-better-than-four.png" alt="" loading="lazy" width="640" height="360"><b>Six sides are better than four</b><span>On a board of six-sided cells, every neighbour is as far.</span><small>hexagon grid, hex map, distance</small></a>
+  <a class="card" href="where-can-i-go/"><img src="../img/recipes/where-can-i-go.png" alt="" loading="lazy" width="640" height="360"><b>Where can I go?</b><span>Show everything that can be reached, and what it costs.</span><small>movement range, tactics, terrain cost, flood</small></a>
+  <a class="card" href="a-handful-of-dice/"><img src="../img/recipes/a-handful-of-dice.png" alt="" loading="lazy" width="640" height="360"><b>A handful of dice</b><span>Throw them all, keep the good ones, and throw again.</span><small>dice, reroll, keep, poker dice</small></a>
+  <a class="card" href="once-more/"><img src="../img/recipes/once-more.png" alt="" loading="lazy" width="640" height="360"><b>Once more?</b><span>Take what you have, or go on and perhaps lose it all.</span><small>push your luck, press your luck, bust</small></a>
+  <a class="card" href="somebody-to-play-against/"><img src="../img/recipes/somebody-to-play-against.png" alt="" loading="lazy" width="640" height="360"><b>Somebody to play against</b><span>Look at every answer to every answer, and take the best.</span><small>minimax, AI opponent, tic-tac-toe, noughts and crosses</small></a>
+  <a class="card" href="both-at-once/"><img src="../img/recipes/both-at-once.png" alt="" loading="lazy" width="640" height="360"><b>Both at once</b><span>Each chooses without knowing, and then it is shown.</span><small>rock paper scissors, simultaneous, prediction</small></a>
+  <a class="card" href="take-one-and-pass-them-on/"><img src="../img/recipes/take-one-and-pass-them-on.png" alt="" loading="lazy" width="640" height="360"><b>Take one, and pass them on</b><span>What you leave, the other gets.</span><small>drafting, set collection, opponent</small></a>
+  <a class="card" href="take-the-square/"><img src="../img/recipes/take-the-square.png" alt="" loading="lazy" width="640" height="360"><b>Take the square</b><span>Where more of yours stand, it is yours.</span><small>area control, territory, flipping</small></a>
+</div>
+</section>
+<section id="three-dimensions">
+<h2>Three dimensions</h2>
+<p>The same rules, with one number more, and a camera that has to be told where to stand.</p>
+<div class="cards">
+  <a class="card" href="where-will-i-land/"><img src="../img/recipes/where-will-i-land.png" alt="" loading="lazy" width="640" height="360"><b>Where will I land?</b><span>A round shadow under him, and jumping in space becomes possible.</span><small>blob shadow, drop shadow, depth, 3D platformer</small></a>
+  <a class="card" href="round-the-thing-and-nearer/"><img src="../img/recipes/round-the-thing-and-nearer.png" alt="" loading="lazy" width="640" height="360"><b>Round the thing, and nearer</b><span>The camera hangs on a string, and you swing it.</span><small>orbit camera, third person, zoom</small></a>
+  <a class="card" href="through-his-own-eyes/"><img src="../img/recipes/through-his-own-eyes.png" alt="" loading="lazy" width="640" height="360"><b>Through his own eyes</b><span>You are there, and it is all around you.</span><small>first person, mouse look, maze, dungeon crawler</small></a>
+  <a class="card" href="three-lanes-and-very-fast/"><img src="../img/recipes/three-lanes-and-very-fast.png" alt="" loading="lazy" width="640" height="360"><b>Three lanes, and very fast</b><span>The world comes at you, and you only step aside.</span><small>3D runner, lanes, road</small></a>
+  <a class="card" href="a-landscape/"><img src="../img/recipes/a-landscape.png" alt="" loading="lazy" width="640" height="360"><b>A landscape</b><span>A grid of heights, and the light comes from one side.</span><small>heightmap, terrain mesh, 3D ground</small></a>
+  <a class="card" href="a-marble-on-a-tray/"><img src="../img/recipes/a-marble-on-a-tray.png" alt="" loading="lazy" width="640" height="360"><b>A marble on a tray</b><span>You tilt the world, and it rolls by itself.</span><small>tilt, marble, ball, labyrinth</small></a>
+  <a class="card" href="suns-and-moons/"><img src="../img/recipes/suns-and-moons.png" alt="" loading="lazy" width="640" height="360"><b>Suns and moons</b><span>Wheels upon wheels, and the sky is a clock.</span><small>solar system, orbits, hierarchy</small></a>
+  <a class="card" href="a-tower-of-slabs/"><img src="../img/recipes/a-tower-of-slabs.png" alt="" loading="lazy" width="640" height="360"><b>A tower of slabs</b><span>Drop it when it is over the last one, and what hangs over is cut off.</span><small>stacking, one button, slicing</small></a>
+  <a class="card" href="down-the-tunnel/"><img src="../img/recipes/down-the-tunnel.png" alt="" loading="lazy" width="640" height="360"><b>Down the tunnel</b><span>Rings that come out of the dark, and a hole in each.</span><small>tube, tunnel, runner</small></a>
+  <a class="card" href="domino-day/"><img src="../img/recipes/domino-day.png" alt="" loading="lazy" width="640" height="360"><b>Domino day</b><span>One falls, and it touches the next.</span><small>dominoes, chain, falling</small></a>
+  <a class="card" href="flat-people-in-a-deep-world/"><img src="../img/recipes/flat-people-in-a-deep-world.png" alt="" loading="lazy" width="640" height="360"><b>Flat people in a deep world</b><span>Pictures that stand up, in a room that is really there.</span><small>2.5D, billboards, depth sorting, beat them up</small></a>
+</div>
+</section>
+<section id="making-it-good">
+<h2>Making it good</h2>
+<p>How to find out by the evening whether the idea is any good.</p>
+<div class="cards">
+  <a class="card" href="boxes-first/"><img src="../img/recipes/boxes-first.png" alt="" loading="lazy" width="640" height="360"><b>Boxes first</b><span>Is it fun when everything is grey?</span><small>greybox, blockout, whitebox, level design</small></a>
+  <a class="card" href="turn-the-knobs-while-it-runs/"><img src="../img/recipes/turn-the-knobs-while-it-runs.png" alt="" loading="lazy" width="640" height="360"><b>Turn the knobs while it runs</b><span>Numbers are found by hand, and not by thinking.</span><small>tuning, live editing, sliders, tweak</small></a>
+  <a class="card" href="one-feeling/"><img src="../img/recipes/one-feeling.png" alt="" loading="lazy" width="640" height="360"><b>One feeling</b><span>Write down one word, and take out whatever is not it.</span><small>theme, mood, one word, tone</small></a>
+  <a class="card" href="count-the-verbs/"><img src="../img/recipes/count-the-verbs.png" alt="" loading="lazy" width="640" height="360"><b>Count the verbs</b><span>What can be done, and what can it be done to?</span><small>verbs and nouns, interaction matrix, design</small></a>
+  <a class="card" href="slowly-with-all-the-boxes-on/"><img src="../img/recipes/slowly-with-all-the-boxes-on.png" alt="" loading="lazy" width="640" height="360"><b>Slowly, with all the boxes on</b><span>See what the rules see.</span><small>debug view, hitboxes, slow motion, frame by frame</small></a>
+  <a class="card" href="this-way-or-that/"><img src="../img/recipes/this-way-or-that.png" alt="" loading="lazy" width="640" height="360"><b>This way or that?</b><span>Change over while playing, and the hands decide.</span><small>A/B comparison, variant, playtest</small></a>
+  <a class="card" href="a-monkey-at-the-keys/"><img src="../img/recipes/a-monkey-at-the-keys.png" alt="" loading="lazy" width="640" height="360"><b>A monkey at the keys</b><span>Something that plays all night, and never gets bored.</span><small>bot, automated playtest, heat map, monkey testing</small></a>
+  <a class="card" href="ask-do-not-hope/"><img src="../img/recipes/ask-do-not-hope.png" alt="" loading="lazy" width="640" height="360"><b>Ask, do not hope</b><span>Can the player get stuck? There is an answer to that.</span><small>softlock, model checking, proof, invariant</small></a>
+  <a class="card" href="a-race-with-yourself/"><img src="../img/recipes/a-race-with-yourself.png" alt="" loading="lazy" width="640" height="360"><b>A race with yourself</b><span>The last run goes along, pale.</span><small>ghost, replay, recording, time trial</small></a>
+  <a class="card" href="everything-in-a-table/"><img src="../img/recipes/everything-in-a-table.png" alt="" loading="lazy" width="640" height="360"><b>Everything in a table</b><span>A new foe is a new line, and not a new rule.</span><small>data-driven, parameters, stats table, enemies</small></a>
+  <a class="card" href="the-happy-accident/"><img src="../img/recipes/the-happy-accident.png" alt="" loading="lazy" width="640" height="360"><b>The happy accident</b><span>It was a mistake, and it is the best thing in the game.</span><small>emergent, bug as feature, bounce</small></a>
+  <a class="card" href="throw-it-away/"><img src="../img/recipes/throw-it-away.png" alt="" loading="lazy" width="640" height="360"><b>Throw it away</b><span>The second one takes an hour, and it is better.</span><small>start over, minimal, empty project</small></a>
+</div>
+</section>
+</main>
+<footer class="wide">
+  <p>The idea of a catalogue of feel, with each trick shown with and without, is from <a href="https://secondnature.sunilpai.dev">Second Nature</a> by Sunil Pai, which has 139 of them and is well worth reading. The words, the games and the rules here are our own.</p>
+  <p>For a program or an assistant: <a href="recipes.json">recipes.json</a> lists all of them, and <code>recipes/coyote-time.tla</code> is the source of one. The text is <a href="https://github.com/soasme/TemporalGameStudio/tree/main/recipes">on GitHub</a>, where you can add yours.</p>
+</footer>
+<script type="module" src="../seek.js"></script>
+</body>
+</html>

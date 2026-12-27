@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where can I go? · Recipes · Temporal Game Studio</title>
+<meta name="description" content="Show everything that can be reached, and what it costs. Spread from the hero, cheapest first. Grass is one, wood is two, and water never. What is lit is what can be done, so nobody has to count.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/recipes/where-can-i-go/">
+<meta property="og:title" content="Where can I go?">
+<meta property="og:description" content="Show everything that can be reached, and what it costs.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/recipes/where-can-i-go.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../pad.css">
+</head>
+<body class="play recipe">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Recipes">
+      <a href="../">All recipes</a>
+      <a href="../#turns-cards-and-dice">Turns, cards and dice</a>
+      <a rel="prev" href="../six-sides-are-better-than-four/">Previous</a>
+      <a rel="next" href="../a-handful-of-dice/">Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide table">
+  <section class="cabinet" aria-label="The recipe">
+    <div class="title"><h1>Where can I go?</h1><p>Show everything that can be reached, and what it costs.</p></div>
+
+    <div class="arena" id="arena" style="--shape: 1.7777">
+      <div class="stage drag">
+        <canvas id="canvas" width="640" height="360" tabindex="0" aria-label="Where can I go?"></canvas>
+        <button id="start" class="start" disabled>Loading…</button>
+      </div>
+      <div class="thumb" id="arrows"></div>
+      <div class="thumb" id="actions"></div>
+    </div>
+    <pre id="note" class="note" role="status" hidden></pre>
+    <p class="how">Spread from the hero, cheapest first. Grass is one, wood is two, and water never. What is lit is what can be done, so nobody has to count.</p>
+    <p class="also">Also known as movement range, tactics, terrain cost, flood.</p>
+    <details id="tune" class="tune" open hidden>
+      <summary>Tune it</summary>
+      <p>Slide a number while you play. It changes in the spec as well.</p>
+      <div id="knobs"></div>
+    </details>
+    <div class="deck">
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="rewind">Hold to rewind</button>
+      <button id="restart">Restart</button>
+      <button id="from" class="main" hidden>Play on from here</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="full" hidden>Full screen</button>
+      <button id="look" aria-expanded="false" aria-controls="state">State</button>
+    </div>
+    <pre id="state" class="listing" tabindex="0" hidden></pre>
+
+    <div hidden>
+    <h2>Check it</h2>
+    <p>The last lines claim . The checker plays as every possible player at once, looking for one who can break them.</p>
+    <div class="deck">
+      <button id="check" class="main">Check every play</button>
+      <button id="explore">Find dead ends</button>
+
+    </div>
+    </div>
+    <pre id="report" class="note" role="status" hidden></pre>
+    <div id="ways" class="deck" hidden></div>
+    <ol id="levels" class="levels" hidden></ol>
+    <details id="compare" class="tune" hidden>
+      <summary>Compare numbers</summary>
+      <p>Try one number at several values. For each, the checker plays every play there is.</p>
+      <div class="deck compare">
+        <label>Number <select id="which"></select></label>
+        <label>From <input id="least" type="number" step="1"></label>
+        <label>To <input id="most" type="number" step="1"></label>
+        <button id="try">Compare</button>
+      </div>
+      <p id="tried" role="status"></p>
+      <table id="rows" hidden><thead></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section class="source" aria-label="The spec">
+    <h2>The whole program</h2>
+    <p>Change it, and it goes on from where it is.</p>
+    <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The spec of Where can I go?"></textarea>
+    <div class="deck">
+      <button id="apply" class="main">Run my changes</button>
+      <button id="undo">Undo them all</button>
+      <button id="onward">Make a game of it</button>
+    </div>
+    <p>The pictures and small helpers, such as <code>DrawHero</code>, <code>Approach</code> and <code>Say</code>, are in <a href="../../docs/reference/#feel-in-whole-numbers">Kit</a>. The file is <a href="../where-can-i-go.tla">WhereCanIGo.tla</a>.</p>
+    <p class="onward"><a rel="next" href="../a-handful-of-dice/">Next: A handful of dice</a></p>
+  </section>
+</main>
+<script type="application/json" id="game">{"name":"WhereCanIGo","files":{"WhereCanIGo.tla":"---- MODULE WhereCanIGo ----\nEXTENDS Kit\n\nWindow == [title |-> \"Where can I go?\", width |-> 640, height |-> 360, tps |-> 20]\nMap == <<\"................\", \"...tt......ww...\", \"...ttt....www...\", \"....tt....www...\", \"..........ww....\", \"...ww......tt...\", \"..www.....tttt..\", \"...w.......tt...\", \"................\">>\nCost(c) == IF c \\in CellsWith(Map, {\"t\"}) THEN 2 ELSE 1\nLand == CellsWith(Map, {\".\", \"t\"})\nSteps_ == 4\nVARIABLES me, over, can      \\* `can` is what is left on each cell, worked out once for each step\nRECURSIVE Go(_, _)\nGo(left, n) == IF n = 0 THEN left ELSE LET more == TLCEval({d \\in (UNION {Beside(c) : c \\in DOMAIN left}) \\cap Land : \\E c \\in Beside(d) \\cap DOMAIN left : left[c] >= Cost(d)})\n                  Best(d) == LET ways == {left[c] - Cost(d) : c \\in Beside(d) \\cap DOMAIN left} \\cup (IF d \\in DOMAIN left THEN {left[d]} ELSE {}) IN CHOOSE v \\in ways : \\A u \\in ways : u <= v\n              IN  Go(TLCEval([d \\in DOMAIN left \\cup more |-> Best(d)]), n - 1)\nReach(c) == Go([d \\in {c} |-> Steps_], Steps_)\nInit == me = <<7, 5>> /\\ over = <<7, 5>> /\\ can = Reach(<<7, 5>>)\nNext == \\E taps \\in KeysPressed({\"mouse_left\"}), m \\in MousePosition(640, 360) : LET c == CellAt(m, 40)  go == \"mouse_left\" \\in taps /\\ c \\in DOMAIN can IN over' = c /\\ me' = (IF go THEN c ELSE me) /\\ can' = IF go THEN Reach(c) ELSE can\nDraw == <<ClearBackground(<<70, 140, 210>>), {DrawRectangleRec(CellRec(c, 40), IF Cost(c) = 2 THEN <<70, 140, 90>> ELSE <<130, 190, 130>>) : c \\in Land}, {DrawThing(\"tree\", c[1] * 40 - 20, c[2] * 40 - 22, 3) : c \\in CellsWith(Map, {\"t\"})}, {DrawRectangleRec(CellRec(c, 40), <<255, 240, 140, 90>>) : c \\in DOMAIN can}, IF over \\in DOMAIN can THEN DrawTextCentered(can[over], over[1] * 40 - 20, over[2] * 40 - 32, 20, BLACK) ELSE <<>>, Smooth(\"me\", 200, DrawHero(me[1] * 40 - 20, me[2] * 40 - 2, 1, \"stand\"))>>\n====\n","WhereCanIGo.cfg":"INIT Init\nNEXT Next\n"},"assets":{},"window":{"title":"Where can I go?","width":640,"height":360,"fps":60,"tps":20},"keyNames":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","left","right","up","down","space","enter","tab","backspace","shift","ctrl","alt","mouse_left","mouse_right","mouse_middle"],"model":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"library":true,"screen":{"rules":{"ClearBackground":"c","BeginMode2D":"m","EndMode2D":"","BeginScissorMode":"iiii","EndScissorMode":"","DrawPixel":"iic","DrawLine":"iiiic","DrawLineEx":"ppfc","DrawLineBezier":"ppfc","DrawCircle":"iifc","DrawCircleV":"pfc","DrawCircleSector":"pfffic","DrawCircleGradient":"iifcc","DrawCircleLines":"iifc","DrawEllipse":"iiffc","DrawEllipseLines":"iiffc","DrawRing":"pffffic","DrawRingLines":"pffffic","DrawRectangle":"iiiic","DrawRectangleV":"ppc","DrawRectangleRec":"rc","DrawRectanglePro":"rpfc","DrawRectangleGradientV":"iiiicc","DrawRectangleGradientH":"iiiicc","DrawRectangleLines":"iiiic","DrawRectangleLinesEx":"rfc","DrawRectangleRounded":"r%ic","DrawRectangleRoundedLines":"r%ic","DrawTriangle":"pppc","DrawTriangleLines":"pppc","DrawPoly":"piffc","DrawPolyLines":"piffc","DrawPolyLinesEx":"pifffc","DrawText":"siiic","DrawFPS":"ii","DrawTexture":"tiic","DrawTextureV":"tpc","DrawTextureEx":"tpf%c","DrawTextureRec":"trpc","DrawTexturePro":"trrpfc","BeginMode3D":"M","EndMode3D":"","BeginTurn3D":"vvf","EndTurn3D":"","DrawLine3D":"vvc","DrawTriangle3D":"vvvc","DrawPlane":"vqc","DrawCube":"v%%%c","DrawCubeV":"vvc","DrawCubeWires":"v%%%c","DrawCubeWiresV":"vvc","DrawSphere":"v%c","DrawCylinder":"v%%%ic","DrawGrid":"i%","DrawBillboard":"Mtv%c","DrawModel":"ov%c","DrawModelEx":"ovvfvc","DrawTextCentered":"siiic","DrawPixels":"giiik"},"sounds":{"PlaySound":"s","SetSoundVolume":"s%","SetSoundPitch":"s%","SetSoundPan":"s%","PlayTone":"ii","PlayToneEx":"wiii%","PlayMusicStream":"s","SetMusicVolume":"s%","PlayTune":"niw%"},"effects":{"Burst":"picii","Shake":"ii","Flash":"ci"},"colors":{"LIGHTGRAY":[200,200,200,255],"GRAY":[130,130,130,255],"DARKGRAY":[80,80,80,255],"YELLOW":[253,249,0,255],"GOLD":[255,203,0,255],"ORANGE":[255,161,0,255],"PINK":[255,109,194,255],"RED":[230,41,55,255],"MAROON":[190,33,55,255],"GREEN":[0,228,48,255],"LIME":[0,158,47,255],"DARKGREEN":[0,117,44,255],"SKYBLUE":[102,191,255,255],"BLUE":[0,121,241,255],"DARKBLUE":[0,82,172,255],"PURPLE":[200,122,255,255],"VIOLET":[135,60,190,255],"DARKPURPLE":[112,31,126,255],"BEIGE":[211,176,131,255],"BROWN":[127,106,79,255],"DARKBROWN":[76,63,47,255],"WHITE":[255,255,255,255],"BLACK":[0,0,0,255],"BLANK":[0,0,0,0],"MAGENTA":[255,0,255,255],"RAYWHITE":[245,245,245,255]}},"small":{"constants":"","invariants":[],"init":"Init","next":"Next","view":"","constraints":[]},"pointer":true,"touch":[]}</script>
+<script type="module" src="../../play.js"></script>
+</body>
+</html>

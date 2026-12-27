@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Temporal Game Studio</title>
+<meta name="description" content="Everything a spec can use, besides what TLA+ has. The names are raylib's, with its arguments in its order. TLA+ has integers only, so where raylib has a float, lengths are whole pixels, angles are whole degrees, and scale, zoom, roundness and amount are in percent.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/reference/">
+<meta property="og:title" content="Reference · Temporal Game Studio">
+<meta property="og:description" content="Everything a spec can use, besides what TLA+ has. The names are raylib's, with its arguments in its order. TLA+ has integers only, so where raylib has a float, lengths are whole pixels, angles are whole degrees, and scale, zoom, roundness and amount are in percent.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/" aria-current=page>Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="reference">Reference</h1>
+<p>Everything a spec can use, besides what TLA+ has. The names are <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">raylib's</a>, with its arguments in its order. TLA+ has integers only, so where raylib has a float, lengths are whole pixels, angles are whole degrees, and scale, zoom, roundness and amount are in percent.</p>
+<p>The pictures are drawn by the code beside them, and what is after <code>\*</code> is checked, each time the tests run.</p>
+<ul><li><a href="#input">Input</a>: <a href="#keysdown">KeysDown</a>, <a href="#keyspressed">KeysPressed</a>, <a href="#oneatatime">OneAtATime</a>, <a href="#mouseposition">MousePosition</a></li><li><a href="#structures-and-colours">Structures and colours</a>: <a href="#vector2">Vector2</a>, <a href="#rectangle">Rectangle</a>, <a href="#camera2d">Camera2D</a></li><li><a href="#drawing">Drawing</a>: <a href="#clearbackground">ClearBackground</a>, <a href="#drawpixel">DrawPixel</a>, <a href="#drawline">DrawLine</a>, <a href="#drawlineex">DrawLineEx</a>, <a href="#drawlinebezier">DrawLineBezier</a>, <a href="#drawcircle">DrawCircle</a>, <a href="#drawcirclev">DrawCircleV</a>, <a href="#drawcirclesector">DrawCircleSector</a>, <a href="#drawcirclegradient">DrawCircleGradient</a>, <a href="#drawcirclelines">DrawCircleLines</a>, <a href="#drawellipse">DrawEllipse</a>, <a href="#drawellipselines">DrawEllipseLines</a>, <a href="#drawring">DrawRing</a>, <a href="#drawringlines">DrawRingLines</a>, <a href="#drawrectangle">DrawRectangle</a>, <a href="#drawrectanglev">DrawRectangleV</a>, <a href="#drawrectanglerec">DrawRectangleRec</a>, <a href="#drawrectanglepro">DrawRectanglePro</a>, <a href="#drawrectanglegradientv">DrawRectangleGradientV</a>, <a href="#drawrectanglegradienth">DrawRectangleGradientH</a>, <a href="#drawrectanglelines">DrawRectangleLines</a>, <a href="#drawrectanglelinesex">DrawRectangleLinesEx</a>, <a href="#drawrectanglerounded">DrawRectangleRounded</a>, <a href="#drawrectangleroundedlines">DrawRectangleRoundedLines</a>, <a href="#drawtriangle">DrawTriangle</a>, <a href="#drawtrianglelines">DrawTriangleLines</a>, <a href="#drawpoly">DrawPoly</a>, <a href="#drawpolylines">DrawPolyLines</a>, <a href="#drawpolylinesex">DrawPolyLinesEx</a>, <a href="#drawtext">DrawText</a>, <a href="#drawfps">DrawFPS</a>, <a href="#drawtextcentered">DrawTextCentered</a>, <a href="#drawtexture">DrawTexture</a>, <a href="#drawtexturev">DrawTextureV</a>, <a href="#drawtextureex">DrawTextureEx</a>, <a href="#drawtexturerec">DrawTextureRec</a>, <a href="#drawtexturepro">DrawTexturePro</a>, <a href="#drawpixels">DrawPixels</a>, <a href="#mode2d">Mode2D</a>, <a href="#scissormode">ScissorMode</a></li><li><a href="#drawing-in-space">Drawing in space</a>: <a href="#vector3">Vector3</a>, <a href="#vector3add">Vector3Add</a>, <a href="#camera_perspective">CAMERA_PERSPECTIVE</a>, <a href="#camera_orthographic">CAMERA_ORTHOGRAPHIC</a>, <a href="#camera3d">Camera3D</a>, <a href="#mode3d">Mode3D</a>, <a href="#smoothmode3d">SmoothMode3D</a>, <a href="#turn3d">Turn3D</a>, <a href="#drawline3d">DrawLine3D</a>, <a href="#drawtriangle3d">DrawTriangle3D</a>, <a href="#drawplane">DrawPlane</a>, <a href="#drawcube">DrawCube</a>, <a href="#drawcubev">DrawCubeV</a>, <a href="#drawcubewires">DrawCubeWires</a>, <a href="#drawcubewiresv">DrawCubeWiresV</a>, <a href="#drawsphere">DrawSphere</a>, <a href="#drawcylinder">DrawCylinder</a>, <a href="#drawgrid">DrawGrid</a>, <a href="#drawbillboard">DrawBillboard</a>, <a href="#drawmodel">DrawModel</a>, <a href="#drawmodelex">DrawModelEx</a></li><li><a href="#sound">Sound</a>: <a href="#playsound">PlaySound</a>, <a href="#playtone">PlayTone</a>, <a href="#setsoundvolume">SetSoundVolume</a>, <a href="#setsoundpitch">SetSoundPitch</a>, <a href="#setsoundpan">SetSoundPan</a>, <a href="#playtoneex">PlayToneEx</a></li><li><a href="#music">Music</a>: <a href="#playmusicstream">PlayMusicStream</a>, <a href="#setmusicvolume">SetMusicVolume</a>, <a href="#playtune">PlayTune</a>, <a href="#midinote">MidiNote</a></li><li><a href="#effects-and-animation">Effects and animation</a>: <a href="#smooth">Smooth</a>, <a href="#animation">Animation</a>, <a href="#sheetrec">SheetRec</a>, <a href="#burst">Burst</a>, <a href="#shake">Shake</a>, <a href="#flash">Flash</a></li><li><a href="#numbers-and-vectors">Numbers and vectors</a>: <a href="#min">Min</a>, <a href="#max">Max</a>, <a href="#abs">Abs</a>, <a href="#sign">Sign</a>, <a href="#clamp">Clamp</a>, <a href="#wrap">Wrap</a>, <a href="#lerp">Lerp</a>, <a href="#range">Range</a>, <a href="#vector2add">Vector2Add</a>, <a href="#vector2subtract">Vector2Subtract</a>, <a href="#vector2scale">Vector2Scale</a></li><li><a href="#collisions">Collisions</a>: <a href="#checkcollisionrecs">CheckCollisionRecs</a>, <a href="#checkcollisionpointrec">CheckCollisionPointRec</a>, <a href="#checkcollisionpointcircle">CheckCollisionPointCircle</a>, <a href="#checkcollisioncircles">CheckCollisionCircles</a>, <a href="#checkcollisioncirclerec">CheckCollisionCircleRec</a>, <a href="#getcollisionrec">GetCollisionRec</a></li><li><a href="#cells-and-levels">Cells and levels</a> (Grid): <a href="#cells">Cells</a>, <a href="#cellswith">CellsWith</a>, <a href="#toward">Toward</a>, <a href="#beside">Beside</a>, <a href="#around">Around</a>, <a href="#steps">Steps</a>, <a href="#reachable">Reachable</a></li><li><a href="#between-cells-and-pixels">Between cells and pixels</a> (Grid): <a href="#cellrec">CellRec</a>, <a href="#cellat">CellAt</a>, <a href="#cellsunder">CellsUnder</a>, <a href="#drawtiles">DrawTiles</a></li><li><a href="#moving-among-solids">Moving among solids</a> (Physics): <a href="#movex">MoveX</a>, <a href="#movey">MoveY</a>, <a href="#move">Move</a>, <a href="#overlaps">Overlaps</a>, <a href="#onfloor">OnFloor</a></li><li><a href="#feel-in-whole-numbers">Feel in whole numbers</a> (Kit): <a href="#axis">Axis</a>, <a href="#one">One</a>, <a href="#approach">Approach</a>, <a href="#sin">Sin</a>, <a href="#cos">Cos</a>, <a href="#polar">Polar</a>, <a href="#sqrt">Sqrt</a>, <a href="#distance">Distance</a>, <a href="#stepto">StepTo</a>, <a href="#easeout">EaseOut</a>, <a href="#easein">EaseIn</a>, <a href="#easeboth">EaseBoth</a>, <a href="#easeback">EaseBack</a>, <a href="#scatter">Scatter</a></li><li><a href="#pictures-to-begin-with">Pictures to begin with</a> (Kit): <a href="#paint">Paint</a>, <a href="#things">Things</a>, <a href="#drawthing">DrawThing</a>, <a href="#drawshape">DrawShape</a>, <a href="#drawhero">DrawHero</a>, <a href="#drawheroshape">DrawHeroShape</a>, <a href="#man">Man</a>, <a href="#drawman">DrawMan</a></li><li><a href="#scenery-and-gauges">Scenery and gauges</a> (Kit): <a href="#meadow">Meadow</a>, <a href="#night">Night</a>, <a href="#room">Room</a>, <a href="#field">Field</a>, <a href="#space">Space</a>, <a href="#drawsolids">DrawSolids</a>, <a href="#drawbar">DrawBar</a>, <a href="#drawhearts">DrawHearts</a>, <a href="#say">Say</a></li></ul>
+<h2 id="input">Input</h2>
+<p>raylib asks "is this key down?"; a spec asks which player it has:</p>
+<pre class="listing tla" tabindex="0">Next == \E down \in KeysDown({"left", "right"}) : Tick(down)</pre>
+<p>To a model checker that means "any player": it tries every combination of keys on every tick. When you play, the runtime makes each of these sets a singleton holding what the player is actually doing.</p>
+<h3 id="keysdown">KeysDown</h3>
+<pre class="listing tla" tabindex="0">KeysDown(keys)</pre>
+<p>IsKeyDown: which of these keys are held now.</p>
+<pre class="listing tla" tabindex="0">KeysDown({"up", "down"})   \* {{}, {"up"}, {"down"}, {"up", "down"}}</pre>
+<h3 id="keyspressed">KeysPressed</h3>
+<pre class="listing tla" tabindex="0">KeysPressed(keys)</pre>
+<p>IsKeyPressed: which of them went down since the last tick.</p>
+<pre class="listing tla" tabindex="0">KeysPressed({"space"})   \* {{}, {"space"}}</pre>
+<h3 id="oneatatime">OneAtATime</h3>
+<pre class="listing tla" tabindex="0">OneAtATime(keys)</pre>
+<p>A player who never presses two at once; quicker for a checker to search.</p>
+<pre class="listing tla" tabindex="0">OneAtATime({"up", "down"})   \* {{}, {"up"}, {"down"}}</pre>
+<h3 id="mouseposition">MousePosition</h3>
+<pre class="listing tla" tabindex="0">MousePosition(width, height)</pre>
+<p>GetMousePosition: where the mouse is in a window of this size, as &lt;&lt;x, y&gt;&gt;.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt;639, 479&gt;&gt; \in MousePosition(640, 480)</pre>
+<h2 id="structures-and-colours">Structures and colours</h2>
+<p>raylib's structures and colours. A colour may also be &lt;&lt;r, g, b&gt;&gt; or &lt;&lt;r, g, b, a&gt;&gt;, each from 0 to 255.</p>
+<div class="scroll"><table><tbody><tr><td><code>LIGHTGRAY</code> #C8C8C8</td><td><code>GRAY</code> #828282</td><td><code>DARKGRAY</code> #505050</td><td><code>YELLOW</code> #FDF900</td><td><code>GOLD</code> #FFCB00</td></tr><tr><td><code>ORANGE</code> #FFA100</td><td><code>PINK</code> #FF6DC2</td><td><code>RED</code> #E62937</td><td><code>MAROON</code> #BE2137</td><td><code>GREEN</code> #00E430</td></tr><tr><td><code>LIME</code> #009E2F</td><td><code>DARKGREEN</code> #00752C</td><td><code>SKYBLUE</code> #66BFFF</td><td><code>BLUE</code> #0079F1</td><td><code>DARKBLUE</code> #0052AC</td></tr><tr><td><code>PURPLE</code> #C87AFF</td><td><code>VIOLET</code> #873CBE</td><td><code>DARKPURPLE</code> #701F7E</td><td><code>BEIGE</code> #D3B083</td><td><code>BROWN</code> #7F6A4F</td></tr><tr><td><code>DARKBROWN</code> #4C3F2F</td><td><code>WHITE</code> #FFFFFF</td><td><code>BLACK</code> #000000</td><td><code>BLANK</code> (clear)</td><td><code>MAGENTA</code> #FF00FF</td></tr><tr><td><code>RAYWHITE</code> #F5F5F5</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<h3 id="vector2">Vector2</h3>
+<pre class="listing tla" tabindex="0">Vector2(x, y)</pre>
+<p>A point, or a distance.</p>
+<pre class="listing tla" tabindex="0">Vector2(3, 4)   \* &lt;&lt;3, 4&gt;&gt;</pre>
+<h3 id="rectangle">Rectangle</h3>
+<pre class="listing tla" tabindex="0">Rectangle(x, y, width, height)</pre>
+<p>By its top left corner and its size.</p>
+<pre class="listing tla" tabindex="0">Rectangle(1, 2, 30, 40)   \* [x |-&gt; 1, y |-&gt; 2, width |-&gt; 30, height |-&gt; 40]</pre>
+<h3 id="camera2d">Camera2D</h3>
+<pre class="listing tla" tabindex="0">Camera2D(offset, target, rotation, zoom)</pre>
+<p>For Mode2D: the point <code>target</code> of the world is shown at the point <code>offset</code> of the window.</p>
+<h2 id="drawing">Drawing</h2>
+<p>Define Draw as a frame, which is one of</p>
+<ul><li>a command, as below</li><li>a sequence of frames, drawn in order</li><li>a set of frames, drawn in no particular order</li></ul>
+<p>A texture is the name of a picture's file, beside the spec. The text of DrawText may be any value: DrawText(&lt;&lt;"score", n&gt;&gt;, ...) is score 7. What raylib puts between a Begin and an End is here a frame within a frame.</p>
+<h3 id="clearbackground">ClearBackground</h3>
+<pre class="listing tla" tabindex="0">ClearBackground(color)</pre>
+<p>Fill the window. Every frame begins with this.</p>
+<pre class="listing tla" tabindex="0">ClearBackground(SKYBLUE)</pre>
+<p><img src="../api/ClearBackground.png" alt="ClearBackground" loading="lazy"></p>
+<h3 id="drawpixel">DrawPixel</h3>
+<pre class="listing tla" tabindex="0">DrawPixel(posX, posY, color)</pre>
+<p>One pixel.</p>
+<pre class="listing tla" tabindex="0">{DrawPixel(10 + x * 6, 10 + y * 6, DARKBLUE) : x \in 0..30, y \in 0..13}</pre>
+<p><img src="../api/DrawPixel.png" alt="DrawPixel" loading="lazy"></p>
+<h3 id="drawline">DrawLine</h3>
+<pre class="listing tla" tabindex="0">DrawLine(startPosX, startPosY, endPosX, endPosY, color)</pre>
+<p>A line, one pixel thick.</p>
+<pre class="listing tla" tabindex="0">{DrawLine(20, 50, 180, 10 + 20 * i, DARKBLUE) : i \in 0..4}</pre>
+<p><img src="../api/DrawLine.png" alt="DrawLine" loading="lazy"></p>
+<h3 id="drawlineex">DrawLineEx</h3>
+<pre class="listing tla" tabindex="0">DrawLineEx(startPos, endPos, thick, color)</pre>
+<p>A line, <code>thick</code> pixels thick.</p>
+<pre class="listing tla" tabindex="0">DrawLineEx(&lt;&lt;20, 80&gt;&gt;, &lt;&lt;180, 20&gt;&gt;, 9, BLUE)</pre>
+<p><img src="../api/DrawLineEx.png" alt="DrawLineEx" loading="lazy"></p>
+<h3 id="drawlinebezier">DrawLineBezier</h3>
+<pre class="listing tla" tabindex="0">DrawLineBezier(startPos, endPos, thick, color)</pre>
+<p>A line that eases out of one point and into the other.</p>
+<pre class="listing tla" tabindex="0">DrawLineBezier(&lt;&lt;20, 80&gt;&gt;, &lt;&lt;180, 20&gt;&gt;, 5, BLUE)</pre>
+<p><img src="../api/DrawLineBezier.png" alt="DrawLineBezier" loading="lazy"></p>
+<h3 id="drawcircle">DrawCircle</h3>
+<pre class="listing tla" tabindex="0">DrawCircle(centerX, centerY, radius, color)</pre>
+<p>A filled circle.</p>
+<pre class="listing tla" tabindex="0">DrawCircle(100, 50, 38, RED)</pre>
+<p><img src="../api/DrawCircle.png" alt="DrawCircle" loading="lazy"></p>
+<h3 id="drawcirclev">DrawCircleV</h3>
+<pre class="listing tla" tabindex="0">DrawCircleV(center, radius, color)</pre>
+<p>The same, with the centre as a point.</p>
+<pre class="listing tla" tabindex="0">DrawCircleV(&lt;&lt;100, 50&gt;&gt;, 38, MAROON)</pre>
+<p><img src="../api/DrawCircleV.png" alt="DrawCircleV" loading="lazy"></p>
+<h3 id="drawcirclesector">DrawCircleSector</h3>
+<pre class="listing tla" tabindex="0">DrawCircleSector(center, radius, startAngle, endAngle, segments, color)</pre>
+<p>A slice of a circle. Angles go clockwise from three o'clock.</p>
+<pre class="listing tla" tabindex="0">DrawCircleSector(&lt;&lt;100, 50&gt;&gt;, 42, 30, 330, 24, GOLD)</pre>
+<p><img src="../api/DrawCircleSector.png" alt="DrawCircleSector" loading="lazy"></p>
+<h3 id="drawcirclegradient">DrawCircleGradient</h3>
+<pre class="listing tla" tabindex="0">DrawCircleGradient(centerX, centerY, radius, inner, outer)</pre>
+<p>A circle that goes from one colour at its centre to another at its edge.</p>
+<pre class="listing tla" tabindex="0">DrawCircleGradient(100, 50, 42, YELLOW, ORANGE)</pre>
+<p><img src="../api/DrawCircleGradient.png" alt="DrawCircleGradient" loading="lazy"></p>
+<h3 id="drawcirclelines">DrawCircleLines</h3>
+<pre class="listing tla" tabindex="0">DrawCircleLines(centerX, centerY, radius, color)</pre>
+<p>The outline of a circle.</p>
+<pre class="listing tla" tabindex="0">DrawCircleLines(100, 50, 38, RED)</pre>
+<p><img src="../api/DrawCircleLines.png" alt="DrawCircleLines" loading="lazy"></p>
+<h3 id="drawellipse">DrawEllipse</h3>
+<pre class="listing tla" tabindex="0">DrawEllipse(centerX, centerY, radiusH, radiusV, color)</pre>
+<p>A filled ellipse, by its half width and half height.</p>
+<pre class="listing tla" tabindex="0">DrawEllipse(100, 50, 70, 32, VIOLET)</pre>
+<p><img src="../api/DrawEllipse.png" alt="DrawEllipse" loading="lazy"></p>
+<h3 id="drawellipselines">DrawEllipseLines</h3>
+<pre class="listing tla" tabindex="0">DrawEllipseLines(centerX, centerY, radiusH, radiusV, color)</pre>
+<p>The outline of an ellipse.</p>
+<pre class="listing tla" tabindex="0">DrawEllipseLines(100, 50, 70, 32, DARKPURPLE)</pre>
+<p><img src="../api/DrawEllipseLines.png" alt="DrawEllipseLines" loading="lazy"></p>
+<h3 id="drawring">DrawRing</h3>
+<pre class="listing tla" tabindex="0">DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)</pre>
+<p>A ring, or a part of one: good for a gauge.</p>
+<pre class="listing tla" tabindex="0">DrawRing(&lt;&lt;100, 50&gt;&gt;, 26, 40, -90, 150, 32, LIME)</pre>
+<p><img src="../api/DrawRing.png" alt="DrawRing" loading="lazy"></p>
+<h3 id="drawringlines">DrawRingLines</h3>
+<pre class="listing tla" tabindex="0">DrawRingLines(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)</pre>
+<p>The outline of a ring.</p>
+<pre class="listing tla" tabindex="0">DrawRingLines(&lt;&lt;100, 50&gt;&gt;, 26, 40, -90, 150, 32, DARKGREEN)</pre>
+<p><img src="../api/DrawRingLines.png" alt="DrawRingLines" loading="lazy"></p>
+<h3 id="drawrectangle">DrawRectangle</h3>
+<pre class="listing tla" tabindex="0">DrawRectangle(posX, posY, width, height, color)</pre>
+<p>A filled rectangle.</p>
+<pre class="listing tla" tabindex="0">DrawRectangle(40, 20, 120, 60, MAROON)</pre>
+<p><img src="../api/DrawRectangle.png" alt="DrawRectangle" loading="lazy"></p>
+<h3 id="drawrectanglev">DrawRectangleV</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleV(position, size, color)</pre>
+<p>The same, with the position and the size as points.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleV(&lt;&lt;40, 20&gt;&gt;, &lt;&lt;120, 60&gt;&gt;, BROWN)</pre>
+<p><img src="../api/DrawRectangleV.png" alt="DrawRectangleV" loading="lazy"></p>
+<h3 id="drawrectanglerec">DrawRectangleRec</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleRec(rec, color)</pre>
+<p>The same, from a Rectangle.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleRec(Rectangle(40, 20, 120, 60), BEIGE)</pre>
+<p><img src="../api/DrawRectangleRec.png" alt="DrawRectangleRec" loading="lazy"></p>
+<h3 id="drawrectanglepro">DrawRectanglePro</h3>
+<pre class="listing tla" tabindex="0">DrawRectanglePro(rec, origin, rotation, color)</pre>
+<p>A rectangle turned about <code>origin</code>, a point within it, which is put at the place of rec.</p>
+<pre class="listing tla" tabindex="0">DrawRectanglePro(Rectangle(100, 50, 110, 40), &lt;&lt;55, 20&gt;&gt;, 20, ORANGE)</pre>
+<p><img src="../api/DrawRectanglePro.png" alt="DrawRectanglePro" loading="lazy"></p>
+<h3 id="drawrectanglegradientv">DrawRectangleGradientV</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleGradientV(posX, posY, width, height, top, bottom)</pre>
+<p>From one colour at the top to another at the bottom.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleGradientV(40, 15, 120, 70, SKYBLUE, DARKBLUE)</pre>
+<p><img src="../api/DrawRectangleGradientV.png" alt="DrawRectangleGradientV" loading="lazy"></p>
+<h3 id="drawrectanglegradienth">DrawRectangleGradientH</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleGradientH(posX, posY, width, height, left, right)</pre>
+<p>From one colour at the left to another at the right.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleGradientH(40, 15, 120, 70, GOLD, RED)</pre>
+<p><img src="../api/DrawRectangleGradientH.png" alt="DrawRectangleGradientH" loading="lazy"></p>
+<h3 id="drawrectanglelines">DrawRectangleLines</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleLines(posX, posY, width, height, color)</pre>
+<p>The outline of a rectangle.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleLines(40, 20, 120, 60, MAROON)</pre>
+<p><img src="../api/DrawRectangleLines.png" alt="DrawRectangleLines" loading="lazy"></p>
+<h3 id="drawrectanglelinesex">DrawRectangleLinesEx</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleLinesEx(rec, lineThick, color)</pre>
+<p>An outline <code>lineThick</code> pixels thick, inside the rectangle.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleLinesEx(Rectangle(40, 20, 120, 60), 8, MAROON)</pre>
+<p><img src="../api/DrawRectangleLinesEx.png" alt="DrawRectangleLinesEx" loading="lazy"></p>
+<h3 id="drawrectanglerounded">DrawRectangleRounded</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleRounded(rec, roundness, segments, color)</pre>
+<p>With round corners: roundness 100 makes a pill. 8 segments are plenty.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleRounded(Rectangle(40, 20, 120, 60), 50, 8, GOLD)</pre>
+<p><img src="../api/DrawRectangleRounded.png" alt="DrawRectangleRounded" loading="lazy"></p>
+<h3 id="drawrectangleroundedlines">DrawRectangleRoundedLines</h3>
+<pre class="listing tla" tabindex="0">DrawRectangleRoundedLines(rec, roundness, segments, color)</pre>
+<p>The outline of the same.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleRoundedLines(Rectangle(40, 20, 120, 60), 50, 8, BROWN)</pre>
+<p><img src="../api/DrawRectangleRoundedLines.png" alt="DrawRectangleRoundedLines" loading="lazy"></p>
+<h3 id="drawtriangle">DrawTriangle</h3>
+<pre class="listing tla" tabindex="0">DrawTriangle(v1, v2, v3, color)</pre>
+<p>A filled triangle. Here its corners may be in any order.</p>
+<pre class="listing tla" tabindex="0">DrawTriangle(&lt;&lt;100, 12&gt;&gt;, &lt;&lt;50, 88&gt;&gt;, &lt;&lt;150, 88&gt;&gt;, GREEN)</pre>
+<p><img src="../api/DrawTriangle.png" alt="DrawTriangle" loading="lazy"></p>
+<h3 id="drawtrianglelines">DrawTriangleLines</h3>
+<pre class="listing tla" tabindex="0">DrawTriangleLines(v1, v2, v3, color)</pre>
+<p>The outline of a triangle.</p>
+<pre class="listing tla" tabindex="0">DrawTriangleLines(&lt;&lt;100, 12&gt;&gt;, &lt;&lt;50, 88&gt;&gt;, &lt;&lt;150, 88&gt;&gt;, DARKGREEN)</pre>
+<p><img src="../api/DrawTriangleLines.png" alt="DrawTriangleLines" loading="lazy"></p>
+<h3 id="drawpoly">DrawPoly</h3>
+<pre class="listing tla" tabindex="0">DrawPoly(center, sides, radius, rotation, color)</pre>
+<p>A regular polygon, such as a hexagon.</p>
+<pre class="listing tla" tabindex="0">DrawPoly(&lt;&lt;100, 50&gt;&gt;, 6, 42, 0, PURPLE)</pre>
+<p><img src="../api/DrawPoly.png" alt="DrawPoly" loading="lazy"></p>
+<h3 id="drawpolylines">DrawPolyLines</h3>
+<pre class="listing tla" tabindex="0">DrawPolyLines(center, sides, radius, rotation, color)</pre>
+<p>The outline of a regular polygon.</p>
+<pre class="listing tla" tabindex="0">DrawPolyLines(&lt;&lt;100, 50&gt;&gt;, 6, 42, 0, DARKPURPLE)</pre>
+<p><img src="../api/DrawPolyLines.png" alt="DrawPolyLines" loading="lazy"></p>
+<h3 id="drawpolylinesex">DrawPolyLinesEx</h3>
+<pre class="listing tla" tabindex="0">DrawPolyLinesEx(center, sides, radius, rotation, lineThick, color)</pre>
+<p>The same, <code>lineThick</code> pixels thick.</p>
+<pre class="listing tla" tabindex="0">DrawPolyLinesEx(&lt;&lt;100, 50&gt;&gt;, 6, 42, 0, 6, DARKPURPLE)</pre>
+<p><img src="../api/DrawPolyLinesEx.png" alt="DrawPolyLinesEx" loading="lazy"></p>
+<h3 id="drawtext">DrawText</h3>
+<pre class="listing tla" tabindex="0">DrawText(text, posX, posY, fontSize, color)</pre>
+<p>Text, by its top left corner. raylib's font is at its best in sizes of 10, 20, 30...</p>
+<pre class="listing tla" tabindex="0">DrawText("score 120", 45, 40, 20, DARKGRAY)</pre>
+<p><img src="../api/DrawText.png" alt="DrawText" loading="lazy"></p>
+<h3 id="drawfps">DrawFPS</h3>
+<pre class="listing tla" tabindex="0">DrawFPS(posX, posY)</pre>
+<p>How many frames a second are being drawn.</p>
+<h3 id="drawtextcentered">DrawTextCentered</h3>
+<pre class="listing tla" tabindex="0">DrawTextCentered(text, centerX, posY, fontSize, color)</pre>
+<p>Text with its middle at centerX. Not of raylib: a spec cannot measure text.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt; DrawLine(100, 0, 100, 100, PINK), DrawTextCentered("game over", 100, 40, 20, DARKGRAY) &gt;&gt;</pre>
+<p><img src="../api/DrawTextCentered.png" alt="DrawTextCentered" loading="lazy"></p>
+<h3 id="drawtexture">DrawTexture</h3>
+<pre class="listing tla" tabindex="0">DrawTexture(texture, posX, posY, tint)</pre>
+<p>A picture, by its top left corner. A tint of WHITE leaves it as it is.</p>
+<pre class="listing tla" tabindex="0">DrawTexture("slime.png", 68, 42, WHITE)</pre>
+<p><img src="../api/DrawTexture.png" alt="DrawTexture" loading="lazy"></p>
+<h3 id="drawtexturev">DrawTextureV</h3>
+<pre class="listing tla" tabindex="0">DrawTextureV(texture, position, tint)</pre>
+<p>The same, with the position as a point.</p>
+<pre class="listing tla" tabindex="0">DrawTextureV("slime.png", &lt;&lt;68, 42&gt;&gt;, SKYBLUE)</pre>
+<p><img src="../api/DrawTextureV.png" alt="DrawTextureV" loading="lazy"></p>
+<h3 id="drawtextureex">DrawTextureEx</h3>
+<pre class="listing tla" tabindex="0">DrawTextureEx(texture, position, rotation, scale, tint)</pre>
+<p>A picture turned about its corner, and larger or smaller.</p>
+<pre class="listing tla" tabindex="0">DrawTextureEx("slime.png", &lt;&lt;30, 20&gt;&gt;, 8, 220, WHITE)</pre>
+<p><img src="../api/DrawTextureEx.png" alt="DrawTextureEx" loading="lazy"></p>
+<h3 id="drawtexturerec">DrawTextureRec</h3>
+<pre class="listing tla" tabindex="0">DrawTextureRec(texture, source, position, tint)</pre>
+<p>The part <code>source</code> of a picture: see SheetRec. A negative width shows it mirrored.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt; DrawTextureRec("slime.png", SheetRec(1, 4, 16, 16), &lt;&lt;70, 42&gt;&gt;, WHITE),
+   DrawTextureRec("slime.png", Rectangle(16, 0, -16, 16), &lt;&lt;110, 42&gt;&gt;, WHITE) &gt;&gt;</pre>
+<p><img src="../api/DrawTextureRec.png" alt="DrawTextureRec" loading="lazy"></p>
+<h3 id="drawtexturepro">DrawTexturePro</h3>
+<pre class="listing tla" tabindex="0">DrawTexturePro(texture, source, dest, origin, rotation, tint)</pre>
+<p>The part <code>source</code> of a picture, made to fill <code>dest</code>, and turned about <code>origin</code>.</p>
+<pre class="listing tla" tabindex="0">DrawTexturePro("slime.png", SheetRec(3, 4, 16, 16), Rectangle(100, 50, 80, 80), &lt;&lt;40, 40&gt;&gt;, -15, WHITE)</pre>
+<p><img src="../api/DrawTexturePro.png" alt="DrawTexturePro" loading="lazy"></p>
+<h3 id="drawpixels">DrawPixels</h3>
+<pre class="listing tla" tabindex="0">DrawPixels(rows, posX, posY, scale, colors)</pre>
+<p>A picture that is written in the spec, a string for each row. <code>colors</code> says the colour of each letter, and what has none is see-through. Each dot is <code>scale</code> pixels wide; with a scale below 0 it is mirrored. Not of raylib.</p>
+<pre class="listing tla" tabindex="0">LET Bug == &lt;&lt; "..k...k..", "...kkk...", "..ggggg..", ".gwkgwkg.", ".ggggggg.", "..ggggg..", ".k.k.k.k." &gt;&gt;
+    Hue == [g |-&gt; LIME, k |-&gt; DARKGREEN, w |-&gt; WHITE]
+IN  &lt;&lt; DrawPixels(Bug, 20, 22, 8, Hue), DrawPixels(Bug, 120, 36, -4, [Hue EXCEPT !.g = ORANGE]) &gt;&gt;</pre>
+<p><img src="../api/DrawPixels.png" alt="DrawPixels" loading="lazy"></p>
+<h3 id="mode2d">Mode2D</h3>
+<pre class="listing tla" tabindex="0">Mode2D(camera, frame)</pre>
+<p>BeginMode2D: a frame seen by a camera.</p>
+<pre class="listing tla" tabindex="0">Mode2D(Camera2D(&lt;&lt;100, 50&gt;&gt;, &lt;&lt;20, 10&gt;&gt;, 15, 300),
+       &lt;&lt; DrawRectangle(0, 0, 40, 20, LIME), DrawText("near", 9, 6, 10, WHITE) &gt;&gt;)</pre>
+<p><img src="../api/Mode2D.png" alt="Mode2D" loading="lazy"></p>
+<h3 id="scissormode">ScissorMode</h3>
+<pre class="listing tla" tabindex="0">ScissorMode(x, y, width, height, frame)</pre>
+<p>BeginScissorMode: only what is inside this rectangle of a frame.</p>
+<pre class="listing tla" tabindex="0">ScissorMode(30, 25, 140, 50, DrawCircle(100, 50, 60, RED))</pre>
+<p><img src="../api/ScissorMode.png" alt="ScissorMode" loading="lazy"></p>
+<h2 id="drawing-in-space">Drawing in space</h2>
+<p>In space. x goes right, y goes up, and z comes towards you. TLA+ has whole numbers only, so here lengths are in hundredths: 100 is raylib's 1.</p>
+<p>Solids are shaded, with the light from above and a little to the right, so that their sides can be told apart.</p>
+<h3 id="vector3">Vector3</h3>
+<pre class="listing tla" tabindex="0">Vector3(x, y, z)</pre>
+<p>A point in space, or a size.</p>
+<pre class="listing tla" tabindex="0">Vector3(1, 2, 3)   \* &lt;&lt;1, 2, 3&gt;&gt;</pre>
+<h3 id="vector3add">Vector3Add</h3>
+<pre class="listing tla" tabindex="0">Vector3Add(v1, v2)</pre>
+<p>The first plus the second.</p>
+<pre class="listing tla" tabindex="0">Vector3Add(&lt;&lt;1, 2, 3&gt;&gt;, &lt;&lt;10, 20, 30&gt;&gt;)   \* &lt;&lt;11, 22, 33&gt;&gt;</pre>
+<h3 id="camera_perspective">CAMERA_PERSPECTIVE</h3>
+<pre class="listing tla" tabindex="0">CAMERA_PERSPECTIVE</pre>
+<p>Things look smaller as they are further away.</p>
+<pre class="listing tla" tabindex="0">CAMERA_PERSPECTIVE   \* 0</pre>
+<h3 id="camera_orthographic">CAMERA_ORTHOGRAPHIC</h3>
+<pre class="listing tla" tabindex="0">CAMERA_ORTHOGRAPHIC</pre>
+<p>Things look as large wherever they are; fovy is then the height of what is seen.</p>
+<pre class="listing tla" tabindex="0">CAMERA_ORTHOGRAPHIC   \* 1</pre>
+<h3 id="camera3d">Camera3D</h3>
+<pre class="listing tla" tabindex="0">Camera3D(position, target, up, fovy, projection)</pre>
+<p>An eye at <code>position</code> that looks at <code>target</code>. fovy is how much it sees from top to bottom, in degrees: 45 is usual.</p>
+<h3 id="mode3d">Mode3D</h3>
+<pre class="listing tla" tabindex="0">Mode3D(camera, frame)</pre>
+<p>BeginMode3D: a frame in space, seen by a camera.</p>
+<pre class="listing tla" tabindex="0">Mode3D(Camera3D(&lt;&lt;300, 260, 400&gt;&gt;, &lt;&lt;0, 40, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 40, CAMERA_PERSPECTIVE),
+       &lt;&lt; DrawGrid(6, 100), DrawCube(&lt;&lt;-80, 50, 0&gt;&gt;, 100, 100, 100, RED), DrawSphere(&lt;&lt;80, 50, 0&gt;&gt;, 50, GOLD) &gt;&gt;)</pre>
+<p><img src="../api/Mode3D.png" alt="Mode3D" loading="lazy"></p>
+<h3 id="smoothmode3d">SmoothMode3D</h3>
+<pre class="listing tla" tabindex="0">SmoothMode3D(id, milliseconds, camera, frame)</pre>
+<p>The same, with a camera that glides to where it is to be. Only the camera glides, not the frame.</p>
+<pre class="listing tla" tabindex="0">SmoothMode3D("eye", 200, Camera3D(&lt;&lt;0, 500, 1&gt;&gt;, &lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 400, CAMERA_ORTHOGRAPHIC),
+             &lt;&lt; DrawGrid(6, 100), DrawCube(&lt;&lt;0, 50, 0&gt;&gt;, 100, 100, 100, RED) &gt;&gt;)</pre>
+<p><img src="../api/SmoothMode3D.png" alt="SmoothMode3D" loading="lazy"></p>
+<h3 id="turn3d">Turn3D</h3>
+<pre class="listing tla" tabindex="0">Turn3D(origin, axis, degrees, frame)</pre>
+<p>A frame turned about a line through <code>origin</code> that goes along <code>axis</code>. In a Smooth it rolls. Not of raylib.</p>
+<pre class="listing tla" tabindex="0">InSpace(Turn3D(&lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;0, 0, 1&gt;&gt;, 30, DrawCube(&lt;&lt;0, 60, 0&gt;&gt;, 80, 120, 80, ORANGE)))</pre>
+<p><img src="../api/Turn3D.png" alt="Turn3D" loading="lazy"></p>
+<h3 id="drawline3d">DrawLine3D</h3>
+<pre class="listing tla" tabindex="0">DrawLine3D(startPos, endPos, color)</pre>
+<p>A line.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawLine3D(&lt;&lt;-200, 0, 0&gt;&gt;, &lt;&lt;150, 150, 0&gt;&gt;, RED))</pre>
+<p><img src="../api/DrawLine3D.png" alt="DrawLine3D" loading="lazy"></p>
+<h3 id="drawtriangle3d">DrawTriangle3D</h3>
+<pre class="listing tla" tabindex="0">DrawTriangle3D(v1, v2, v3, color)</pre>
+<p>A triangle, which can be seen from both sides.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawTriangle3D(&lt;&lt;-100, 0, 0&gt;&gt;, &lt;&lt;100, 0, 0&gt;&gt;, &lt;&lt;0, 150, -50&gt;&gt;, VIOLET))</pre>
+<p><img src="../api/DrawTriangle3D.png" alt="DrawTriangle3D" loading="lazy"></p>
+<h3 id="drawplane">DrawPlane</h3>
+<pre class="listing tla" tabindex="0">DrawPlane(centerPos, size, color)</pre>
+<p>A piece of ground, by its middle. It can be seen from above.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawPlane(&lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;300, 200&gt;&gt;, LIME))</pre>
+<p><img src="../api/DrawPlane.png" alt="DrawPlane" loading="lazy"></p>
+<h3 id="drawcube">DrawCube</h3>
+<pre class="listing tla" tabindex="0">DrawCube(position, width, height, length, color)</pre>
+<p>A box, by its middle: width goes along x, height along y, and length along z.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawCube(&lt;&lt;0, 50, 0&gt;&gt;, 150, 100, 100, RED))</pre>
+<p><img src="../api/DrawCube.png" alt="DrawCube" loading="lazy"></p>
+<h3 id="drawcubev">DrawCubeV</h3>
+<pre class="listing tla" tabindex="0">DrawCubeV(position, size, color)</pre>
+<p>The same, with the size as a point.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawCubeV(&lt;&lt;0, 50, 0&gt;&gt;, &lt;&lt;100, 100, 150&gt;&gt;, BLUE))</pre>
+<p><img src="../api/DrawCubeV.png" alt="DrawCubeV" loading="lazy"></p>
+<h3 id="drawcubewires">DrawCubeWires</h3>
+<pre class="listing tla" tabindex="0">DrawCubeWires(position, width, height, length, color)</pre>
+<p>The edges of a box.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawCubeWires(&lt;&lt;0, 50, 0&gt;&gt;, 150, 100, 100, MAROON))</pre>
+<p><img src="../api/DrawCubeWires.png" alt="DrawCubeWires" loading="lazy"></p>
+<h3 id="drawcubewiresv">DrawCubeWiresV</h3>
+<pre class="listing tla" tabindex="0">DrawCubeWiresV(position, size, color)</pre>
+<p>The same, with the size as a point.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawCubeWiresV(&lt;&lt;0, 50, 0&gt;&gt;, &lt;&lt;100, 100, 150&gt;&gt;, DARKBLUE))</pre>
+<p><img src="../api/DrawCubeWiresV.png" alt="DrawCubeWiresV" loading="lazy"></p>
+<h3 id="drawsphere">DrawSphere</h3>
+<pre class="listing tla" tabindex="0">DrawSphere(centerPos, radius, color)</pre>
+<p>A ball.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawSphere(&lt;&lt;0, 70, 0&gt;&gt;, 70, GOLD))</pre>
+<p><img src="../api/DrawSphere.png" alt="DrawSphere" loading="lazy"></p>
+<h3 id="drawcylinder">DrawCylinder</h3>
+<pre class="listing tla" tabindex="0">DrawCylinder(position, radiusTop, radiusBottom, height, slices, color)</pre>
+<p>A cylinder that stands on <code>position</code>. With a radiusTop of 0 it is a cone, and with 4 slices a pyramid.</p>
+<pre class="listing tla" tabindex="0">InSpace(&lt;&lt; DrawCylinder(&lt;&lt;-90, 0, 0&gt;&gt;, 40, 40, 100, 16, SKYBLUE), DrawCylinder(&lt;&lt;80, 0, 0&gt;&gt;, 0, 60, 120, 16, PURPLE) &gt;&gt;)</pre>
+<p><img src="../api/DrawCylinder.png" alt="DrawCylinder" loading="lazy"></p>
+<h3 id="drawgrid">DrawGrid</h3>
+<pre class="listing tla" tabindex="0">DrawGrid(slices, spacing)</pre>
+<p>Lines on the ground, about the middle, to see where things are.</p>
+<pre class="listing tla" tabindex="0">Mode3D(Eye, DrawGrid(6, 100))</pre>
+<p><img src="../api/DrawGrid.png" alt="DrawGrid" loading="lazy"></p>
+<h3 id="drawbillboard">DrawBillboard</h3>
+<pre class="listing tla" tabindex="0">DrawBillboard(camera, texture, position, scale, tint)</pre>
+<p>A picture that stands in space, and always faces the camera.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawBillboard(Eye, "slime.png", &lt;&lt;0, 60, 0&gt;&gt;, 80, WHITE))</pre>
+<p><img src="../api/DrawBillboard.png" alt="DrawBillboard" loading="lazy"></p>
+<h3 id="drawmodel">DrawModel</h3>
+<pre class="listing tla" tabindex="0">DrawModel(model, position, scale, tint)</pre>
+<p>The name of a model's file, beside the spec: .glb, .gltf, .obj, .iqm, .vox or .m3d. Models are not shaded.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawModel("tree.obj", &lt;&lt;0, 0, 0&gt;&gt;, 100, GREEN))</pre>
+<p><img src="../api/DrawModel.png" alt="DrawModel" loading="lazy"></p>
+<h3 id="drawmodelex">DrawModelEx</h3>
+<pre class="listing tla" tabindex="0">DrawModelEx(model, position, rotationAxis, rotationAngle, scale, tint)</pre>
+<p>A model turned about an axis, and larger or smaller along each.</p>
+<pre class="listing tla" tabindex="0">InSpace(DrawModelEx("tree.obj", &lt;&lt;0, 0, 0&gt;&gt;, &lt;&lt;0, 1, 0&gt;&gt;, 45, &lt;&lt;100, 60, 100&gt;&gt;, LIME))</pre>
+<p><img src="../api/DrawModelEx.png" alt="DrawModelEx" loading="lazy"></p>
+<h2 id="sound">Sound</h2>
+<p>Define Sound as a frame of these. It is an action, so it can compare x with x'.</p>
+<h3 id="playsound">PlaySound</h3>
+<pre class="listing tla" tabindex="0">PlaySound(sound)</pre>
+<p>The name of a sound's file, beside the spec: .wav, .ogg or .mp3.</p>
+<h3 id="playtone">PlayTone</h3>
+<pre class="listing tla" tabindex="0">PlayTone(frequency, milliseconds)</pre>
+<p>A beep. Not of raylib.</p>
+<h3 id="setsoundvolume">SetSoundVolume</h3>
+<pre class="listing tla" tabindex="0">SetSoundVolume(sound, volume)</pre>
+<p>The volume of a sound from now on, in percent.</p>
+<h3 id="setsoundpitch">SetSoundPitch</h3>
+<pre class="listing tla" tabindex="0">SetSoundPitch(sound, pitch)</pre>
+<p>How high it sounds, and how fast it goes: 200 is an octave up, and half as long.</p>
+<h3 id="setsoundpan">SetSoundPan</h3>
+<pre class="listing tla" tabindex="0">SetSoundPan(sound, pan)</pre>
+<p>Where it comes from: 0 is one side, 50 the middle, 100 the other.</p>
+<h3 id="playtoneex">PlayToneEx</h3>
+<pre class="listing tla" tabindex="0">PlayToneEx(wave, frequency, endFrequency, milliseconds, volume)</pre>
+<p>A sound that slides from one frequency to another. The wave is "square", "sine", "triangle" or "noise". Not of raylib.</p>
+<h2 id="music">Music</h2>
+<p>Define Music as a frame of these, from the state: what is to be heard now. It goes on from tick to tick, round and round, and fades when it is no longer there.</p>
+<h3 id="playmusicstream">PlayMusicStream</h3>
+<pre class="listing tla" tabindex="0">PlayMusicStream(music)</pre>
+<p>The name of a file, beside the spec: .ogg, .mp3 or .wav.</p>
+<h3 id="setmusicvolume">SetMusicVolume</h3>
+<pre class="listing tla" tabindex="0">SetMusicVolume(music, volume)</pre>
+<p>Its volume, in percent.</p>
+<h3 id="playtune">PlayTune</h3>
+<pre class="listing tla" tabindex="0">PlayTune(notes, milliseconds, wave, volume)</pre>
+<p>A tune that needs no file: a sequence of frequencies, each so long; 0 is a rest. Not of raylib.</p>
+<h3 id="midinote">MidiNote</h3>
+<pre class="listing tla" tabindex="0">MidiNote(n)</pre>
+<p>The frequency of a note, as MIDI counts them: 60 is the middle C, 69 the A of 440, and 12 more are an octave.</p>
+<pre class="listing tla" tabindex="0">MidiNote(69)   \* 440
+MidiNote(60)   \* 261</pre>
+<h2 id="effects-and-animation">Effects and animation</h2>
+<p>What is seen, but is no part of the state, so that the checker never has to think of it. None of this is of raylib.</p>
+<p>Two more kinds of frame for Draw. Smooth glides from where the frame with the same id was drawn last to where it is now. Animation shows its frames one after another, for ever.</p>
+<p>Define Effects as a frame of these. Like Sound, it is an action.</p>
+<h3 id="smooth">Smooth</h3>
+<pre class="listing tla" tabindex="0">Smooth(id, milliseconds, frame)</pre>
+<p>The frame, gliding from where one with this id was drawn last.</p>
+<h3 id="animation">Animation</h3>
+<pre class="listing tla" tabindex="0">Animation(milliseconds, frames)</pre>
+<p>One frame after another, each for so long, for ever.</p>
+<h3 id="sheetrec">SheetRec</h3>
+<pre class="listing tla" tabindex="0">SheetRec(index, columns, width, height)</pre>
+<p>The picture at an index, from 0, of a sheet of so many columns, for DrawTextureRec.</p>
+<pre class="listing tla" tabindex="0">SheetRec(5, 4, 16, 16)   \* Rectangle(16, 16, 16, 16)</pre>
+<h3 id="burst">Burst</h3>
+<pre class="listing tla" tabindex="0">Burst(position, count, color, speed, milliseconds)</pre>
+<p>Particles that fly out of a point, at up to <code>speed</code> pixels a second, and fade.</p>
+<h3 id="shake">Shake</h3>
+<pre class="listing tla" tabindex="0">Shake(pixels, milliseconds)</pre>
+<p>Shake the whole picture, by up to so many pixels, less and less.</p>
+<h3 id="flash">Flash</h3>
+<pre class="listing tla" tabindex="0">Flash(color, milliseconds)</pre>
+<p>Fill the window with a colour that fades.</p>
+<h2 id="numbers-and-vectors">Numbers and vectors</h2>
+<p>raymath, and what TLA+ leaves out.</p>
+<h3 id="min">Min</h3>
+<pre class="listing tla" tabindex="0">Min(a, b)</pre>
+<p>The smaller of two.</p>
+<pre class="listing tla" tabindex="0">Min(3, 5)   \* 3</pre>
+<h3 id="max">Max</h3>
+<pre class="listing tla" tabindex="0">Max(a, b)</pre>
+<p>The larger of two.</p>
+<pre class="listing tla" tabindex="0">Max(3, 5)   \* 5</pre>
+<h3 id="abs">Abs</h3>
+<pre class="listing tla" tabindex="0">Abs(a)</pre>
+<p>Without its sign.</p>
+<pre class="listing tla" tabindex="0">Abs(-4)   \* 4</pre>
+<h3 id="sign">Sign</h3>
+<pre class="listing tla" tabindex="0">Sign(a)</pre>
+<p>-1, 0 or 1.</p>
+<pre class="listing tla" tabindex="0">Sign(-4)   \* -1</pre>
+<h3 id="clamp">Clamp</h3>
+<pre class="listing tla" tabindex="0">Clamp(value, min, max)</pre>
+<p>The nearest to value that is from min to max.</p>
+<pre class="listing tla" tabindex="0">Clamp(12, 0, 10)   \* 10</pre>
+<h3 id="wrap">Wrap</h3>
+<pre class="listing tla" tabindex="0">Wrap(value, min, max)</pre>
+<p>value, going round from max to min: for a world whose edges meet.</p>
+<pre class="listing tla" tabindex="0">Wrap(12, 0, 10)   \* 2
+Wrap(-1, 0, 10)   \* 9</pre>
+<h3 id="lerp">Lerp</h3>
+<pre class="listing tla" tabindex="0">Lerp(start, end, amount)</pre>
+<p>Between start and end, by an amount in percent.</p>
+<pre class="listing tla" tabindex="0">Lerp(100, 200, 25)   \* 125</pre>
+<h3 id="range">Range</h3>
+<pre class="listing tla" tabindex="0">Range(f)</pre>
+<p>The values of a function: what is in a sequence.</p>
+<pre class="listing tla" tabindex="0">Range(&lt;&lt;5, 7, 5&gt;&gt;)   \* {5, 7}</pre>
+<h3 id="vector2add">Vector2Add</h3>
+<pre class="listing tla" tabindex="0">Vector2Add(v1, v2)</pre>
+<p>Two vectors, added.</p>
+<pre class="listing tla" tabindex="0">Vector2Add(&lt;&lt;1, 2&gt;&gt;, &lt;&lt;10, 20&gt;&gt;)   \* &lt;&lt;11, 22&gt;&gt;</pre>
+<h3 id="vector2subtract">Vector2Subtract</h3>
+<pre class="listing tla" tabindex="0">Vector2Subtract(v1, v2)</pre>
+<p>The way from v2 to v1.</p>
+<pre class="listing tla" tabindex="0">Vector2Subtract(&lt;&lt;11, 22&gt;&gt;, &lt;&lt;1, 2&gt;&gt;)   \* &lt;&lt;10, 20&gt;&gt;</pre>
+<h3 id="vector2scale">Vector2Scale</h3>
+<pre class="listing tla" tabindex="0">Vector2Scale(v, scale)</pre>
+<p>A vector so many times as long.</p>
+<pre class="listing tla" tabindex="0">Vector2Scale(&lt;&lt;1, 2&gt;&gt;, 5)   \* &lt;&lt;5, 10&gt;&gt;</pre>
+<h2 id="collisions">Collisions</h2>
+<p>Collisions.</p>
+<h3 id="checkcollisionrecs">CheckCollisionRecs</h3>
+<pre class="listing tla" tabindex="0">CheckCollisionRecs(rec1, rec2)</pre>
+<p>Do two rectangles overlap? Not if they only touch.</p>
+<pre class="listing tla" tabindex="0">CheckCollisionRecs(Rectangle(0, 0, 10, 10), Rectangle(9, 9, 10, 10))   \* TRUE
+CheckCollisionRecs(Rectangle(0, 0, 10, 10), Rectangle(10, 0, 10, 10))   \* FALSE</pre>
+<h3 id="checkcollisionpointrec">CheckCollisionPointRec</h3>
+<pre class="listing tla" tabindex="0">CheckCollisionPointRec(point, rec)</pre>
+<p>Is a point in a rectangle?</p>
+<pre class="listing tla" tabindex="0">CheckCollisionPointRec(&lt;&lt;9, 9&gt;&gt;, Rectangle(0, 0, 10, 10))   \* TRUE
+CheckCollisionPointRec(&lt;&lt;10, 9&gt;&gt;, Rectangle(0, 0, 10, 10))   \* FALSE</pre>
+<h3 id="checkcollisionpointcircle">CheckCollisionPointCircle</h3>
+<pre class="listing tla" tabindex="0">CheckCollisionPointCircle(point, center, radius)</pre>
+<p>Is a point in a circle, or on its edge?</p>
+<pre class="listing tla" tabindex="0">CheckCollisionPointCircle(&lt;&lt;3, 4&gt;&gt;, &lt;&lt;0, 0&gt;&gt;, 5)   \* TRUE</pre>
+<h3 id="checkcollisioncircles">CheckCollisionCircles</h3>
+<pre class="listing tla" tabindex="0">CheckCollisionCircles(center1, radius1, center2, radius2)</pre>
+<p>Do two circles touch?</p>
+<pre class="listing tla" tabindex="0">CheckCollisionCircles(&lt;&lt;0, 0&gt;&gt;, 5, &lt;&lt;10, 0&gt;&gt;, 5)   \* TRUE</pre>
+<h3 id="checkcollisioncirclerec">CheckCollisionCircleRec</h3>
+<pre class="listing tla" tabindex="0">CheckCollisionCircleRec(center, radius, rec)</pre>
+<p>Does a circle touch a rectangle?</p>
+<pre class="listing tla" tabindex="0">CheckCollisionCircleRec(&lt;&lt;0, 0&gt;&gt;, 5, Rectangle(4, 4, 9, 9))   \* FALSE</pre>
+<h3 id="getcollisionrec">GetCollisionRec</h3>
+<pre class="listing tla" tabindex="0">GetCollisionRec(rec1, rec2)</pre>
+<p>What two rectangles have in common; of no size if nothing.</p>
+<pre class="listing tla" tabindex="0">GetCollisionRec(Rectangle(0, 0, 10, 10), Rectangle(6, 7, 10, 10))   \* Rectangle(6, 7, 4, 3)</pre>
+<h2 id="cells-and-levels">Cells and levels</h2>
+<p><code>EXTENDS Studio, Grid</code></p>
+<p>Cells, and levels.</p>
+<h3 id="cells">Cells</h3>
+<pre class="listing tla" tabindex="0">Cells(cols, rows)</pre>
+<p>All the cells of a board.</p>
+<pre class="listing tla" tabindex="0">Cells(2, 2)   \* {&lt;&lt;1, 1&gt;&gt;, &lt;&lt;1, 2&gt;&gt;, &lt;&lt;2, 1&gt;&gt;, &lt;&lt;2, 2&gt;&gt;}</pre>
+<h3 id="cellswith">CellsWith</h3>
+<pre class="listing tla" tabindex="0">CellsWith(level, chars)</pre>
+<p>Where a level has one of these characters. A level is a sequence of strings, one for a row, each as long as the first.</p>
+<pre class="listing tla" tabindex="0">CellsWith(&lt;&lt;"#.#", "@.*"&gt;&gt;, {".", "@"})   \* {&lt;&lt;2, 1&gt;&gt;, &lt;&lt;1, 2&gt;&gt;, &lt;&lt;2, 2&gt;&gt;}</pre>
+<h3 id="toward">Toward</h3>
+<pre class="listing tla" tabindex="0">Toward</pre>
+<p>What to add to a cell, or a position, to go that way. Its DOMAIN is the four keys.</p>
+<pre class="listing tla" tabindex="0">Toward["left"]   \* &lt;&lt;-1, 0&gt;&gt;</pre>
+<h3 id="beside">Beside</h3>
+<pre class="listing tla" tabindex="0">Beside(cell)</pre>
+<p>The four cells that share a side with this one.</p>
+<pre class="listing tla" tabindex="0">Beside(&lt;&lt;5, 5&gt;&gt;)   \* {&lt;&lt;4, 5&gt;&gt;, &lt;&lt;6, 5&gt;&gt;, &lt;&lt;5, 4&gt;&gt;, &lt;&lt;5, 6&gt;&gt;}</pre>
+<h3 id="around">Around</h3>
+<pre class="listing tla" tabindex="0">Around(cell)</pre>
+<p>The eight that touch it.</p>
+<pre class="listing tla" tabindex="0">Cardinality(Around(&lt;&lt;5, 5&gt;&gt;))   \* 8</pre>
+<h3 id="steps">Steps</h3>
+<pre class="listing tla" tabindex="0">Steps(from, to)</pre>
+<p>How many steps from one cell to another, with nothing in the way.</p>
+<pre class="listing tla" tabindex="0">Steps(&lt;&lt;1, 1&gt;&gt;, &lt;&lt;3, 4&gt;&gt;)   \* 5</pre>
+<h3 id="reachable">Reachable</h3>
+<pre class="listing tla" tabindex="0">Reachable(from, open)</pre>
+<p>The cells that can be walked to from some cells without leaving <code>open</code>.</p>
+<pre class="listing tla" tabindex="0">Reachable({&lt;&lt;1, 1&gt;&gt;}, CellsWith(&lt;&lt;"..#."&gt;&gt;, {"."}))   \* {&lt;&lt;1, 1&gt;&gt;, &lt;&lt;2, 1&gt;&gt;}</pre>
+<h2 id="between-cells-and-pixels">Between cells and pixels</h2>
+<p><code>EXTENDS Studio, Grid</code></p>
+<p>Between cells and pixels.</p>
+<h3 id="cellrec">CellRec</h3>
+<pre class="listing tla" tabindex="0">CellRec(cell, size)</pre>
+<p>The square that a cell is, on a board of squares of a size.</p>
+<pre class="listing tla" tabindex="0">CellRec(&lt;&lt;3, 1&gt;&gt;, 16)   \* Rectangle(32, 0, 16, 16)</pre>
+<h3 id="cellat">CellAt</h3>
+<pre class="listing tla" tabindex="0">CellAt(position, size)</pre>
+<p>The cell at a position.</p>
+<pre class="listing tla" tabindex="0">CellAt(&lt;&lt;33, 5&gt;&gt;, 16)   \* &lt;&lt;3, 1&gt;&gt;</pre>
+<h3 id="cellsunder">CellsUnder</h3>
+<pre class="listing tla" tabindex="0">CellsUnder(rec, size)</pre>
+<p>The cells that a rectangle covers some of.</p>
+<pre class="listing tla" tabindex="0">CellsUnder(Rectangle(10, 0, 10, 10), 16)   \* {&lt;&lt;1, 1&gt;&gt;, &lt;&lt;2, 1&gt;&gt;}</pre>
+<h3 id="drawtiles">DrawTiles</h3>
+<pre class="listing tla" tabindex="0">DrawTiles(texture, columns, size, level, tiles)</pre>
+<p>Draw a level from a sprite sheet: tiles gives the index in the sheet for a character.</p>
+<pre class="listing tla" tabindex="0">DrawTiles("slime.png", 4, 16, &lt;&lt;"a b c d a b", " d c b a d ", "a b c d a b"&gt;&gt;,
+          [a |-&gt; 0, b |-&gt; 1, c |-&gt; 2, d |-&gt; 3])</pre>
+<p><img src="../api/DrawTiles.png" alt="DrawTiles" loading="lazy"></p>
+<h2 id="moving-among-solids">Moving among solids</h2>
+<p><code>EXTENDS Studio, Physics</code></p>
+<p>Moving, and stopping.</p>
+<h3 id="movex">MoveX</h3>
+<pre class="listing tla" tabindex="0">MoveX(rec, dx, solids)</pre>
+<p>A rectangle, moved sideways by dx, or as far as the first solid in the way.</p>
+<pre class="listing tla" tabindex="0">MoveX(Rectangle(0, 0, 10, 10), 50, {Rectangle(30, 0, 5, 10)})   \* Rectangle(20, 0, 10, 10)</pre>
+<h3 id="movey">MoveY</h3>
+<pre class="listing tla" tabindex="0">MoveY(rec, dy, solids)</pre>
+<p>The same, up or down.</p>
+<pre class="listing tla" tabindex="0">MoveY(Rectangle(0, 0, 10, 10), 50, {})   \* Rectangle(0, 50, 10, 10)</pre>
+<h3 id="move">Move</h3>
+<pre class="listing tla" tabindex="0">Move(rec, velocity, solids)</pre>
+<p>Both: sideways, then up or down, so that it slides along walls and floors.</p>
+<pre class="listing tla" tabindex="0">Move(Rectangle(0, 0, 10, 10), &lt;&lt;5, 9&gt;&gt;, {Rectangle(0, 12, 99, 9)})   \* Rectangle(5, 2, 10, 10)</pre>
+<h3 id="overlaps">Overlaps</h3>
+<pre class="listing tla" tabindex="0">Overlaps(rec, solids)</pre>
+<p>Is it in one of them?</p>
+<pre class="listing tla" tabindex="0">Overlaps(Rectangle(0, 0, 10, 10), {Rectangle(5, 5, 9, 9)})   \* TRUE</pre>
+<h3 id="onfloor">OnFloor</h3>
+<pre class="listing tla" tabindex="0">OnFloor(rec, solids)</pre>
+<p>Does it stand on one of them?</p>
+<pre class="listing tla" tabindex="0">OnFloor(Rectangle(0, 0, 10, 10), {Rectangle(0, 10, 99, 9)})   \* TRUE</pre>
+<h2 id="feel-in-whole-numbers">Feel in whole numbers</h2>
+<p><code>EXTENDS Studio, Kit</code></p>
+<p>Sums that games need, in whole numbers.</p>
+<h3 id="axis">Axis</h3>
+<pre class="listing tla" tabindex="0">Axis(keys, less, more)</pre>
+<p>-1, 0 or 1: which of two keys is held.</p>
+<pre class="listing tla" tabindex="0">Axis({"left"}, "left", "right")   \* -1</pre>
+<h3 id="one">One</h3>
+<pre class="listing tla" tabindex="0">One(condition)</pre>
+<p>1 if a condition holds, and 0 if not: to count with, or to multiply by.</p>
+<pre class="listing tla" tabindex="0">One(3 &gt; 2)   \* 1</pre>
+<h3 id="approach">Approach</h3>
+<pre class="listing tla" tabindex="0">Approach(value, goal, by)</pre>
+<p>From value towards a goal, by no more than <code>by</code>.</p>
+<pre class="listing tla" tabindex="0">Approach(10, 0, 3)   \* 7
+Approach(1, 0, 3)   \* 0</pre>
+<h3 id="sin">Sin</h3>
+<pre class="listing tla" tabindex="0">Sin(degrees)</pre>
+<p>The sine of an angle in degrees, in thousandths.</p>
+<pre class="listing tla" tabindex="0">Sin(30)   \* 500</pre>
+<h3 id="cos">Cos</h3>
+<pre class="listing tla" tabindex="0">Cos(degrees)</pre>
+<p>The cosine, in thousandths.</p>
+<pre class="listing tla" tabindex="0">Cos(180)   \* -1000</pre>
+<h3 id="polar">Polar</h3>
+<pre class="listing tla" tabindex="0">Polar(from, degrees, far)</pre>
+<p>The point that is <code>far</code> from another, in a direction in degrees: 0 is to the right, and 90 down.</p>
+<pre class="listing tla" tabindex="0">Polar(&lt;&lt;100, 100&gt;&gt;, 90, 50)   \* &lt;&lt;100, 150&gt;&gt;</pre>
+<h3 id="sqrt">Sqrt</h3>
+<pre class="listing tla" tabindex="0">Sqrt(n)</pre>
+<p>The square root of a whole number, rounded down.</p>
+<pre class="listing tla" tabindex="0">Sqrt(17)   \* 4</pre>
+<h3 id="distance">Distance</h3>
+<pre class="listing tla" tabindex="0">Distance(a, b)</pre>
+<p>How far one point is from another.</p>
+<pre class="listing tla" tabindex="0">Distance(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;3, 4&gt;&gt;)   \* 5</pre>
+<h3 id="stepto">StepTo</h3>
+<pre class="listing tla" tabindex="0">StepTo(from, to, length)</pre>
+<p>A step of a length from one point towards another, and no further than there.</p>
+<pre class="listing tla" tabindex="0">StepTo(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;30, 40&gt;&gt;, 10)   \* &lt;&lt;6, 8&gt;&gt;
+StepTo(&lt;&lt;0, 0&gt;&gt;, &lt;&lt;3, 4&gt;&gt;, 10)   \* &lt;&lt;3, 4&gt;&gt;</pre>
+<h3 id="easeout">EaseOut</h3>
+<pre class="listing tla" tabindex="0">EaseOut(a, b, t, n)</pre>
+<p>The way from a to b at time t of n, quick at first: for what arrives.</p>
+<pre class="listing tla" tabindex="0">EaseOut(0, 100, 1, 4)   \* 43
+EaseOut(0, 100, 2, 4)   \* 75
+EaseOut(0, 100, 3, 4)   \* 93
+EaseOut(0, 100, 4, 4)   \* 100</pre>
+<h3 id="easein">EaseIn</h3>
+<pre class="listing tla" tabindex="0">EaseIn(a, b, t, n)</pre>
+<p>The same, slow at first: for what leaves.</p>
+<pre class="listing tla" tabindex="0">EaseIn(0, 100, 1, 4)   \* 6
+EaseIn(0, 100, 2, 4)   \* 25
+EaseIn(0, 100, 3, 4)   \* 56
+EaseIn(0, 100, 4, 4)   \* 100</pre>
+<h3 id="easeboth">EaseBoth</h3>
+<pre class="listing tla" tabindex="0">EaseBoth(a, b, t, n)</pre>
+<p>The same, slow at both ends: for a camera, and all that goes from place to place.</p>
+<pre class="listing tla" tabindex="0">EaseBoth(0, 100, 1, 4)   \* 12
+EaseBoth(0, 100, 2, 4)   \* 50
+EaseBoth(0, 100, 3, 4)   \* 87
+EaseBoth(0, 100, 4, 4)   \* 100</pre>
+<h3 id="easeback">EaseBack</h3>
+<pre class="listing tla" tabindex="0">EaseBack(a, b, t, n)</pre>
+<p>The same, a little too far and back: for what celebrates.</p>
+<pre class="listing tla" tabindex="0">EaseBack(0, 100, 4, 4)   \* 100</pre>
+<h3 id="scatter">Scatter</h3>
+<pre class="listing tla" tabindex="0">Scatter(n)</pre>
+<p>A number from 0 to 99 that looks like chance, and is always the same for the same n: for scenery.</p>
+<pre class="listing tla" tabindex="0">Scatter(1)   \* 9
+Scatter(2)   \* 27
+Scatter(3)   \* 67</pre>
+<h2 id="pictures-to-begin-with">Pictures to begin with</h2>
+<p><code>EXTENDS Studio, Kit</code></p>
+<p>Pictures, written as rows. Each letter is a colour of Paint.</p>
+<h3 id="paint">Paint</h3>
+<pre class="listing tla" tabindex="0">Paint</pre>
+<p>The colours of the pictures, by letter.</p>
+<pre class="listing tla" tabindex="0">Paint["w"]   \* WHITE</pre>
+<h3 id="things">Things</h3>
+<pre class="listing tla" tabindex="0">Things</pre>
+<p>Pictures of things, by name.</p>
+<pre class="listing tla" tabindex="0">[i \in 1..28 |-&gt; DrawThing(&lt;&lt;"coin", "gem", "heart", "hollow", "star", "key", "potion", "bomb", "chest", "opened", "crate", "skull", "flag", "tree", "bush", "torch", "slime", "bat", "brute", "ghost", "turret", "sword", "shield", "arrow", "door", "ship", "car", "fish"&gt;&gt;[i], 14 + 28 * ((i - 1) % 7), 14 + 24 * ((i - 1) \div 7), 2)]</pre>
+<p><img src="../api/Things.png" alt="Things" loading="lazy"></p>
+<h3 id="drawthing">DrawThing</h3>
+<pre class="listing tla" tabindex="0">DrawThing(name, x, y, scale)</pre>
+<p>One of the Things, with its middle at x, y, and each dot <code>scale</code> pixels wide; below 0 it looks to the left.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt;DrawThing("bat", 60, 50, 6), DrawThing("car", 145, 50, -5)&gt;&gt;</pre>
+<p><img src="../api/DrawThing.png" alt="DrawThing" loading="lazy"></p>
+<h3 id="drawshape">DrawShape</h3>
+<pre class="listing tla" tabindex="0">DrawShape(name, x, y, scale, color)</pre>
+<p>The same all in one colour: a shadow, a flash, or a thing not yet found.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt;DrawShape("brute", 60, 50, 6, DARKBLUE), DrawShape("key", 145, 50, 5, ORANGE)&gt;&gt;</pre>
+<p><img src="../api/DrawShape.png" alt="DrawShape" loading="lazy"></p>
+<h3 id="drawhero">DrawHero</h3>
+<pre class="listing tla" tabindex="0">DrawHero(x, y, side, pose)</pre>
+<p>The hero of the recipes, 36 pixels high, with the feet at x, y. The side is 1 or -1, and the pose "stand", "run1", "run2", "jump" or "hurt".</p>
+<pre class="listing tla" tabindex="0">[i \in 1..5 |-&gt; DrawHero(37 * i - 10, 68, IF i = 5 THEN -1 ELSE 1, &lt;&lt;"stand", "run1", "run2", "jump", "hurt"&gt;&gt;[i])]</pre>
+<p><img src="../api/DrawHero.png" alt="DrawHero" loading="lazy"></p>
+<h3 id="drawheroshape">DrawHeroShape</h3>
+<pre class="listing tla" tabindex="0">DrawHeroShape(x, y, side, pose, color)</pre>
+<p>The hero all in one colour.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt;DrawHeroShape(90, 68, 1, "run1", LIGHTGRAY), DrawHero(110, 68, 1, "run1")&gt;&gt;</pre>
+<p><img src="../api/DrawHeroShape.png" alt="DrawHeroShape" loading="lazy"></p>
+<h3 id="man">Man</h3>
+<pre class="listing tla" tabindex="0">Man(x, y)</pre>
+<p>The rectangle that a hero is, for Move and the like, by its top left corner.</p>
+<pre class="listing tla" tabindex="0">DrawRectangleRec(Man(88, 33), BLUE)</pre>
+<p><img src="../api/Man.png" alt="Man" loading="lazy"></p>
+<h3 id="drawman">DrawMan</h3>
+<pre class="listing tla" tabindex="0">DrawMan(man, side, v)</pre>
+<p>The hero in such a rectangle, in the pose that goes with falling at a speed of v, or with walking.</p>
+<pre class="listing tla" tabindex="0">&lt;&lt;DrawMan(Man(50, 33), 1, 0), DrawMan(Man(120, 33), -1, 5), DrawRectangleLines(120, 33, 24, 34, RED)&gt;&gt;</pre>
+<p><img src="../api/DrawMan.png" alt="DrawMan" loading="lazy"></p>
+<h2 id="scenery-and-gauges">Scenery and gauges</h2>
+<p><code>EXTENDS Studio, Kit</code></p>
+<p>Scenery, for a window of 640 by 360, and what is on the screen.</p>
+<h3 id="meadow">Meadow</h3>
+<pre class="listing tla" tabindex="0">Meadow</pre>
+<p>A day in the hills.</p>
+<pre class="listing tla" tabindex="0">Small(Meadow)</pre>
+<p><img src="../api/Meadow.png" alt="Meadow" loading="lazy"></p>
+<h3 id="night">Night</h3>
+<pre class="listing tla" tabindex="0">Night</pre>
+<p>The same place at night.</p>
+<pre class="listing tla" tabindex="0">Small(Night)</pre>
+<p><img src="../api/Night.png" alt="Night" loading="lazy"></p>
+<h3 id="room">Room</h3>
+<pre class="listing tla" tabindex="0">Room</pre>
+<p>The inside of somewhere.</p>
+<pre class="listing tla" tabindex="0">Small(Room)</pre>
+<p><img src="../api/Room.png" alt="Room" loading="lazy"></p>
+<h3 id="field">Field</h3>
+<pre class="listing tla" tabindex="0">Field</pre>
+<p>A floor seen from above.</p>
+<pre class="listing tla" tabindex="0">Small(Field)</pre>
+<p><img src="../api/Field.png" alt="Field" loading="lazy"></p>
+<h3 id="space">Space</h3>
+<pre class="listing tla" tabindex="0">Space</pre>
+<p>Outer space.</p>
+<pre class="listing tla" tabindex="0">Small(Space)</pre>
+<p><img src="../api/Space.png" alt="Space" loading="lazy"></p>
+<h3 id="drawsolids">DrawSolids</h3>
+<pre class="listing tla" tabindex="0">DrawSolids(solids)</pre>
+<p>Ground to stand on, for each of some rectangles.</p>
+<pre class="listing tla" tabindex="0">DrawSolids({Rectangle(0, 70, 200, 30), Rectangle(120, 35, 50, 12)})</pre>
+<p><img src="../api/DrawSolids.png" alt="DrawSolids" loading="lazy"></p>
+<h3 id="drawbar">DrawBar</h3>
+<pre class="listing tla" tabindex="0">DrawBar(x, y, width, height, value, most, color)</pre>
+<p>A gauge that is value out of most full.</p>
+<pre class="listing tla" tabindex="0">DrawBar(20, 42, 160, 16, 60, 100, RED)</pre>
+<p><img src="../api/DrawBar.png" alt="DrawBar" loading="lazy"></p>
+<h3 id="drawhearts">DrawHearts</h3>
+<pre class="listing tla" tabindex="0">DrawHearts(x, y, value, most)</pre>
+<p>So many hearts, out of so many.</p>
+<pre class="listing tla" tabindex="0">DrawHearts(40, 40, 3, 4)</pre>
+<p><img src="../api/DrawHearts.png" alt="DrawHearts" loading="lazy"></p>
+<h3 id="say">Say</h3>
+<pre class="listing tla" tabindex="0">Say(text)</pre>
+<p>A line of text at the top, that can be read on any ground.</p>
+<pre class="listing tla" tabindex="0">Small(&lt;&lt;Meadow, Say("jump over the bomb")&gt;&gt;)</pre>
+<p><img src="../api/Say.png" alt="Say" loading="lazy"></p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/reference.md">This page on GitHub</a></p>
+</footer>
+<script type="module" src="../../find.js"></script>
+</body>
+</html>

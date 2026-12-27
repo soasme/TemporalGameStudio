@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>With an assistant · Temporal Game Studio</title>
+<meta name="description" content="An AI assistant can write the first version of a game while you are still describing it. What it cannot do by itself is know whether the game is right. Here it can ask, which is what makes the two go together well: the assistant writes, the checker answers, and you play.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/assistant/">
+<meta property="og:title" content="With an assistant · Temporal Game Studio">
+<meta property="og:description" content="An AI assistant can write the first version of a game while you are still describing it. What it cannot do by itself is know whether the game is right. Here it can ask, which is what makes the two go together well: the assistant writes, the checker answers, and you play.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/" aria-current=page>With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="with-an-assistant">With an assistant</h1>
+<p>An AI assistant can write the first version of a game while you are still describing it. What it cannot do by itself is know whether the game is right. Here it can ask, which is what makes the two go together well: the assistant writes, the checker answers, and you play.</p>
+<h2 id="how-to-begin">How to begin</h2>
+<p>Give it <a href="https://temporalgamestudio.julin.ai/llms.txt">llms.txt</a>. That is one page with the language, everything that the studio adds, the mistakes that are easily made, and two whole games. On your computer, <code>tstudio guide</code> prints the same.</p>
+<p>In a chat, paste the page or its address, and say what you want:</p>
+<p>&gt; Read https://temporalgamestudio.julin.ai/llms.txt. Write a game for the playground: a lighthouse keeper turns a beam to keep ships off the &gt; rocks. Give me the spec and the .cfg.</p>
+<p>Put the answer into the <a href="https://temporalgamestudio.julin.ai/new/">playground</a>. If there is a mistake, the page shows the line: paste the message back.</p>
+<p>An assistant that can run commands does better, since it can hear the answers itself:</p>
+<p>&gt; Run <code>tstudio guide</code> and read it. Make the game in mygame/ with <code>tstudio new --template shooter mygame</code>. When <code>tstudio check</code>, <code>test</code> &gt; and <code>explore</code> are content, tell me what they said, and I shall play it.</p>
+<h2 id="what-to-ask-it-for">What to ask it for</h2>
+<ul><li><b>A claim for each rule.</b> "Nobody can lose two lives at once" is an invariant. Ask it to write down what must always be so, and to check it. A game without claims is only a game that has not been seen to go wrong.</li><li><b>What the checker said</b>, not that it works. The number of states, the shortest win, and the traps are facts that you can compare from one version to the next.</li><li><b>A test for whatever you complained about.</b> "He falls through the lift" becomes a <a href="../testing/">test</a>, and stays mended.</li><li><b>Names for its numbers</b>, on lines of their own. Then you turn them <a href="../prototyping/#find-the-numbers-that-feel-right">while you play</a>, and need not ask.</li><li><b>Three variants of the rule</b>, and <code>tstudio compare</code> or <code>explore</code> of each. It is cheap to throw two away.</li></ul>
+<p>What is fun, it does not know, and the checker does not either.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/assistant.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

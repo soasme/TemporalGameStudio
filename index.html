@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal Game Studio: prototype a game by writing its rules</title>
+<meta name="description" content="Prototype any kind of game, in 2D or 3D, by writing its rules in TLA+. Play at once, change a rule as you play, and ask whether it can be won, broken, or leave a player stuck.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/">
+<meta property="og:title" content="Prototype a game by writing its rules">
+<meta property="og:description" content="Say what can happen, and play it at once. Change a rule while you play. Then ask: can it be won, can it be broken, can a player get stuck?">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header class="hero">
+  <div class="wide">
+    <div class="bar">
+      <strong>Temporal Game Studio</strong>
+      <span><a href="recipes/">Recipes</a> <a href="docs/">Documentation</a> <a href="https://github.com/soasme/TemporalGameStudio">GitHub</a></span>
+    </div>
+    <h1>Prototype a game by writing its rules</h1>
+    <nav class="formula" aria-label="Start a prototype">
+      <span class="quantifier" aria-hidden="true">∃ <i>game</i> ∈ {</span>
+      <ul>
+        <li><a href="new/?template=platformer">platformer</a></li>
+        <li><a href="new/?template=shooter">shooter</a></li>
+        <li><a href="new/?template=maze">maze</a></li>
+        <li><a href="new/?template=space">3D world</a></li>
+        <li><a href="new/?template=runner">runner</a></li>
+        <li><a href="new/?template=puzzle">puzzle</a></li>
+        <li><a href="new/?template=board">board game</a></li>
+        <li><a href="new/?template=cards">card game</a></li>
+        <li><a href="new/?template=story">story</a></li>
+        <li><a href="new/?template=defence">tower defence</a></li>
+        <li><a href="new/?template=stealth">stealth</a></li>
+      </ul>
+      <span class="quantifier" aria-hidden="true">} : <i>Fun</i>(<i>game</i>)</span>
+    </nav>
+    <p class="lede">Say what can happen, and play it at once. Change a rule while you play, and go on from where you are. Then ask what playing alone cannot tell you: can it be won, can it be broken, can a player get stuck?</p>
+    <p class="act"><a class="cta" href="new/">Start in your browser</a> <span>Nothing to install. Free, and open source.</span></p>
+  </div>
+</header>
+
+<main>
+<section class="wide loop">
+  <div>
+    <h2>Play it</h2>
+    <p>A game is one file: how it begins, what a tick does, how it looks. A first version is some fifty lines, and there is one to start from for each kind of game.</p>
+<pre class="listing" tabindex="0" aria-label="A whole game">VARIABLE x
+Init == x = 0
+Next ==
+  \E keys \in KeysDown({"right"}) :
+    x' = IF "right" \in keys
+         THEN x + 4 ELSE x
+Draw == &lt;&lt;
+  ClearBackground(RAYWHITE),
+  DrawCircle(x, 240, 20, MAROON) >></pre>
+  </div>
+  <div>
+    <h2>Change it</h2>
+    <p>Slide a number, or write another rule, and the game that you are playing has it. Go back in time and try the same jump again, higher. Then ask which jumps can win:</p>
+<pre class="listing" tabindex="0" aria-label="A platformer with four different jumps, compared">$ tstudio compare Platformer.tla
+    Jump=4..7 Speed=2
+
+ Jump   states  win in  traps
+    4    2,788   never   100%
+    5   26,038      39     0%
+    6   30,628      37     0%
+    7   34,274      38     0%</pre>
+  </div>
+  <div>
+    <h2>Question it</h2>
+    <p>The checker plays as every player there can be, against all dice. It finds the traps in a level, or <a href="docs/prototyping/#levels-that-nobody-drew">thousands of levels</a> without any. Of a small Sokoban it says:</p>
+<pre class="listing" tabindex="0" aria-label="What the checker says of Sokoban">52,590 states, the furthest 40 ticks away.
+Won can be reached in 23 ticks.
+But from 42,073 states (80%) there is no
+way to it any more. The soonest of these
+traps, after 2 ticks:
+    right down</pre>
+  </div>
+</section>
+
+<section class="wide starts">
+  <h2>Start from something that works</h2>
+  <p>Each of these is a small game with its tests, to change into yours. They are in 2D or 3D, with real time or turns.</p>
+  <div class="kindgrid">
+    <a href="new/?template=platformer"><img src="img/templates/platformer.png" alt="" loading="lazy">Platformer</a>
+    <a href="new/?template=shooter"><img src="img/templates/shooter.png" alt="" loading="lazy">Shooter</a>
+    <a href="new/?template=maze"><img src="img/templates/maze.png" alt="" loading="lazy">Maze in 3D</a>
+    <a href="new/?template=space"><img src="img/templates/space.png" alt="" loading="lazy">Ball in 3D</a>
+    <a href="new/?template=runner"><img src="img/templates/runner.png" alt="" loading="lazy">Endless runner</a>
+    <a href="new/?template=puzzle"><img src="img/templates/puzzle.png" alt="" loading="lazy">Puzzle</a>
+    <a href="new/?template=board"><img src="img/templates/board.png" alt="" loading="lazy">Board game</a>
+    <a href="new/?template=cards"><img src="img/templates/cards.png" alt="" loading="lazy">Card game</a>
+    <a href="new/?template=story"><img src="img/templates/story.png" alt="" loading="lazy">Story</a>
+    <a href="new/?template=defence"><img src="img/templates/defence.png" alt="" loading="lazy">Tower defence</a>
+    <a href="new/?template=stealth"><img src="img/templates/stealth.png" alt="" loading="lazy">Stealth</a>
+  </div>
+</section>
+
+<section class="wide starts taste">
+  <h2>Then make it feel good</h2>
+  <p><a href="recipes/">272 recipes</a>, from coyote time to a deck of cards. Each is a small game to play, to turn the numbers of, and to take apart. Many have a switch that takes the trick away again.</p>
+  <div class="kindgrid">
+    <a href="recipes/coyote-time/"><img src="img/recipes/coyote-time.png" alt="" loading="lazy">Coyote time</a>
+    <a href="recipes/a-pattern-of-shots/"><img src="img/recipes/a-pattern-of-shots.png" alt="" loading="lazy">A pattern of shots</a>
+    <a href="recipes/as-loud-as-it-was-great/"><img src="img/recipes/as-loud-as-it-was-great.png" alt="" loading="lazy">As loud as it was great</a>
+    <a href="recipes/a-wheel-of-choices/"><img src="img/recipes/a-wheel-of-choices.png" alt="" loading="lazy">A wheel of choices</a>
+    <a href="recipes/a-hand-like-a-fan/"><img src="img/recipes/a-hand-like-a-fan.png" alt="" loading="lazy">A hand like a fan</a>
+    <a href="recipes/a-marble-on-a-tray/"><img src="img/recipes/a-marble-on-a-tray.png" alt="" loading="lazy">A marble on a tray</a>
+  </div>
+</section>
+
+<section class="wide games" aria-label="Finished games">
+  <h2>What they can grow into</h2>
+  <a href="salad/"><img src="img/salad.gif" alt="" loading="lazy"><div><b>Salad</b><span>They have come for the salad. Plant frogs, bees and spiders beside the road.</span></div></a>
+  <a href="glide/"><img src="img/glide.gif" alt="" loading="lazy"><div><b>Glide</b><span>Slide to the fish. A search made the levels.</span></div></a>
+  <a href="tumble/"><img src="img/tumble.gif" alt="" loading="lazy"><div><b>Tumble</b><span>Roll the block to the hole. In space.</span></div></a>
+  <a href="cavern/"><img src="img/cavern.gif" alt="" loading="lazy"><div><b>Cavern</b><span>Take every gem, then the door.</span></div></a>
+  <a href="delve/"><img src="img/delve.gif" alt="" loading="lazy"><div><b>Delve</b><span>Down through the slimes, a step at a time.</span></div></a>
+  <a href="pong/"><img src="img/pong.gif" alt="" loading="lazy"><div><b>Pong</b><span>You are the blue paddle. First to five.</span></div></a>
+  <a href="snake/"><img src="img/snake.gif" alt="" loading="lazy"><div><b>Snake</b><span>Eat, grow, and stay off your own tail.</span></div></a>
+  <a href="breakout/"><img src="img/breakout.gif" alt="" loading="lazy"><div><b>Breakout</b><span>Sixty bricks, three lives.</span></div></a>
+  <a href="tetris/"><img src="img/tetris.gif" alt="" loading="lazy"><div><b>Tetris</b><span>Seven pieces, fair dice.</span></div></a>
+  <a href="life/"><img src="img/life.gif" alt="" loading="lazy"><div><b>Life</b><span>Draw some cells and set them going.</span></div></a>
+  <a href="sokoban/"><img src="img/sokoban.gif" alt="" loading="lazy"><div><b>Sokoban</b><span>Push every crate onto a red dot.</span></div></a>
+</section>
+
+<section class="wide split">
+  <div>
+    <h2>Why it is quick</h2>
+    <p><b>There is only one kind of thing to learn.</b> No scenes, nodes, components or callbacks: a state, and what the next one can be. You undo, record, replay and test a game without a line of code for it.</p>
+    <p><b>The player is a quantifier.</b> <code>KeysDown(K)</code> is every subset of the keys <code>K</code>. A checker tries them all. When you play, it holds just the keys you are holding.</p>
+    <p><b>What is left open is the dice.</b> <code>food' \in Free</code> puts the food somewhere at random when you play, and everywhere when you check.</p>
+    <p><b>An assistant can write it.</b> Give it <a href="llms.txt">llms.txt</a>. What it cannot know is whether the game is right, and the checker can say that. <a href="docs/assistant/">How to go about it</a>.</p>
+    <p><b>You know the drawing already.</b> It is <a href="https://www.raylib.com">raylib</a>'s, by its names: shapes, text, sprites, cameras, and solids in 3D.</p>
+  </div>
+  <div>
+    <h2>What it is not for</h2>
+    <p>A world of a million triangles, or a hundred players on a server. It is for finding out whether an idea is a game, and making small ones that are right.</p>
+    <p>When an idea has outgrown it, take the rules with you: the spec says exactly what the big version has to do, and a prototype is a web page or a program that you can hand to anyone.</p>
+  </div>
+</section>
+
+<section class="wide split">
+  <div>
+    <h2>On your own computer</h2>
+    <p>You need a C compiler, on Linux or macOS. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was. <code>build</code> makes a program of your game, or one HTML5 page that plays on phones too.</p>
+    <p><a href="docs/tutorial/">The tutorial</a>, <a href="docs/guide/">how to write a game</a>, and the <a href="docs/reference/">reference</a></p>
+  </div>
+<pre class="listing" tabindex="0" aria-label="Commands to install the studio">git clone https://github.com/soasme/TemporalGameStudio
+make -C TemporalGameStudio install
+
+tstudio new --template platformer mygame
+tstudio run --watch mygame/Mygame.tla
+tstudio check mygame/Mygame.tla
+tstudio test mygame/Mygame.tla
+tstudio build --html mygame/Mygame.tla</pre>
+</section>
+</main>
+
+<footer class="wide">
+  <p>The specs are run and checked by <a href="https://github.com/soasme/manyan">Manyan</a> and drawn by <a href="https://www.raylib.com">raylib</a>, both compiled to WebAssembly. The studio itself runs on <a href="https://github.com/soasme/small-python">Small Python</a>. <a href="notices.txt">Licences</a></p>
+</footer>
+</body>
+</html>

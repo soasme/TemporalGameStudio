@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · Temporal Game Studio</title>
+<meta name="description" content="While you play with --watch, a mistake stops the game and shows the line, and mending it goes on from where you were.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/help/">
+<meta property="og:title" content="Help · Temporal Game Studio">
+<meta property="og:description" content="While you play with --watch, a mistake stops the game and shows the line, and mending it goes on from where you were.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/">The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/" aria-current=page>Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="when-it-goes-wrong">When it goes wrong</h1>
+<h2 id="messages">Messages</h2>
+<div class="scroll"><table><thead><tr><th>It says</th><th>It means</th></tr></thead><tbody><tr><td><code>Next does not say what becomes of lives</code></td><td>In some way through <code>Next</code>, there is no <code>lives' = ...</code>. Add it, or <code>UNCHANGED lives</code></td></tr><tr><td><code>there is no operator called NewStar</code></td><td>A misspelling, or it is defined further down than where it is used</td></tr><tr><td><code>it is to use itself, write RECURSIVE Sum(_)</code></td><td>An operator is not known inside its own definition, unless it is announced</td></tr><tr><td><code>KeysDown and KeysPressed give a set of keys</code></td><td>Write <code>"up" \in keys</code>, not <code>keys = "up"</code></td></tr><tr><td><code>Game.cfg:1: unexpected '&lt;'</code></td><td>A <code>.cfg</code> has only numbers, strings, names and sets. Define a sequence in the spec, and write <code>Level &lt;- Small</code></td></tr><tr><td><code>precedence conflict between ops + and %</code></td><td>TLA⁺ will not guess. Write <code>1 + (i % 2)</code></td></tr><tr><td><code>there is no key called "upp"</code></td><td>The names are in the <a href="../guide/#input">guide</a></td></tr><tr><td><code>not a frame: 5</code></td><td><code>Draw</code> gives something that is neither a command nor a sequence or set of them. Often it is an <code>IF</code> whose <code>ELSE</code> should be <code>&lt;&lt;&gt;&gt;</code></td></tr><tr><td><code>takes 5 arguments, given 4</code></td><td>Look the command up in the <a href="../reference/">reference</a></td></tr><tr><td><code>"blurple" is not a colour</code></td><td>Use one of <a href="../reference/#structures-and-colours">these</a>, or <code>&lt;&lt;r, g, b&gt;&gt;</code></td></tr><tr><td><code>cannot apply Head to the empty sequence</code></td><td>Ask for <code>s # &lt;&lt;&gt;&gt;</code> first</td></tr><tr><td><code>Init has no solution</code></td><td>Two parts of <code>Init</code> contradict each other, or a set that it chooses from is empty</td></tr><tr><td><code>does not say what winning is</code></td><td><code>solve</code>, <code>explore</code> and hints want <code>Won == ...</code></td></tr></tbody></table></div>
+<p>While you play with <code>--watch</code>, a mistake stops the game and shows the line, and mending it goes on from where you were.</p>
+<h2 id="it-plays-but-not-as-i-meant">It plays, but not as I meant</h2>
+<ul><li><b>Nothing moves.</b> If no step is possible, the game stands still. Press F1 to see the state, and look for a part of <code>Next</code> that is never true: <code>x' = x + 1 /\ x' = 5</code> can only be when <code>x</code> is 4.</li><li><b>It moves by itself, at random.</b> Two parts of a <code>\/</code> are possible at once, and the dice decide. Give them guards that exclude each other.</li><li><b>A key works once and then not.</b> <code>KeysPressed</code> is only the moment that a key goes down. For as long as it is held, use <code>KeysDown</code>.</li><li><b>Everything is too fast.</b> <code>Window == [..., tps |-&gt; 20]</code> sets the ticks in a second. Without it there are 60.</li><li><b>It jerks.</b> Put what moves into a <code>Smooth</code>, with the milliseconds of a tick: 50 at 20 ticks a second.</li><li><b>It glides across the whole window when it starts again.</b> Give the <code>Smooth</code> another name for each life or level: <code>Smooth(&lt;&lt;"hero", level&gt;&gt;, 50, ...)</code>.</li><li><b>A picture is not there.</b> The file has to be beside the spec, and named in it as text: <code>"cat.png"</code>.</li></ul>
+<h2 id="the-checker-never-ends">The checker never ends</h2>
+<p>There are too many states. <code>tstudio check</code> prints how many it has found; if the number still grows after a minute, make the world smaller.</p>
+<ul><li>Is there a number that only grows, such as a score, or a clock? Stop it at a goal, or leave it out with <code>VIEW</code> in the <code>.cfg</code>. If a clock only says where things are on their rounds, let it go round: <code>turn' = (turn + 1) % 40</code>.</li><li>Smaller constants in <code>Game.cfg</code>: 4 by 4 finds nearly every mistake that 40 by 40 has.</li><li>Larger steps. A thing that moves by 1 of 20 cells has a tenth of the states of one that moves by 1 of 200 pixels, and the same rules.</li><li>One key at a time: <code>CONSTANT KeysPressed &lt;- OneAtATime</code>.</li><li>Let each level be checked by itself, as <a href="https://github.com/soasme/TemporalGameStudio/blob/main/examples/Tumble.tla">Tumble</a> does.</li></ul>
+<h2 id="it-is-slow-to-play">It is slow to play</h2>
+<p><code>make bench</code> shows what a tick and a frame of the examples take. If yours take much longer, see <a href="../guide/#when-it-is-slow">When it is slow</a>.</p>
+<h2 id="questions">Questions</h2>
+<p><b>Do I have to know mathematics?</b> No more than sets and <em>and</em>, <em>or</em>, <em>not</em>. <a href="../tla/">TLA⁺ for game makers</a> fits on a page or two.</p>
+<p><b>Is it a real engine?</b> It is small. raylib does the drawing, the sound and the window. What is unusual is that the game is a description that can be asked questions. For a large game with much art, use a large engine, and prototype here.</p>
+<p><b>Can I use my own TLA⁺ tools?</b> Yes. The files are ordinary modules, and TLC reads them with the studio's <code>src/</code> as a library.</p>
+<p><b>What runs in the browser?</b> The same rules on the same checker, compiled to WebAssembly, and raylib likewise. Nothing is sent anywhere: a shared link holds the game itself.</p>
+<p><b>Which systems?</b> The browser for anyone. The command line on Linux (x86-64) and macOS. A program that <code>tstudio build</code> makes runs on the kind of system it was made on; the page that <code>--html</code> makes runs everywhere.</p>
+<p><b>What did it find in your own games?</b> Levels that could not be finished, a ball that went through a paddle, and rules that never applied. They are in the history of this repository.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/help.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

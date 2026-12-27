@@ -1,0 +1,994 @@
+# Temporal Game Studio, for an assistant
+
+You are to write or change a small game for Temporal Game Studio (https://temporalgamestudio.julin.ai). A game is one TLA+ module: a state (VARIABLES,
+Init), what a tick may do (Next), and a picture that is a value of the state (Draw). It is played in the browser or with the command `tstudio`, and
+a model checker plays it as every possible player, against all dice.
+
+## How to go about it
+
+1. Write the rule of the game in one sentence. Put into the state only what the rule needs. Glides, particles, shakes and blinking are not state: use
+   Smooth, Animation and Effects.
+2. Think in cells and ticks, not in pixels and frames. Set `tps` in Window to what the game needs, often 8 to 30.
+3. Give each number that is a matter of feel its own line, `Jump == 6   \* what it does`. The person turns those while playing.
+4. Define `Won` if there is winning, and an invariant for each thing that must always hold. Name the invariants in the .cfg.
+5. Keep the world to be checked small: constants in Game.cfg for the checker, and larger ones in Game.play.cfg to play with.
+6. Then ask, and read the answers: `tstudio check`, `tstudio test`, `tstudio explore`. With several levels, `tstudio solve --each` says which can be
+   won, and in how many ticks. To choose a number, do not guess: `tstudio compare Game.tla Sight=1..5` says what the game is like with each.
+   Say what they answered. Do not say that a game works if you have not checked it, and if you cannot run anything, say that.
+7. If you can run `tstudio`, begin from the nearest template: `tstudio new --template NAME PATH`, listed under Commands. It has tests that pass.
+
+The files of a game: `Game.tla` (the module's name is the file's), `Game.cfg` (constants and invariants to check with), and if you like `Game.play.cfg`
+(constants to play with), `Game.test`. In the playground, they are three boxes on one page. The least .cfg is empty.
+
+A .cfg knows only numbers, strings, TRUE, FALSE, names, and sets of these. Whatever else, such as a level or a tune, is defined in the module and
+named in the .cfg with an arrow. VIEW too takes a name, not an expression:
+
+```
+CONSTANTS
+  Goal = 5
+  Foes = {"bat", "rat"}
+  Song <- Short                        \* the module has: Short == <<1, 2, 0, 3>>
+  KeysPressed <- OneAtATime            \* fewer keys at once, so less to check
+INVARIANTS InTheOpen NeverTwo
+VIEW Seen                              \* the module has: Seen == <<x, y, over>>, without the score
+```
+
+## Before you invent a trick
+
+There are 272 recipes, each a whole small game: https://temporalgamestudio.julin.ai/recipes/recipes.json lists them with what they are also called
+(coyote time, hit stop, fog of war, deck, hexagons, pathfinding), and `/recipes/coyote-time.tla` is the source of one. They use `EXTENDS Kit`, which
+has pictures and helpers (DrawHero, DrawThing, Approach, EaseOut, Say) for a first version that is not all boxes.
+
+## Mistakes that are easily made
+
+- Every way through Next must say what becomes of every variable: `x' = ...` or `UNCHANGED x`. Look at each branch of each IF, CASE and \/.
+- A definition comes before what uses it. An operator that uses itself needs `RECURSIVE F(_)` before it.
+- Mixed operators need brackets: `1 + (i % 2)`, `(a * 8) \div 10`, `(UNION S) \ T`, `(a \cup b) \ c`, `(a /\ b) \/ (c /\ d)`. It is an error, not a guess.
+  On one line, `/\` and `\/` never mix without brackets.
+- There are integers only. `\div` rounds down, also below 0: `(0 - 7) \div 2` is -4. But `-7 \div 2` is -3, for it is `-(7 \div 2)`. Scale, zoom and volume are in percent, angles in degrees, lengths in 3D in hundredths.
+- Sequences count from 1, and so do the cells of Grid: the corner is <<1, 1>>.
+- A string cannot be taken apart with s[i]. Draw levels as rows of text, and use CellsWith(Level, {"#"}) of Grid.
+- `\E keys \in KeysDown({...}) : ...` gives a SET of the keys that are held, perhaps empty. The tick must be possible with none, or the world stands
+  still when nobody presses anything. KeysPressed is the same for keys that went down just now: use it for a jump, a menu, a step.
+- For a game that waits for the player, `\E taps \in KeysPressed(K) : \E k \in taps : Step(k)` is right: without a key there is no step.
+- Two parts of a \/ that are both possible are dice. If it was not meant, exclude one: `\/ ~over /\ Play \/ over /\ Again`.
+- What the keys give is a set, never a key: `"up" \in keys`, not `keys = "up"`.
+- DrawText takes a text, a number, or several with a space between: `<<"score", score>>`. To join without one: `"x" \o ToString(n)`.
+- Draw, Sound, Effects and Music are values. `IF hit THEN DrawText(...) ELSE <<>>`: nothing is <<>>, never FALSE.
+- Sound and Effects are about the tick just taken, and so may use both x and x'. Draw may not use x'.
+- What is later in Draw lies on top. Begin with ClearBackground.
+- Smooth(id, milliseconds, frame) needs an id of its own for each thing: Smooth(<<"foe", i>>, 80, ...).
+- A set of things that can be in the same place loses one of them. Give each a number: <<id, x, y>>.
+- To the checker, a clock or a score without an end is a world without an end. Stop it at a goal, or leave it out with a VIEW.
+  A clock that only says where things are on their rounds can go round itself: `turn' = (turn + 1) % 40`, where 40 is a multiple of each round.
+- A test begins in one initial state, not in all. If Init chooses a level, write `start level = 2`, and a test for each.
+- If the player can begin again after losing, `always can Won` holds as soon as the game can be won from the beginning. To find traps within a try,
+  look at what `never` and `can` say from a state that you give.
+- Do not invent names. All operators are listed below; those of raylib have its names and order of arguments, but by no means all of raylib is there.
+
+## TLA⁺ for game makers
+
+TLA⁺ is mathematics that a computer can read, with a few symbols typed in letters. There are no statements that
+do things one after another. You say what is true of the state now, and of the state after a tick. This page has
+all that most games need, by what you want to say. The reference has what the studio adds.
+
+### A game, in four definitions
+
+```
+---- MODULE Mygame ----        the name of the file, without .tla
+EXTENDS Studio                 what it uses
+VARIABLES x, lives             what can change
+Init == ...                    what is true at the start
+Next == ...                    what is true of a tick
+Draw == ...                    the picture, a value
+====
+```
+
+`==` defines: the name on the left stands for what is on the right. A definition comes before what uses it. `\*` begins a
+comment, to the end of the line, and `(*` and `*)` go around a long one.
+
+### What becomes of a variable
+
+| To say | Write |
+|---|---|
+| what `x` is after the tick | `x'` |
+| `x` goes up by one | `x' = x + 1` |
+| it stays as it is | `UNCHANGED x`, or `x' = x` |
+| several stay | `UNCHANGED <<x, y, lives>>` |
+| only if | `IF hit THEN lives' = lives - 1 ELSE UNCHANGED lives` |
+| the same, shorter | `lives' = IF hit THEN lives - 1 ELSE lives` |
+| both this and that | `/\ x' = 1` and below it, in the same column, `/\ y' = 2` |
+| any one of a set, by the dice | `food' \in Free` |
+
+Every tick has to say what becomes of *every* variable. If you forget one, the studio tells you which.
+
+`=` never means "put into". `x' = x + 1` is a fact about two numbers. That is why the order of the lines does not matter, and why
+you cannot give `x'` one value and then another.
+
+### And, or, not
+
+| | |
+|---|---|
+| `/\` | and |
+| `\/` | or. In `Next`: one or the other happens, and if both can, the dice decide |
+| `~` | not |
+| `#` | is not equal to |
+| `=>` | implies: `a => b` is false only if a is true and b is not |
+
+A list of `/\` or `\/`, one under the other in one column, needs no brackets. The column matters:
+
+```
+/\ a
+/\ \/ b
+   \/ c        a, and either b or c
+```
+
+### Numbers
+
+Whole ones only. `+ - *`, `a \div b` for division that rounds down, `a % b` for what is left, `2 ^ 5`, and `< > <= >=`.
+`1..9` is the set of numbers from 1 to 9. Mixed signs want brackets: `1 + (i % 2)`.
+
+For halves, count in halves. For a slow drift, count in hundredths of a pixel, and divide when you draw.
+
+### Sets
+
+A set has no order, and nothing twice. For things on a board, or shots in the air, it is often all you need.
+
+| To say | Write |
+|---|---|
+| these | `{1, 2, 3}`, `{}` |
+| is it in there? | `x \in S`, `x \notin S` |
+| both together, what is in both, without | `S \cup T`, `S \cap T`, `S \ T` |
+| those that... | `{f \in foes : f[2] > 0}` |
+| each, changed | `{<<s[1], s[2] - 1>> : s \in shots}` |
+| all pairs | `(1..9) \X (1..5)`, or `{<<x, y>> : x \in 1..9, y \in 1..5}` |
+| how many | `Cardinality(S)` |
+| is there one that..., are all | `\E f \in foes : f = me`, `\A f \in foes : f # me` |
+| one of them, always the same | `CHOOSE x \in S : x > 3` |
+
+### Sequences
+
+In order, counted from 1.
+
+| | |
+|---|---|
+| these | `<<"a", "b">>`, `<<>>` |
+| the second | `s[2]` |
+| how long | `Len(s)` |
+| the first, and the rest | `Head(s)`, `Tail(s)` |
+| one more at the end | `Append(s, x)`, and in front `<<x>> \o s` |
+| a part | `SubSeq(s, 2, 5)`, of a string too |
+| each, changed | `[i \in DOMAIN s |-> s[i] + 1]` |
+| those that... | `SelectSeq(s, LAMBDA x : x > 0)` |
+
+A point is `<<x, y>>`, and `p[1]` its x.
+
+### Records and functions
+
+| | |
+|---|---|
+| a thing with named parts | `[x |-> 5, y |-> 7]`, and `ball.x` |
+| the same, but for one part | `[ball EXCEPT !.x = 9]` |
+| the same, with what was there as `@` | `[ball EXCEPT !.x = @ + ball.dx]` |
+| a value for each of a set | `[c \in Cells |-> "empty"]`, and `board[c]` |
+| the same, but for one | `[board EXCEPT ![c] = "stone"]` |
+| what it has values for | `DOMAIN board` |
+
+### Names for a while
+
+`LET a == 5  b == a * 2 IN a + b` names things for one expression. Use it wherever you would work something out twice.
+
+`CASE x < 0 -> "left" [] x > 0 -> "right" [] OTHER -> "here"` picks the first that is so.
+
+An operator can have parameters: `Near(a, b) == Abs(a - b) < 5`. One that uses itself has to be announced: `RECURSIVE Sum(_)`.
+
+### The player, and the dice
+
+`\E keys \in KeysDown({"left", "right"}) : Tick(keys)` says: *there is some set of keys, of these, with which the tick
+goes so*. When you play, it is the keys you hold.
+
+Whatever else you leave open is dice: `\E c \in deck : hand' = Append(hand, c)` draws a card. The dice are fair among the
+ways that are possible. To load them, make more ways: `\E roll \in 1..6 : ...`.
+
+To a checker, both mean *every* one. That is the whole trick: the same words that make a game
+to play make a question to ask.
+
+## What the studio adds
+
+EXTENDS Studio brings the integers, sequences, finite sets, and all of this. Grid and Physics are to be named as well.
+
+### Input
+
+- `KeysDown(keys)`: IsKeyDown: which of these keys are held now.
+- `KeysPressed(keys)`: IsKeyPressed: which of them went down since the last tick.
+- `OneAtATime(keys)`: A player who never presses two at once; quicker for a checker to search.
+- `MousePosition(width, height)`: GetMousePosition: where the mouse is in a window of this size, as <<x, y>>.
+
+### Structures and colours
+
+- `Vector2(x, y)`: A point, or a distance.
+- `Rectangle(x, y, width, height)`: By its top left corner and its size.
+- `Camera2D(offset, target, rotation, zoom)`: For Mode2D: the point `target` of the world is shown at the point `offset` of the window.
+
+### Drawing
+
+- `ClearBackground(color)`: Fill the window. Every frame begins with this.
+- `DrawPixel(posX, posY, color)`: One pixel.
+- `DrawLine(startPosX, startPosY, endPosX, endPosY, color)`: A line, one pixel thick.
+- `DrawLineEx(startPos, endPos, thick, color)`: A line, `thick` pixels thick.
+- `DrawLineBezier(startPos, endPos, thick, color)`: A line that eases out of one point and into the other.
+- `DrawCircle(centerX, centerY, radius, color)`: A filled circle.
+- `DrawCircleV(center, radius, color)`: The same, with the centre as a point.
+- `DrawCircleSector(center, radius, startAngle, endAngle, segments, color)`: A slice of a circle. Angles go clockwise from three o'clock.
+- `DrawCircleGradient(centerX, centerY, radius, inner, outer)`: A circle that goes from one colour at its centre to another at its edge.
+- `DrawCircleLines(centerX, centerY, radius, color)`: The outline of a circle.
+- `DrawEllipse(centerX, centerY, radiusH, radiusV, color)`: A filled ellipse, by its half width and half height.
+- `DrawEllipseLines(centerX, centerY, radiusH, radiusV, color)`: The outline of an ellipse.
+- `DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)`: A ring, or a part of one: good for a gauge.
+- `DrawRingLines(center, innerRadius, outerRadius, startAngle, endAngle, segments, color)`: The outline of a ring.
+- `DrawRectangle(posX, posY, width, height, color)`: A filled rectangle.
+- `DrawRectangleV(position, size, color)`: The same, with the position and the size as points.
+- `DrawRectangleRec(rec, color)`: The same, from a Rectangle.
+- `DrawRectanglePro(rec, origin, rotation, color)`: A rectangle turned about `origin`, a point within it, which is put at the place of rec.
+- `DrawRectangleGradientV(posX, posY, width, height, top, bottom)`: From one colour at the top to another at the bottom.
+- `DrawRectangleGradientH(posX, posY, width, height, left, right)`: From one colour at the left to another at the right.
+- `DrawRectangleLines(posX, posY, width, height, color)`: The outline of a rectangle.
+- `DrawRectangleLinesEx(rec, lineThick, color)`: An outline `lineThick` pixels thick, inside the rectangle.
+- `DrawRectangleRounded(rec, roundness, segments, color)`: With round corners: roundness 100 makes a pill. 8 segments are plenty.
+- `DrawRectangleRoundedLines(rec, roundness, segments, color)`: The outline of the same.
+- `DrawTriangle(v1, v2, v3, color)`: A filled triangle. Here its corners may be in any order.
+- `DrawTriangleLines(v1, v2, v3, color)`: The outline of a triangle.
+- `DrawPoly(center, sides, radius, rotation, color)`: A regular polygon, such as a hexagon.
+- `DrawPolyLines(center, sides, radius, rotation, color)`: The outline of a regular polygon.
+- `DrawPolyLinesEx(center, sides, radius, rotation, lineThick, color)`: The same, `lineThick` pixels thick.
+- `DrawText(text, posX, posY, fontSize, color)`: Text, by its top left corner. raylib's font is at its best in sizes of 10, 20, 30...
+- `DrawFPS(posX, posY)`: How many frames a second are being drawn.
+- `DrawTextCentered(text, centerX, posY, fontSize, color)`: Text with its middle at centerX. Not of raylib: a spec cannot measure text.
+- `DrawTexture(texture, posX, posY, tint)`: A picture, by its top left corner. A tint of WHITE leaves it as it is.
+- `DrawTextureV(texture, position, tint)`: The same, with the position as a point.
+- `DrawTextureEx(texture, position, rotation, scale, tint)`: A picture turned about its corner, and larger or smaller.
+- `DrawTextureRec(texture, source, position, tint)`: The part `source` of a picture: see SheetRec. A negative width shows it mirrored.
+- `DrawTexturePro(texture, source, dest, origin, rotation, tint)`: The part `source` of a picture, made to fill `dest`, and turned about `origin`.
+- `DrawPixels(rows, posX, posY, scale, colors)`: A picture that is written in the spec, a string for each row. `colors` says the colour of each letter, and what has none is see-through. Each dot is `scale` pixels wide; with a scale below 0 it is mirrored. Not of raylib.
+- `Mode2D(camera, frame)`: BeginMode2D: a frame seen by a camera.
+- `ScissorMode(x, y, width, height, frame)`: BeginScissorMode: only what is inside this rectangle of a frame.
+
+### Drawing in space
+
+- `Vector3(x, y, z)`: A point in space, or a size.
+- `Vector3Add(v1, v2)`: The first plus the second.
+- `CAMERA_PERSPECTIVE`: Things look smaller as they are further away.
+- `CAMERA_ORTHOGRAPHIC`: Things look as large wherever they are; fovy is then the height of what is seen.
+- `Camera3D(position, target, up, fovy, projection)`: An eye at `position` that looks at `target`. fovy is how much it sees from top to bottom, in degrees: 45 is usual.
+- `Mode3D(camera, frame)`: BeginMode3D: a frame in space, seen by a camera.
+- `SmoothMode3D(id, milliseconds, camera, frame)`: The same, with a camera that glides to where it is to be. Only the camera glides, not the frame.
+- `Turn3D(origin, axis, degrees, frame)`: A frame turned about a line through `origin` that goes along `axis`. In a Smooth it rolls. Not of raylib.
+- `DrawLine3D(startPos, endPos, color)`: A line.
+- `DrawTriangle3D(v1, v2, v3, color)`: A triangle, which can be seen from both sides.
+- `DrawPlane(centerPos, size, color)`: A piece of ground, by its middle. It can be seen from above.
+- `DrawCube(position, width, height, length, color)`: A box, by its middle: width goes along x, height along y, and length along z.
+- `DrawCubeV(position, size, color)`: The same, with the size as a point.
+- `DrawCubeWires(position, width, height, length, color)`: The edges of a box.
+- `DrawCubeWiresV(position, size, color)`: The same, with the size as a point.
+- `DrawSphere(centerPos, radius, color)`: A ball.
+- `DrawCylinder(position, radiusTop, radiusBottom, height, slices, color)`: A cylinder that stands on `position`. With a radiusTop of 0 it is a cone, and with 4 slices a pyramid.
+- `DrawGrid(slices, spacing)`: Lines on the ground, about the middle, to see where things are.
+- `DrawBillboard(camera, texture, position, scale, tint)`: A picture that stands in space, and always faces the camera.
+- `DrawModel(model, position, scale, tint)`: The name of a model's file, beside the spec: .glb, .gltf, .obj, .iqm, .vox or .m3d. Models are not shaded.
+- `DrawModelEx(model, position, rotationAxis, rotationAngle, scale, tint)`: A model turned about an axis, and larger or smaller along each.
+
+### Sound
+
+- `PlaySound(sound)`: The name of a sound's file, beside the spec: .wav, .ogg or .mp3.
+- `PlayTone(frequency, milliseconds)`: A beep. Not of raylib.
+- `SetSoundVolume(sound, volume)`: The volume of a sound from now on, in percent.
+- `SetSoundPitch(sound, pitch)`: How high it sounds, and how fast it goes: 200 is an octave up, and half as long.
+- `SetSoundPan(sound, pan)`: Where it comes from: 0 is one side, 50 the middle, 100 the other.
+- `PlayToneEx(wave, frequency, endFrequency, milliseconds, volume)`: A sound that slides from one frequency to another. The wave is "square", "sine", "triangle" or "noise". Not of raylib.
+
+### Music
+
+- `PlayMusicStream(music)`: The name of a file, beside the spec: .ogg, .mp3 or .wav.
+- `SetMusicVolume(music, volume)`: Its volume, in percent.
+- `PlayTune(notes, milliseconds, wave, volume)`: A tune that needs no file: a sequence of frequencies, each so long; 0 is a rest. Not of raylib.
+- `MidiNote(n)`: The frequency of a note, as MIDI counts them: 60 is the middle C, 69 the A of 440, and 12 more are an octave.
+
+### Effects and animation
+
+- `Smooth(id, milliseconds, frame)`: The frame, gliding from where one with this id was drawn last.
+- `Animation(milliseconds, frames)`: One frame after another, each for so long, for ever.
+- `SheetRec(index, columns, width, height)`: The picture at an index, from 0, of a sheet of so many columns, for DrawTextureRec.
+- `Burst(position, count, color, speed, milliseconds)`: Particles that fly out of a point, at up to `speed` pixels a second, and fade.
+- `Shake(pixels, milliseconds)`: Shake the whole picture, by up to so many pixels, less and less.
+- `Flash(color, milliseconds)`: Fill the window with a colour that fades.
+
+### Numbers and vectors
+
+- `Min(a, b)`: The smaller of two.
+- `Max(a, b)`: The larger of two.
+- `Abs(a)`: Without its sign.
+- `Sign(a)`: -1, 0 or 1.
+- `Clamp(value, min, max)`: The nearest to value that is from min to max.
+- `Wrap(value, min, max)`: value, going round from max to min: for a world whose edges meet.
+- `Lerp(start, end, amount)`: Between start and end, by an amount in percent.
+- `Range(f)`: The values of a function: what is in a sequence.
+- `Vector2Add(v1, v2)`: Two vectors, added.
+- `Vector2Subtract(v1, v2)`: The way from v2 to v1.
+- `Vector2Scale(v, scale)`: A vector so many times as long.
+
+### Collisions
+
+- `CheckCollisionRecs(rec1, rec2)`: Do two rectangles overlap? Not if they only touch.
+- `CheckCollisionPointRec(point, rec)`: Is a point in a rectangle?
+- `CheckCollisionPointCircle(point, center, radius)`: Is a point in a circle, or on its edge?
+- `CheckCollisionCircles(center1, radius1, center2, radius2)`: Do two circles touch?
+- `CheckCollisionCircleRec(center, radius, rec)`: Does a circle touch a rectangle?
+- `GetCollisionRec(rec1, rec2)`: What two rectangles have in common; of no size if nothing.
+
+### Cells and levels (EXTENDS Grid)
+
+- `Cells(cols, rows)`: All the cells of a board.
+- `CellsWith(level, chars)`: Where a level has one of these characters. A level is a sequence of strings, one for a row, each as long as the first.
+- `Toward`: What to add to a cell, or a position, to go that way. Its DOMAIN is the four keys.
+- `Beside(cell)`: The four cells that share a side with this one.
+- `Around(cell)`: The eight that touch it.
+- `Steps(from, to)`: How many steps from one cell to another, with nothing in the way.
+- `Reachable(from, open)`: The cells that can be walked to from some cells without leaving `open`.
+
+### Between cells and pixels (EXTENDS Grid)
+
+- `CellRec(cell, size)`: The square that a cell is, on a board of squares of a size.
+- `CellAt(position, size)`: The cell at a position.
+- `CellsUnder(rec, size)`: The cells that a rectangle covers some of.
+- `DrawTiles(texture, columns, size, level, tiles)`: Draw a level from a sprite sheet: tiles gives the index in the sheet for a character.
+
+### Moving among solids (EXTENDS Physics)
+
+- `MoveX(rec, dx, solids)`: A rectangle, moved sideways by dx, or as far as the first solid in the way.
+- `MoveY(rec, dy, solids)`: The same, up or down.
+- `Move(rec, velocity, solids)`: Both: sideways, then up or down, so that it slides along walls and floors.
+- `Overlaps(rec, solids)`: Is it in one of them?
+- `OnFloor(rec, solids)`: Does it stand on one of them?
+
+### Feel in whole numbers (EXTENDS Kit)
+
+- `Axis(keys, less, more)`: -1, 0 or 1: which of two keys is held.
+- `One(condition)`: 1 if a condition holds, and 0 if not: to count with, or to multiply by.
+- `Approach(value, goal, by)`: From value towards a goal, by no more than `by`.
+- `Sin(degrees)`: The sine of an angle in degrees, in thousandths.
+- `Cos(degrees)`: The cosine, in thousandths.
+- `Polar(from, degrees, far)`: The point that is `far` from another, in a direction in degrees: 0 is to the right, and 90 down.
+- `Sqrt(n)`: The square root of a whole number, rounded down.
+- `Distance(a, b)`: How far one point is from another.
+- `StepTo(from, to, length)`: A step of a length from one point towards another, and no further than there.
+- `EaseOut(a, b, t, n)`: The way from a to b at time t of n, quick at first: for what arrives.
+- `EaseIn(a, b, t, n)`: The same, slow at first: for what leaves.
+- `EaseBoth(a, b, t, n)`: The same, slow at both ends: for a camera, and all that goes from place to place.
+- `EaseBack(a, b, t, n)`: The same, a little too far and back: for what celebrates.
+- `Scatter(n)`: A number from 0 to 99 that looks like chance, and is always the same for the same n: for scenery.
+
+### Pictures to begin with (EXTENDS Kit)
+
+- `Paint`: The colours of the pictures, by letter.
+- `Things`: Pictures of things, by name.
+- `DrawThing(name, x, y, scale)`: One of the Things, with its middle at x, y, and each dot `scale` pixels wide; below 0 it looks to the left.
+- `DrawShape(name, x, y, scale, color)`: The same all in one colour: a shadow, a flash, or a thing not yet found.
+- `DrawHero(x, y, side, pose)`: The hero of the recipes, 36 pixels high, with the feet at x, y. The side is 1 or -1, and the pose "stand", "run1", "run2", "jump" or "hurt".
+- `DrawHeroShape(x, y, side, pose, color)`: The hero all in one colour.
+- `Man(x, y)`: The rectangle that a hero is, for Move and the like, by its top left corner.
+- `DrawMan(man, side, v)`: The hero in such a rectangle, in the pose that goes with falling at a speed of v, or with walking.
+
+### Scenery and gauges (EXTENDS Kit)
+
+- `Meadow`: A day in the hills.
+- `Night`: The same place at night.
+- `Room`: The inside of somewhere.
+- `Field`: A floor seen from above.
+- `Space`: Outer space.
+- `DrawSolids(solids)`: Ground to stand on, for each of some rectangles.
+- `DrawBar(x, y, width, height, value, most, color)`: A gauge that is value out of most full.
+- `DrawHearts(x, y, value, most)`: So many hearts, out of so many.
+- `Say(text)`: A line of text at the top, that can be read on any ground.
+
+Colours: LIGHTGRAY, GRAY, DARKGRAY, YELLOW, GOLD, ORANGE, PINK, RED, MAROON, GREEN, LIME, DARKGREEN, SKYBLUE, BLUE, DARKBLUE, PURPLE, VIOLET, DARKPURPLE, BEIGE, BROWN, DARKBROWN, WHITE, BLACK, BLANK, MAGENTA, RAYWHITE, or <<r, g, b>> or <<r, g, b, a>> from 0 to 255.
+
+Keys: "a" to "z", "0" to "9", "left", "right", "up", "down", "space", "enter", "tab", "backspace", "shift", "ctrl", "alt", "mouse_left", "mouse_right", "mouse_middle". On a phone, those that a spec names become buttons, so name few.
+
+`Window == [title |-> "Name", width |-> 640, height |-> 480, tps |-> 20]`. `Kept == {"best"}` keeps those variables from one time to the next.
+
+## When it goes wrong
+
+### Messages
+
+| It says | It means |
+|---|---|
+| `Next does not say what becomes of lives` | In some way through `Next`, there is no `lives' = ...`. Add it, or `UNCHANGED lives` |
+| `there is no operator called NewStar` | A misspelling, or it is defined further down than where it is used |
+| `it is to use itself, write RECURSIVE Sum(_)` | An operator is not known inside its own definition, unless it is announced |
+| `KeysDown and KeysPressed give a set of keys` | Write `"up" \in keys`, not `keys = "up"` |
+| `Game.cfg:1: unexpected '<'` | A `.cfg` has only numbers, strings, names and sets. Define a sequence in the spec, and write `Level <- Small` |
+| `precedence conflict between ops + and %` | TLA⁺ will not guess. Write `1 + (i % 2)` |
+| `there is no key called "upp"` | The names are in the guide |
+| `not a frame: 5` | `Draw` gives something that is neither a command nor a sequence or set of them. Often it is an `IF` whose `ELSE` should be `<<>>` |
+| `takes 5 arguments, given 4` | Look the command up in the reference |
+| `"blurple" is not a colour` | Use one of these, or `<<r, g, b>>` |
+| `cannot apply Head to the empty sequence` | Ask for `s # <<>>` first |
+| `Init has no solution` | Two parts of `Init` contradict each other, or a set that it chooses from is empty |
+| `does not say what winning is` | `solve`, `explore` and hints want `Won == ...` |
+
+While you play with `--watch`, a mistake stops the game and shows the line, and mending it goes on from where you were.
+
+### It plays, but not as I meant
+
+- **Nothing moves.** If no step is possible, the game stands still. Press F1 to see the state, and look for a part of `Next` that is never true:
+  `x' = x + 1 /\ x' = 5` can only be when `x` is 4.
+- **It moves by itself, at random.** Two parts of a `\/` are possible at once, and the dice decide. Give them guards that exclude each other.
+- **A key works once and then not.** `KeysPressed` is only the moment that a key goes down. For as long as it is held, use `KeysDown`.
+- **Everything is too fast.** `Window == [..., tps |-> 20]` sets the ticks in a second. Without it there are 60.
+- **It jerks.** Put what moves into a `Smooth`, with the milliseconds of a tick: 50 at 20 ticks a second.
+- **It glides across the whole window when it starts again.** Give the `Smooth` another name for each life or level: `Smooth(<<"hero", level>>, 50, ...)`.
+- **A picture is not there.** The file has to be beside the spec, and named in it as text: `"cat.png"`.
+
+### The checker never ends
+
+There are too many states. `tstudio check` prints how many it has found; if the number still grows after a minute, make the world smaller.
+
+- Is there a number that only grows, such as a score, or a clock? Stop it at a goal, or leave it out with `VIEW` in the `.cfg`.
+  If a clock only says where things are on their rounds, let it go round: `turn' = (turn + 1) % 40`.
+- Smaller constants in `Game.cfg`: 4 by 4 finds nearly every mistake that 40 by 40 has.
+- Larger steps. A thing that moves by 1 of 20 cells has a tenth of the states of one that moves by 1 of 200 pixels, and the same rules.
+- One key at a time: `CONSTANT KeysPressed <- OneAtATime`.
+- Let each level be checked by itself, as Tumble does.
+
+## Commands
+
+### tstudio new
+
+```sh
+tstudio new [--template NAME] PATH
+```
+
+Start a new game: a small one that works, from a template for each kind of game.
+
+| Option | |
+|-|-|
+| `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story |
+
+### tstudio run
+
+```sh
+tstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME
+```
+
+Play a game.
+
+| Option | |
+|-|-|
+| `--watch` | reload when the spec changes, keeping the state |
+| `--record FILE` | save every state as a trace |
+| `--seed N` | make the dice repeatable |
+| `--tps N` | ticks per second |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio check
+
+```sh
+tstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME
+```
+
+Check every possible play.
+
+| Option | |
+|-|-|
+| `--replay` | show what is found, as a game |
+| `--tps N` | ticks per second |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio test
+
+```sh
+tstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
+```
+
+Run the tests of a game, or of all in a folder.
+
+| Option | |
+|-|-|
+| `--only TEXT` | the tests with this in their name |
+| `--update` | write the snapshots anew |
+| `--coverage` | say which IFs of the spec the tests take only one way |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+
+### tstudio solve
+
+```sh
+tstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME
+```
+
+Find the shortest play that makes the spec's Won true.
+
+| Option | |
+|-|-|
+| `--each` | from every start by itself, such as each level |
+| `--replay` | show what is found, as a game |
+| `--play` | use the constants for playing, not checking |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--tps N` | ticks per second |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio explore
+
+```sh
+tstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+```
+
+Say what is in a game: how large it is, where a player can get stuck, and what never happens.
+
+| Option | |
+|-|-|
+| `--goal EXPR` | what to reach, instead of Won |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio levels
+
+```sh
+tstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+```
+
+Search all that Init allows for the levels that take longest to win, or as long as you say.
+
+| Option | |
+|-|-|
+| `--within A..B` | only levels whose shortest win takes this many ticks |
+| `--best N` | how many to show (5) |
+| `--seed N` | make the dice repeatable |
+| `--goal EXPR` | what to reach, instead of Won |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio compare
+
+```sh
+tstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
+```
+
+Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like.
+
+| Option | |
+|-|-|
+| `--show EXPR` | also this expression, on average at the end of random plays |
+| `--runs N` | runs (10) |
+| `--ticks N` | ticks in a run (1000) |
+| `--seed N` | make the dice repeatable |
+| `--seconds N` | give up after this long |
+| `--workers N` | processes that check (one per core) |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio guide
+
+```sh
+tstudio guide 
+```
+
+Print all that is to be known to write a game, for an assistant to read.
+
+### tstudio build
+
+```sh
+tstudio build [--html] [-o FILE] GAME
+```
+
+Make a program, or with --html one web page, that is the game.
+
+| Option | |
+|-|-|
+| `--html` | one HTML5 page, not a program |
+| `-o FILE` | the file to write |
+
+### tstudio replay
+
+```sh
+tstudio replay [--tps N] [--cfg FILE] GAME TRACE
+```
+
+Watch a trace that check or run --record saved.
+
+| Option | |
+|-|-|
+| `--tps N` | ticks per second |
+| `--cfg FILE` | use this .cfg file |
+
+### tstudio sim
+
+```sh
+tstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME
+```
+
+Play randomly without a window, checking the invariants.
+
+| Option | |
+|-|-|
+| `--ticks N` | ticks in a run (1000) |
+| `--runs N` | runs (10) |
+| `--seed N` | make the dice repeatable |
+| `--cfg FILE` | use this .cfg file |
+
+### The words of a test
+
+See Testing for how they are used.
+
+| Step | |
+|-|-|
+| `config` | FILE.cfg: use these constants, from the beginning. Without it, the ones for playing |
+| `seed` | N: these dice, from the beginning. Without it, 1 |
+| `start` | EXPR: the initial state that is like this |
+| `given` | VARIABLE = EXPR: change the state, as if the game had come to it |
+| `hold` | KEYS [N], KEYS until EXPR: hold them, as in `right+space`, for N ticks, or until it is true. With `where EXPR` after it, the dice fall that way |
+| `press` | KEYS...: tap them, a tick for each; `up+space` is both at once. It can have `where EXPR` too |
+| `wait` | [N], until EXPR: hold nothing |
+| `point` | X Y, or an expression for a position: put the mouse there |
+| `click` | The same, and press the left button |
+| `play` | [N]: N ticks (1000) of a random player, who draws every frame, too |
+| `replay` | FILE: what `tstudio run --record` saved can still be played |
+| `expect` | EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. `not draws`, `not plays` |
+| `snapshot` | [NAME]: the frame is what it was when `tstudio test --update` wrote it down |
+| `can` | EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer |
+| `never` | EXPR: from here no player and no dice can make it true |
+| `always` | can EXPR: wherever a player can get to from here, it can still be made true: there are no traps |
+| `check` | [INVARIANT...]: every play keeps the invariants, those of the .cfg if none are named |
+
+## Testing a game
+
+A game that is a pure description of states and steps is easy to test: put it
+in a state, press keys, look at the state. It can also be *asked* things that no
+other engine can answer, such as whether a level can be finished at all.
+
+The tests of `Snake.tla` are in `Snake.test`, beside it:
+
+```
+test eats and grows
+    given food = <<3, 1>>
+    hold right where food = <<9, 9>>
+    expect Len(snake) = 3
+    expect plays Burst
+
+test dies on the wall
+    hold up until phase = "dead"
+    press space
+    expect phase = "play"
+```
+
+```sh
+tstudio test Snake.tla            # or a folder, for all the games in it
+tstudio test --only wall Snake.tla
+```
+
+```
+Snake.test
+  ok    eats and grows
+  FAIL  dies on the wall
+        Snake.test, line 11, after 2 ticks:
+          expect phase = "play"
+        phase is "dead", not "play"
+        The state:
+          /\ snake = <<<<2, 1>>, <<1, 1>>>>
+          ...
+```
+
+No window opens, so tests run as well on a server. The command fails if a test does.
+
+### The language
+
+A line that begins with `test` begins a test, and the rest of it is its name. Each
+line after that is a step: a word, and what it is about. A line that is further in
+goes on with the step before it. `\*` begins a comment. Steps before the first test
+are done at the start of every test.
+
+What is expected, and every value, is TLA+, evaluated in the game's own module:
+all of its operators and constants are there to be used.
+
+#### Beginning
+
+Every test starts in an initial state, with the constants you play with
+(`Snake.play.cfg` if there is one), and the same dice each time.
+
+    given food = <<3, 1>>          change a variable, as if the game had come to it
+    start piece.kind = "I"         the initial state that is like this
+    config Snake.cfg               other constants, such as a smaller world
+    seed 7                         other dice
+
+#### Playing
+
+    press space                    tap a key, for one tick
+    press left left up             one after another
+    press up+space                 two at once
+    hold right 10                  hold a key for ten ticks
+    hold right until x = 100       until something is true (after one tick at least)
+    wait 5                         press nothing; `wait until` too
+    click 40 30                    the left button, at a place
+    point 40 30                    only the mouse
+    play 500                       500 ticks of a player who presses anything
+
+Dice fall as the seed says. Where a test needs them to fall one way, say what the next
+state is to be like: `press space where ball.dx > 0`. The invariants of the `.cfg` are watched
+after every tick, and a test in which one breaks has failed.
+
+#### Looking
+
+    expect lives = 2
+    expect draws DrawText("length 3", 6, 3, 20, LIGHTGRAY)
+    expect not draws DrawCircle
+    expect plays PlayTone
+    snapshot
+
+`draws` looks in the frame, and `plays` in the sounds and effects of the last tick. Give them
+a whole command, or its name.
+
+`snapshot` holds the whole frame to what it was. `tstudio test --update` writes the frames
+into `Snake.snapshots/`, as text with a command on each line, so that a change to a picture
+can be read in a diff. Keep them with the spec.
+
+#### Asking the checker
+
+These look at *every* way to go on from where the test is: every player, and every dice.
+
+    can Won                        there is a way
+    can Won in 23                  and the shortest takes 23 ticks
+    never lives < 0                there is no way
+    always can Won                 wherever one can get to from here, there is still a way: no traps
+    check                          every play from the beginning keeps the invariants
+
+This is how to hold on to a level's design. From Cavern:
+
+```
+test level 3
+    config Cavern.cfg
+    start level = 3
+    can Won in Best[level]
+```
+
+If a change to the jump makes the level impossible, or opens a way round, this
+fails and shows the keys. The checker needs a small world to answer soon, so such tests often begin
+with `config`. It gives up after 60 seconds; `--seconds` changes that.
+
+Mind that `never` means no player at all. If the game can be restarted, a player who restarts it counts.
+
+#### Recordings
+
+    replay bug.trace               what was recorded can still be played, step for step
+
+Record one with `tstudio run --record bug.trace Snake.tla`. A trace that `tstudio check` saved
+will do too, though once the bug is fixed the test should then fail.
+
+### What the tests miss
+
+    tstudio test --coverage Snake.tla
+
+```
+  24 of the 26 ways that the IFs of the spec can go (92%)
+    Snake.tla, line 45: IF free = {}   was never TRUE
+    Snake.tla, line 75: IF phase = "won"   was never TRUE
+```
+
+Each `IF` can go two ways. This says which way the tests never went, by playing or drawing: here, that no
+test fills the board. `tstudio explore` asks the same of *every* play, so what it finds can
+never happen at all:
+
+```
+What never happens in any play:
+    Pong.tla, line 59: IF Touches(0, left', x, y)   is never TRUE
+```
+
+That was a mistake of ours. In the small Pong that we checked, the ball went two units at a time, and
+stepped over the paddle. Every invariant held.
+
+### What to test
+
+- Small steps that you would explain to someone: *a ball past the paddle is a point for the other side*.
+- Claims about all plays, as invariants in the `.cfg`: *nothing is ever inside a wall*. `check` covers those.
+- That good things are possible: `can Won`, `can score[1] = Goal`. An invariant holds easily in a world
+  where nothing happens.
+- The screens that matter, with `snapshot`.
+
+Each game in examples has a file of tests to start from. All the words are in the
+list of commands.
+
+## A whole game, in real time, with dice
+
+Runner.tla
+
+```tla
+------------------------------- MODULE Runner -------------------------------
+(* It runs by itself. Space jumps; hold it to jump further.                *)
+EXTENDS Studio
+
+CONSTANTS Ahead,     \* columns to see
+          Goal
+VARIABLES y, v,      \* how high, and how fast he rises
+          road,      \* what is ahead, a column at a time: 0 nothing, 1 a cactus
+          run, over
+vars == <<y, v, road, run, over>>
+
+Px     == 40
+Jump   == 2          \* how fast he leaves the ground
+Gap    == 3          \* columns that are free after a cactus, or nobody could land
+Window == [title |-> "Runner", width |-> Ahead * Px, height |-> 240, tps |-> 12]
+Won    == run >= Goal
+Flat   == [i \in 1..Ahead |-> 0]
+Init   == y = 0 /\ v = 0 /\ road = Flat /\ run = 0 /\ over = FALSE
+
+Room   == \A i \in Ahead-Gap+1..Ahead : road[i] = 0
+
+Step(keys) ==
+    /\ \E new \in IF Room THEN {0, 1} ELSE {0} : road' = Append(Tail(road), new)
+    /\ LET up == IF y = 0 THEN IF "space" \in keys THEN Jump ELSE 0
+                 ELSE IF v > 0 /\ "space" \in keys THEN v - 1 ELSE Min(v - 1, 0)
+       IN  y' = Max(0, y + up) /\ v' = IF y + up <= 0 THEN 0 ELSE up
+    /\ over' = (road'[2] = 1 /\ y' = 0)     \* he is in the second column
+    /\ run' = run + 1
+
+Next ==
+    \/ ~over /\ ~Won /\ \E keys \in KeysDown({"space"}) : Step(keys)
+    \/ (over \/ Won) /\ \E taps \in KeysPressed({"space"}) :
+           "space" \in taps /\ y' = 0 /\ v' = 0 /\ road' = Flat /\ run' = 0 /\ over' = FALSE
+
+\* Pictures, a letter for each dot. He runs on two legs, one after the other.
+Him(legs)  == << "...hhhh", "...hwhh", "...hhhh", "h.hhh..", "hhhhhh.", ".hhhh..", legs >>
+Cactus     == << "..g..", "g.g..", "g.g.g", "ggg.g", "..ggg", "..g..", "..g.." >>
+Paint      == [h |-> IF over THEN GRAY ELSE MAROON, w |-> WHITE, g |-> DARKGREEN]
+
+Draw == <<
+    ClearBackground(RAYWHITE),
+    DrawRectangle(0, 200, Ahead * Px, 40, BEIGE),
+    Smooth("road", 83, {DrawRectangle((i - 1) * Px + 12, 200, 6, 4, BROWN) : i \in 1..Ahead}),
+    {DrawPixels(Cactus, (i - 1) * Px + 6, 165, 5, Paint) : i \in {i \in 1..Ahead : road[i] = 1}},
+    Smooth("him", 83, DrawPixels(Him(IF run % 2 = 0 THEN ".h..h.." ELSE "..hh..."), Px, 165 - y * 30, 5, Paint)),
+    DrawText(run, 10, 10, 20, DARKGRAY),
+    IF Won THEN DrawTextCentered("you made it", (Ahead * Px) \div 2, 60, 30, GOLD)
+    ELSE IF over THEN DrawTextCentered("space to run again", (Ahead * Px) \div 2, 60, 20, DARKGRAY) ELSE <<>>
+  >>
+Sound   == IF over' /\ ~over THEN PlayToneEx("square", 200, 60, 300, 80) ELSE IF y = 0 /\ y' > 0 THEN PlayToneEx("sine", 300, 600, 90, 60) ELSE <<>>
+Effects == IF over' /\ ~over THEN Shake(8, 250) ELSE <<>>
+
+OnTheGround == y >= 0
+=============================================================================
+```
+
+Runner.cfg
+
+```
+CONSTANTS
+  Ahead = 6
+  Goal = 20
+INVARIANT OnTheGround
+```
+
+Runner.test
+
+```
+test he jumps, and comes down
+  hold space
+  expect y = 2
+  wait until y = 0
+  expect ~over
+
+test a cactus ends it
+  given road = [Flat EXCEPT ![3] = 1]
+  wait
+  expect over
+  expect plays Shake
+  press space
+  expect ~over /\ run = 0
+
+test over it goes
+  given road = [Flat EXCEPT ![4] = 1]
+  hold space until y = 0
+  expect ~over
+
+test it can be won, whatever the road was so far
+  config Runner.cfg
+  can Won
+
+test a monkey
+  play 300
+```
+
+## A whole game, turn by turn, with the mouse, for two
+
+Board.tla
+
+```tla
+------------------------------- MODULE Board --------------------------------
+(* Three in a row, against a player who puts a stone anywhere. Move with   *)
+(* the arrows and put a stone with space. Then make it play well.          *)
+EXTENDS Studio, Grid
+
+VARIABLES stones,    \* what is on each cell: "" nothing, "X" yours, "O" theirs
+          hand       \* the cell that you point at
+vars == <<stones, hand>>
+
+Board  == Cells(3, 3)
+Lines  == {{<<1, i>>, <<2, i>>, <<3, i>>} : i \in 1..3} \cup {{<<i, 1>>, <<i, 2>>, <<i, 3>>} : i \in 1..3}
+          \cup {{<<1, 1>>, <<2, 2>>, <<3, 3>>}, {<<3, 1>>, <<2, 2>>, <<1, 3>>}}
+Has(s, who) == \E l \in Lines : \A c \in l : s[c] = who
+Free(s)     == {c \in Board : s[c] = ""}
+Won    == Has(stones, "X")
+Lost   == Has(stones, "O")
+Over   == Won \/ Lost \/ Free(stones) = {}
+Window == [title |-> "Board", width |-> 300, height |-> 350, tps |-> 30]
+
+Empty == [c \in Board |-> ""]
+Init  == stones = Empty /\ hand = <<2, 2>>
+
+Answer(s) == IF Has(s, "X") \/ Free(s) = {} THEN {s} ELSE {[s EXCEPT ![c] = "O"] : c \in Free(s)}
+
+Next ==
+    \E taps \in KeysPressed(DOMAIN Toward \cup {"space"}) :
+        IF "space" \in taps
+        THEN /\ UNCHANGED hand
+             /\ IF Over THEN stones' = Empty
+                ELSE stones[hand] = "" /\ stones' \in Answer([stones EXCEPT ![hand] = "X"])
+        ELSE /\ \E k \in taps : hand' = <<Clamp(hand[1] + Toward[k][1], 1, 3), Clamp(hand[2] + Toward[k][2], 1, 3)>>
+             /\ UNCHANGED stones
+
+Stone(c) ==
+    LET x == c[1] * 100 - 50  y == c[2] * 100 - 50
+    IN  IF stones[c] = "X" THEN << DrawLineEx(<<x - 28, y - 28>>, <<x + 28, y + 28>>, 10, BLUE), DrawLineEx(<<x + 28, y - 28>>, <<x - 28, y + 28>>, 10, BLUE) >>
+        ELSE IF stones[c] = "O" THEN DrawRing(<<x, y>>, 22, 33, 0, 360, 32, RED) ELSE <<>>
+Draw == <<
+    ClearBackground(RAYWHITE),
+    Smooth("hand", 60, DrawRectangleRec(CellRec(hand, 100), <<255, 235, 150>>)),
+    {<<DrawRectangle(i * 100 - 2, 0, 4, 300, GRAY), DrawRectangle(0, i * 100 - 2, 300, 4, GRAY)>> : i \in 1..2},
+    {Stone(c) : c \in Board},
+    DrawTextCentered(IF Won THEN "you win" ELSE IF Lost THEN "you lose" ELSE IF Over THEN "nobody wins" ELSE "arrows and space", 150, 315, 20, DARKGRAY)
+  >>
+Sound == IF stones' # stones THEN PlayTone(IF Over' THEN 660 ELSE 220, 90) ELSE <<>>
+
+InTurn     == LET n(who) == Cardinality({c \in Board : stones[c] = who}) IN n("X") - n("O") \in {0, 1}
+OneWinner  == ~(Won /\ Lost)
+=============================================================================
+```
+
+Board.cfg
+
+```
+CONSTANT KeysPressed <- OneAtATime
+INVARIANTS InTurn OneWinner
+```
+
+Board.test
+
+```
+test a stone goes where the hand is
+  press left
+  press space where stones[<<3, 3>>] = "O"
+  expect stones[<<1, 2>>] = "X"
+  expect hand = <<1, 2>>
+
+test not on another
+  given stones = [Empty EXCEPT ![<<2, 2>>] = "O", ![<<1, 1>>] = "X"]
+  press space
+  expect stones[<<2, 2>>] = "O"
+
+test three in a row
+  given stones = [Empty EXCEPT ![<<1, 2>>] = "X", ![<<3, 2>>] = "X", ![<<1, 1>>] = "O", ![<<2, 1>>] = "O"]
+  press space
+  expect Won
+  press space
+  expect stones = Empty
+
+test nobody has to win
+  config Board.cfg
+  can Won
+  can Lost
+  can Over /\ ~Won /\ ~Lost
+
+test a monkey
+  play 200
+```

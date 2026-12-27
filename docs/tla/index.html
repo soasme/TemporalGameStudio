@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The language · Temporal Game Studio</title>
+<meta name="description" content="TLA⁺ is mathematics that a computer can read, with a few symbols typed in letters. There are no statements that do things one after another. You say what is true of the state now, and of the state after a tick. This page has all that most games need, by what you want to say. The reference has what the studio adds.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temporal Game Studio">
+<meta property="og:url" content="https://temporalgamestudio.julin.ai/docs/tla/">
+<meta property="og:title" content="The language · Temporal Game Studio">
+<meta property="og:description" content="TLA⁺ is mathematics that a computer can read, with a few symbols typed in letters. There are no statements that do things one after another. You say what is true of the state now, and of the state after a tick. This page has all that most games need, by what you want to say. The reference has what the studio adds.">
+<meta property="og:image" content="https://temporalgamestudio.julin.ai/img/templates/platformer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcb00">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+<header class="top">
+  <div class="wide bar">
+    <a href="../../"><strong>Temporal Game Studio</strong></a>
+    <nav aria-label="Documentation">
+      <a href="../">Documentation</a>
+      <a href="../prototyping/">Prototyping</a>
+      <a href="../tutorial/">Tutorial</a>
+      <a href="../templates/">Templates</a>
+      <a href="../guide/">Writing a game</a>
+      <a href="../recipes/">Small pieces</a>
+      <a href="../assistant/">With an assistant</a>
+      <a href="../tla/" aria-current=page>The language</a>
+      <a href="../reference/">Reference</a>
+      <a href="../testing/">Testing</a>
+      <a href="../help/">Help</a>
+      <a href="../commands/">Commands</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+<article>
+<h1 id="tla-for-game-makers">TLA⁺ for game makers</h1>
+<p>TLA⁺ is mathematics that a computer can read, with a few symbols typed in letters. There are no statements that do things one after another. You say what is true of the state now, and of the state after a tick. This page has all that most games need, by what you want to say. The <a href="../reference/">reference</a> has what the studio adds.</p>
+<h2 id="a-game-in-four-definitions">A game, in four definitions</h2>
+<pre class="listing text" tabindex="0">---- MODULE Mygame ----        the name of the file, without .tla
+EXTENDS Studio                 what it uses
+VARIABLES x, lives             what can change
+Init == ...                    what is true at the start
+Next == ...                    what is true of a tick
+Draw == ...                    the picture, a value
+====</pre>
+<p><code>==</code> defines: the name on the left stands for what is on the right. A definition comes before what uses it. <code>\*</code> begins a comment, to the end of the line, and <code>(*</code> and <code>*)</code> go around a long one.</p>
+<h2 id="what-becomes-of-a-variable">What becomes of a variable</h2>
+<div class="scroll"><table><thead><tr><th>To say</th><th>Write</th></tr></thead><tbody><tr><td>what <code>x</code> is after the tick</td><td><code>x'</code></td></tr><tr><td><code>x</code> goes up by one</td><td><code>x' = x + 1</code></td></tr><tr><td>it stays as it is</td><td><code>UNCHANGED x</code>, or <code>x' = x</code></td></tr><tr><td>several stay</td><td><code>UNCHANGED &lt;&lt;x, y, lives&gt;&gt;</code></td></tr><tr><td>only if</td><td><code>IF hit THEN lives' = lives - 1 ELSE UNCHANGED lives</code></td></tr><tr><td>the same, shorter</td><td><code>lives' = IF hit THEN lives - 1 ELSE lives</code></td></tr><tr><td>both this and that</td><td><code>/\ x' = 1</code> and below it, in the same column, <code>/\ y' = 2</code></td></tr><tr><td>any one of a set, by the dice</td><td><code>food' \in Free</code></td></tr></tbody></table></div>
+<p>Every tick has to say what becomes of <em>every</em> variable. If you forget one, the studio tells you which.</p>
+<p><code>=</code> never means "put into". <code>x' = x + 1</code> is a fact about two numbers. That is why the order of the lines does not matter, and why you cannot give <code>x'</code> one value and then another.</p>
+<h2 id="and-or-not">And, or, not</h2>
+<div class="scroll"><table><tbody><tr><td><code>/\</code></td><td>and</td></tr><tr><td><code>\/</code></td><td>or. In <code>Next</code>: one or the other happens, and if both can, the dice decide</td></tr><tr><td><code>~</code></td><td>not</td></tr><tr><td><code>#</code></td><td>is not equal to</td></tr><tr><td><code>=&gt;</code></td><td>implies: <code>a =&gt; b</code> is false only if a is true and b is not</td></tr></tbody></table></div>
+<p>A list of <code>/\</code> or <code>\/</code>, one under the other in one column, needs no brackets. The column matters:</p>
+<pre class="listing text" tabindex="0">/\ a
+/\ \/ b
+   \/ c        a, and either b or c</pre>
+<h2 id="numbers">Numbers</h2>
+<p>Whole ones only. <code>+ - *</code>, <code>a \div b</code> for division that rounds down, <code>a % b</code> for what is left, <code>2 ^ 5</code>, and <code>&lt; &gt; &lt;= &gt;=</code>. <code>1..9</code> is the set of numbers from 1 to 9. Mixed signs want brackets: <code>1 + (i % 2)</code>.</p>
+<p>For halves, count in halves. For a slow drift, count in hundredths of a pixel, and divide when you draw.</p>
+<h2 id="sets">Sets</h2>
+<p>A set has no order, and nothing twice. For things on a board, or shots in the air, it is often all you need.</p>
+<div class="scroll"><table><thead><tr><th>To say</th><th>Write</th></tr></thead><tbody><tr><td>these</td><td><code>{1, 2, 3}</code>, <code>{}</code></td></tr><tr><td>is it in there?</td><td><code>x \in S</code>, <code>x \notin S</code></td></tr><tr><td>both together, what is in both, without</td><td><code>S \cup T</code>, <code>S \cap T</code>, <code>S \ T</code></td></tr><tr><td>those that...</td><td><code>{f \in foes : f[2] &gt; 0}</code></td></tr><tr><td>each, changed</td><td><code>{&lt;&lt;s[1], s[2] - 1&gt;&gt; : s \in shots}</code></td></tr><tr><td>all pairs</td><td><code>(1..9) \X (1..5)</code>, or <code>{&lt;&lt;x, y&gt;&gt; : x \in 1..9, y \in 1..5}</code></td></tr><tr><td>how many</td><td><code>Cardinality(S)</code></td></tr><tr><td>is there one that..., are all</td><td><code>\E f \in foes : f = me</code>, <code>\A f \in foes : f # me</code></td></tr><tr><td>one of them, always the same</td><td><code>CHOOSE x \in S : x &gt; 3</code></td></tr></tbody></table></div>
+<h2 id="sequences">Sequences</h2>
+<p>In order, counted from 1.</p>
+<div class="scroll"><table><tbody><tr><td>these</td><td><code>&lt;&lt;"a", "b"&gt;&gt;</code>, <code>&lt;&lt;&gt;&gt;</code></td></tr><tr><td>the second</td><td><code>s[2]</code></td></tr><tr><td>how long</td><td><code>Len(s)</code></td></tr><tr><td>the first, and the rest</td><td><code>Head(s)</code>, <code>Tail(s)</code></td></tr><tr><td>one more at the end</td><td><code>Append(s, x)</code>, and in front <code>&lt;&lt;x&gt;&gt; \o s</code></td></tr><tr><td>a part</td><td><code>SubSeq(s, 2, 5)</code>, of a string too</td></tr><tr><td>each, changed</td><td><code>[i \in DOMAIN s \|-&gt; s[i] + 1]</code></td></tr><tr><td>those that...</td><td><code>SelectSeq(s, LAMBDA x : x &gt; 0)</code></td></tr></tbody></table></div>
+<p>A point is <code>&lt;&lt;x, y&gt;&gt;</code>, and <code>p[1]</code> its x.</p>
+<h2 id="records-and-functions">Records and functions</h2>
+<div class="scroll"><table><tbody><tr><td>a thing with named parts</td><td><code>[x \|-&gt; 5, y \|-&gt; 7]</code>, and <code>ball.x</code></td></tr><tr><td>the same, but for one part</td><td><code>[ball EXCEPT !.x = 9]</code></td></tr><tr><td>the same, with what was there as <code>@</code></td><td><code>[ball EXCEPT !.x = @ + ball.dx]</code></td></tr><tr><td>a value for each of a set</td><td><code>[c \in Cells \|-&gt; "empty"]</code>, and <code>board[c]</code></td></tr><tr><td>the same, but for one</td><td><code>[board EXCEPT ![c] = "stone"]</code></td></tr><tr><td>what it has values for</td><td><code>DOMAIN board</code></td></tr></tbody></table></div>
+<h2 id="names-for-a-while">Names for a while</h2>
+<p><code>LET a == 5  b == a * 2 IN a + b</code> names things for one expression. Use it wherever you would work something out twice.</p>
+<p><code>CASE x &lt; 0 -&gt; "left" [] x &gt; 0 -&gt; "right" [] OTHER -&gt; "here"</code> picks the first that is so.</p>
+<p>An operator can have parameters: <code>Near(a, b) == Abs(a - b) &lt; 5</code>. One that uses itself has to be announced: <code>RECURSIVE Sum(_)</code>.</p>
+<h2 id="the-player-and-the-dice">The player, and the dice</h2>
+<p><code>\E keys \in KeysDown({"left", "right"}) : Tick(keys)</code> says: <em>there is some set of keys, of these, with which the tick goes so</em>. When you play, it is the keys you hold.</p>
+<p>Whatever else you leave open is dice: <code>\E c \in deck : hand' = Append(hand, c)</code> draws a card. The dice are fair among the ways that are possible. To load them, make more ways: <code>\E roll \in 1..6 : ...</code>.</p>
+<p>To a checker, both mean <em>every</em> one. That is the whole trick: the same words that make a game to play make a question to ask.</p>
+<h2 id="coming-from-a-programming-language">Coming from a programming language</h2>
+<ul><li><b>There is no loop.</b> A set or a function says it of all at once: <code>{f(x) : x \in S}</code>.</li><li><b>Nothing is changed in place.</b> You say what the new value is, from the old.</li><li><b>There is no <code>else if</code> without an <code>else</code>.</b> An <code>IF</code> always has both, as it is a value.</li><li><b>A definition without parameters is worked out once</b>, if it does not look at a variable. Put tables there.</li><li><b><code>x'</code> of an operator</b> is what it will be: <code>Won'</code> is whether the game is won after the tick.</li></ul>
+<p>To go deeper: Leslie Lamport's <a href="https://lamport.azurewebsites.net/video/videos.html">video course</a>, and <a href="https://learntla.com">Learn TLA+</a>.</p>
+</article>
+</main>
+<footer class="wide">
+  <p><a href="https://github.com/soasme/TemporalGameStudio/blob/main/docs/tla.md">This page on GitHub</a></p>
+</footer>
+</body>
+</html>

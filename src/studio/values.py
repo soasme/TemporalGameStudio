@@ -4,7 +4,7 @@
     sequence / tuple            list
     record                      dict
     set                         {"#set": [...]}
-    any other function          {"#map": [[key, value], ...]}
+    any other function          {"#map": [[key, value], ...]}, and in a state so is a sequence at times: see items
     anything else               {"#tla": text}, such as a model value
 """
 
@@ -31,20 +31,6 @@ def items(v):
         if len(d) == len(v["#map"]) and all(i in d for i in range(1, len(d) + 1)):
             return [d[i] for i in range(1, len(d) + 1)]
     return None
-
-
-def plain(v):
-    """v with every sequence in it as a list."""
-    if type(v) is list:
-        return [plain(x) if type(x) in (list, dict) else x for x in v]
-    if type(v) is dict:
-        if "#tla" in v:
-            return v
-        if "#map" in v:
-            seq = items(v)
-            return plain(seq) if seq is not None else {"#map": [plain(kx) for kx in v["#map"]]}
-        return {k: plain(x) if type(x) in (list, dict) else x for k, x in v.items()}
-    return v
 
 
 def quote(s):

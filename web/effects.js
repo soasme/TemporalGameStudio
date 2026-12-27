@@ -14,7 +14,13 @@ const glided = (a, b, t) => {
   if (b[0] === "DrawPixels") c[4] = b[4];
   return c;
 };
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Are two values the same? Most often they are one object, or differ soon. */
+const same = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a), others = Object.keys(b);
+  return keys.length === others.length && keys.every((k, i) => k === others[i] && same(a[k], b[k]));
+};
 const some = () => Math.floor(Math.random() * 201) - 100;
 
 export class Stage {

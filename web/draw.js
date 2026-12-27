@@ -15,12 +15,16 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
   rl.SetTraceLogLevel(4);
 
   const made = new Map();
+  const named = new Map();   // the colours given by name, as most are
   const color = (v) => {
+    const known = named.get(v);
+    if (known) return known;
     const c = typeof v === "string" ? colors[v.toUpperCase()] : v;
     const ok = Array.isArray(c) && (c.length === 3 || c.length === 4) && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255);
     if (!ok) throw new Error(`${JSON.stringify(v)} is not a colour; use <<r, g, b>> or one of ${Object.keys(colors).join(", ").toLowerCase()}`);
     const key = c.join();
     if (!made.has(key)) made.set(key, new rl.Color({ r: c[0], g: c[1], b: c[2], a: c[3] ?? 255 }));
+    if (typeof v === "string") named.set(v, made.get(key));
     return made.get(key);
   };
   const integer = (v) => {
@@ -36,7 +40,9 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
   };
   const point = (v, struct) => {
     if (!Array.isArray(v) || v.length !== 2) throw new Error("expected a point <<x, y>>");
-    return Object.assign(struct, { x: integer(v[0]), y: integer(v[1]) });
+    integer(v[0]); integer(v[1]);
+    rl.mod.HEAPF32.set(v, struct._address >> 2);   // where struct.x and struct.y are
+    return struct;
   };
   const textures = new Map();
   const texture = (file) => {
@@ -66,8 +72,9 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     i: integer, f: integer, "%": (v) => integer(v) / 100, c: color, s: text, t: texture, g: rows, k: letters,
     p: (v, next) => point(v, next()),
     r: (v, next) => {
-      const [x, y, width, height] = fields(v, ["x", "y", "width", "height"], "Rectangle").map(integer);
-      return Object.assign(next(), { x, y, width, height });
+      const struct = next();
+      rl.mod.HEAPF32.set(fields(v, ["x", "y", "width", "height"], "Rectangle").map(integer), struct._address >> 2);
+      return struct;
     },
     m: (v, next) => {
       const [offset, target, rotation, zoom] = fields(v, ["offset", "target", "rotation", "zoom"], "Camera2D");
@@ -98,30 +105,71 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
     },
   };
 
+  // The rectangles of one letter in rows of dots, [letter, x, y, width, height], as Screen.blocks of rules.py finds them.
+  // The rows are new objects in each frame, but the same text.
+  const found = new Map();
+  const blocks = (rows, mirrored) => {
+    const key = (mirrored ? "<" : ">") + rows.join("\n");
+    let out = found.get(key);
+    if (out) return out;
+    out = [];
+    let above = new Map();
+    rows.forEach((row, j) => {
+      const dots = [...row], n = dots.length, here = new Map();
+      for (let i = 0, k; i < n; i = k) {
+        for (k = i + 1; k < n && dots[k] === dots[i];) k++;
+        const at = mirrored ? n - k : i, same = `${dots[i]} ${at} ${k - i}`;
+        let block = above.get(same);
+        if (block) block[4]++;
+        else out.push(block = [dots[i], at, j, k - i, 1]);
+        here.set(same, block);
+      }
+      above = here;
+    });
+    if (found.size >= 500) found.clear();
+    found.set(key, out);
+    return out;
+  };
+
   const special = {
     DrawTriangle: (v1, v2, v3, c) => {   // raylib only shows counter-clockwise triangles
       const clockwise = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x) > 0;
       rl.DrawTriangle(v1, clockwise ? v3 : v2, clockwise ? v2 : v3, c);
     },
-    DrawPixels: (rows, x, y, scale, colors) => rows.forEach((row, j) => {   // dots of the same colour beside each other are one rectangle
-      const size = Math.abs(scale), dots = [...row], n = dots.length;
-      for (let i = 0, k; i < n; i = k) {
-        for (k = i + 1; k < n && dots[k] === dots[i];) k++;
-        const c = colors.get(dots[i]);
-        if (c) rl.DrawRectangle(x + (scale < 0 ? n - k : i) * size, y + j * size, (k - i) * size, size, c);
+    DrawPixels: (rows, x, y, scale, colors) => {
+      const size = Math.abs(scale);
+      for (const [dot, i, j, w, h] of blocks(rows, scale < 0)) {
+        const c = colors.get(dot);
+        if (c) rl.mod._DrawRectangle(x + i * size, y + j * size, w * size, h * size, c._address);
       }
-    }),
+    },
     DrawTextCentered: (s, x, y, size, c) => rl.DrawText(s, x - Math.trunc(rl.MeasureText(s, size) / 2), y, size, c),
   };
 
-  function run([name, ...args]) {
+  // What carries out a command, and how to convert each argument, worked out once. Most go straight to raylib's own
+  // function, which takes numbers and the addresses of structs, past two layers of wrappers.
+  const plans = new Map(), used = { p: 0, r: 0, m: 0 };
+  const next = { p: () => pool.p[used.p++], r: () => pool.r[used.r++], m: () => pool.m[used.m++] };
+  function plan(name) {
     const kinds = rules[name];
     if (kinds === undefined) throw new Error(`there is no rule for ${name}`);
-    if (kinds.length !== args.length) throw new Error(`${name} takes ${kinds.length} arguments, given ${args.length}`);
-    if (name in solids.commands) return solids.commands[name](...args.map((a, i) => inSpace[kinds[i]](a)));
-    const used = { p: 0, r: 0, m: 0 };
-    const given = args.map((a, i) => convert[kinds[i]](a, () => pool[kinds[i]][used[kinds[i]]++]));
-    (special[name] ?? rl[name])(...given);
+    const space = name in solids.commands, table = space ? inSpace : convert;
+    const native = !space && !special[name] && !kinds.includes("s") && rl.mod[`_${name}`];
+    const p = { kinds, native: !!native, does: space ? solids.commands[name] : special[name] ?? (native || rl[name]), converters: [...kinds].map((k) => table[k]) };
+    plans.set(name, p);
+    return p;
+  }
+
+  function run(cmd) {
+    const name = cmd[0], { kinds, native, does, converters } = plans.get(name) ?? plan(name), n = kinds.length;
+    if (n !== cmd.length - 1) throw new Error(`${name} takes ${n} arguments, given ${cmd.length - 1}`);
+    used.p = used.r = used.m = 0;
+    const given = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = converters[i](cmd[i + 1], next[kinds[i]]);
+      given[i] = native && typeof v === "object" ? v._address : v;
+    }
+    does(...given);
   }
 
   let open = false;

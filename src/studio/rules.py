@@ -102,7 +102,9 @@ def fields(v, names, kind):
 
 
 def rectangle(v):
-    return [integer(x) for x in fields(v, ("x", "y", "width", "height"), "Rectangle")]
+    if type(v) is dict and len(v) == 4 and "x" in v and "y" in v and "width" in v and "height" in v:   # there are many
+        return [integer(v["x"]), integer(v["y"]), integer(v["width"]), integer(v["height"])]
+    return fields(v, ("x", "y", "width", "height"), "Rectangle")
 
 
 def camera(v):
@@ -162,6 +164,7 @@ class Screen:
     def __init__(self, rl, assets="."):
         self.rl, self.assets, self.loaded = rl, assets, {}
         self.plans = {}
+        self.pictures = {}   # rows of dots -> their rectangles
         self.playing = {}   # music -> [its stream, its volume now, the volume it goes to]
 
     def run(self, cmd):
@@ -211,17 +214,42 @@ class Screen:
         self.rl.DrawTriangle(v1, v2, v3, c)
 
     def pixels(self, rows, x, y, scale, colors):
-        """Dots of the same colour beside each other are one rectangle."""
-        size = abs(scale)
+        """Dots of the same colour beside each other are one rectangle, and so are such rows of them below each other."""
+        size, rectangle = abs(scale), self.rl.DrawRectangle
+        for dot, i, j, w, h in self.blocks(rows, scale < 0):
+            if dot in colors:
+                rectangle(x + i * size, y + j * size, w * size, h * size, colors[dot])
+
+    def blocks(self, rows, mirrored):
+        """The rectangles of one letter in rows of dots, [letter, x, y, width, height]. web/draw.js finds the same.
+
+        A picture is drawn in every frame, so what was found is kept.
+        """
+        key = mirrored, "\n".join(rows)
+        out = self.pictures.get(key)
+        if out is not None:
+            return out
+        out, above = [], {}
         for j, row in enumerate(rows):
-            i, n = 0, len(row)
+            i, n, here = 0, len(row), {}
             while i < n:
                 k = i + 1
                 while k < n and row[k] == row[i]:
                     k += 1
-                if row[i] in colors:
-                    self.rl.DrawRectangle(x + (n - k if scale < 0 else i) * size, y + j * size, (k - i) * size, size, colors[row[i]])
+                same = row[i], (n - k if mirrored else i), k - i
+                block = above.get(same)
+                if block:
+                    block[4] += 1
+                else:
+                    block = [same[0], same[1], j, same[2], 1]
+                    out.append(block)
+                here[same] = block
                 i = k
+            above = here
+        if len(self.pictures) >= 500:
+            self.pictures.clear()
+        self.pictures[key] = out
+        return out
 
     def centered(self, s, x, y, size, c):
         self.rl.DrawText(s, x - self.rl.MeasureText(s, size) // 2, y, size, c)

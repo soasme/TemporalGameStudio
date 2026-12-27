@@ -247,6 +247,10 @@ A tick and its picture should take a few milliseconds. When they do not:
   does not matter (`VIEW` in the `.cfg`). `Smooth` hides that a step is large: Cavern moves in steps of
   8 pixels, 20 times a second, and nobody sees it.
 
+In the browser it is the tick that is slow, not the picture: a tick takes several times as long there
+as on the desktop, and longer still on a phone, while a frame of a thousand commands is drawn in a
+millisecond or two. So lower `tps` in `Window` before you leave out something to draw.
+
 ## When something is wrong
 
 The studio shows the line. While you play, F1 shows the state, F4 goes back in time, and F3 goes on a tick at a

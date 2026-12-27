@@ -23,6 +23,14 @@ def test_text_is_tla():
         assert fmt(back) == fmt(v), f"{fmt(v)} came back as {fmt(back)}"
 
 
+def test_what_is_evaluated_has_lists_for_sequences():
+    g = Game(write("VARIABLE n\nInit == n = 0\nNext == n' = n\nDraw == <<>>"))
+    for text, v in (("[i \\in 1..3 |-> [j \\in 1..2 |-> i * j]]", [[1, 2], [2, 4], [3, 6]]), ("[i \\in 0..1 |-> <<i>>]", {"#map": [[0, [0]], [1, [1]]]}),
+                    ("(2 :> \"b\") @@ (1 :> \"a\")", ["a", "b"]), ("[i \\in {2, 3} |-> [j \\in 1..1 |-> TRUE]]", {"#map": [[2, [True]], [3, [True]]]}),
+                    ("[a |-> [i \\in 1..1 |-> \"1\"]]", {"a": ["1"]}), ("{[i \\in 1..2 |-> -i]}", {"#set": [[-1, -2]]})):
+        assert g.model.eval(g.step, text) == v, text
+
+
 def test_the_text_of_each_kind():
     for v, text in ((True, "TRUE"), (-3, "-3"), ('"', '"\\""'), ([1, "a"], '<<1, "a">>'), ({"a": 1, "b": []}, "[a |-> 1, b |-> <<>>]"),
                     ({"#set": [1, 2]}, "{1, 2}"), ({"#map": [[0, 1], [7, 2]]}, "(0 :> 1 @@ 7 :> 2)"), ({"#tla": "Red"}, "Red")):

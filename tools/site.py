@@ -18,7 +18,7 @@ from studio.values import json
 
 DOMAIN = "temporalgamestudio.julin.ai"
 VENDOR = "build/vendor"
-COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "graph.js", "tune.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
+COPIES = {**{f: f"web/{f}" for f in ("play.js", "runtime.js", "errors.js", "graph.js", "tune.js", "share.js", "player.js", "effects.js", "sound.js", "solids.js", "draw.js", "spec.js", "style.css", "pad.css", "icon.svg", "find.js")},
           "vendor/manyan/manyan.mjs": f"{VENDOR}/manyan/manyan.mjs",
           "vendor/manyan/manyan.wasm": f"{VENDOR}/manyan/manyan.wasm",
           **{f"vendor/raylib/{f}": f"{VENDOR}/raylib/{f}"
@@ -91,11 +91,17 @@ def playground():
         checks="The checker plays your game as every possible player at once, looking for one who can break a rule.",
         drag="", width=str(window["width"]), height=str(window["height"]), shape=str(window["width"] / window["height"])[:6],
         others="\n".join(others), win_why="",
-        win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("share", "Share as a link"), cfg=RULES_BOX,
+        win_button=button("win", "Watch the shortest win"), hint=button("hint", "Hint"), undo="Start again", share=button("send", "Send it to a player") + "\n" + button("share", "Share it with its rules"), cfg=RULES_BOX,
         intro="This is a whole game. Change anything, and it goes on from where it is.",
         kinds='    <p class="kinds"><label for="template">Template</label> <select id="template">' + "".join([f'<option value="{k}">{t}</option>' for k, t in KINDS.items()]) + "</select></p>",
         more='<a href="../docs/tutorial/">Tutorial</a>, <a href="../docs/guide/">how to write a game</a>, <a href="../docs/reference/">reference</a>',
         name=name, json=json(data).replace("</", "<\\/")))
+
+    # A page for players, with the game that the link holds.
+    player = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1).replace("{{title}}", "A game", 1)
+    player = "".join([line for line in player.splitlines(True) if not any(f"{{{{{n}}}}}" in line for n in ("manyan.wasm", "raylib.wasm", "worker"))])
+    data["touch"] = []
+    write("play/index.html", player.replace("{{main}}", 'import "../player.js";', 1).replace("{{game}}", json(data).replace("</", "<\\/"), 1))
 
 
 REPO = "https://github.com/soasme/TemporalGameStudio/blob/main"

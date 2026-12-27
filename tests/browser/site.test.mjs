@@ -249,3 +249,49 @@ test("dead ends are found, and shown", async () => {
   await page.waitForFunction(() => /^After this you cannot win\. State \d+ of/.test(document.getElementById("note").textContent), null, { timeout: 20000 });
   assert.deepEqual(page.wrong, []);
 });
+
+test("a game for players, and a play that comes back", async () => {
+  const page = await open("new/?template=maze", iphone);
+  await ready(page);
+  const context = page.context();
+  await page.evaluate(() => { navigator.share = undefined; navigator.clipboard.writeText = async (s) => { window.link = s; }; });
+  await page.tap("#send");
+  await page.waitForFunction(() => window.link);
+  const link = await page.evaluate(() => window.link);
+  assert.match(link, /\/play\/#[\w-]+$/);
+
+  const player = await context.newPage(), wrong = [];
+  player.on("pageerror", (e) => wrong.push(String(e)));
+  await player.goto(link);
+  await player.waitForFunction(() => document.getElementById("start").textContent === "Play" && !document.getElementById("start").disabled);
+  assert.equal(await player.innerText("#name"), "Mygame");
+  assert.deepEqual(await player.evaluate(() => [...document.querySelectorAll("[data-key]")].map((b) => b.dataset.key).sort()), ["down", "left", "right", "up"]);
+  assert.equal(await wide(player), 0);
+  assert.ok(await player.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "all of it is on the screen");
+  await player.tap("#start");
+  for (let i = 0; i < 3; i++) { await player.tap('[data-key="up"]'); await player.waitForTimeout(300); }
+  await player.evaluate(() => { navigator.share = undefined; navigator.clipboard.writeText = async (s) => { window.link = s; }; });
+  await player.tap("#back");
+  await player.waitForFunction(() => window.link);
+  const back = await player.evaluate(() => window.link);
+  assert.match(back, /\/new\/#[\w-]+$/);
+  assert.ok(back.length < 7000, back.length);
+  assert.match(await player.getAttribute("#rules", "href"), /^\.\.\/new\/#/);
+
+  const author = await context.newPage();
+  author.on("pageerror", (e) => wrong.push(String(e)));
+  await author.goto(back);
+  await author.waitForFunction(() => /^What was played\. State \d+ of 4\./.test(document.getElementById("note").textContent), null, { timeout: 20000 });
+  await show(author);
+  await author.waitForFunction(() => /State 4 of 4/.test(document.getElementById("note").textContent), null, { timeout: 20000 });
+  const there = await state(author);
+  await author.tap("#from");
+  await author.waitForFunction(() => document.getElementById("from").hidden && document.getElementById("note").hidden);
+  assert.equal(await state(author), there, "it goes on from there");
+  assert.deepEqual(wrong, []);
+});
+
+test("a link for players that is damaged says so", async () => {
+  const page = await open("play/#nonsense");
+  await page.waitForFunction(() => /no game in this link/.test(document.getElementById("note").textContent));
+});

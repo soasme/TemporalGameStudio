@@ -3,6 +3,7 @@
 import { makeScreen } from "./draw.js";
 import { explain } from "./errors.js";
 import { Input, Kept, Spec, keysOf, tell as write } from "./runtime.js";
+import { handOver, pack, readConfig, toPlay as played, unpack } from "./share.js";
 import { numbersOf, numbersOfConfig, rangeOf, turned } from "./tune.js";
 import { mute, playMusic, playSounds, unlockSound } from "./sound.js";
 
@@ -15,12 +16,7 @@ const NAME = `${info.name}.tla`, CFG = `${info.name}.cfg`;
 const cfg = $("cfg"), big = $("big");   // only in the playground: what to check, and the constants to play with
 const files = () => ({ ...info.files, [NAME]: spec.value, ...(cfg && { [CFG]: cfg.value }) });
 const model = () => (cfg ? readConfig(cfg.value) : info.model);
-/** The model to play: the one to check, but with the constants for playing, if there are any. */
-function toPlay() {
-  if (!cfg || !big.value.trim()) return model();
-  const small = model(), large = readConfig(big.value);
-  return { ...large, invariants: large.invariants.length ? large.invariants : small.invariants, view: large.view || small.view };
-}
+const toPlay = () => (cfg ? played(cfg.value, big.value) : model());
 const game = (m = toPlay()) => ({ name: info.name, files: files(), model: m });
 
 /** Where the numbers to turn are written: the spec, and the constants that are played with. */
@@ -30,21 +26,6 @@ const texts = () => [
   cfg ? { find: numbersOfConfig, get: () => (big.value.trim() ? big : cfg).value, set: (t) => ((big.value.trim() ? big : cfg).value = t) }
     : { find: numbersOfConfig, get: () => HEAD + info.model.constants, set: (t) => (info.model.constants = t.slice(HEAD.length)) }];
 const constants = info.model.constants;
-
-/** A .cfg file, as spec.js wants it. */
-function readConfig(text) {
-  const parts = { constants: "", invariants: "", init: "", next: "", view: "", constraint: "" };
-  let at = null;
-  for (const word of text.replace(/\\\*[^\n]*/g, "").split(/(\s+)/)) {
-    const section = /^(CONSTANT|INVARIANT|INIT|NEXT|VIEW|CONSTRAINT)S?$/.exec(word)?.[1];
-    if (section) at = { CONSTANT: "constants", INVARIANT: "invariants" }[section] ?? section.toLowerCase();
-    else if (/^(SPECIFICATION|PROPERT(Y|IES)|ACTION_CONSTRAINTS?|SYMMETRY|ALIAS|CHECK_DEADLOCK|POSTCONDITION)$/.test(word)) at = null;
-    else if (at) parts[at] += word;
-  }
-  const words = (s) => s.split(/\s+/).filter(Boolean);
-  return { constants: parts.constants, invariants: words(parts.invariants),
-    init: words(parts.init)[0] ?? "Init", next: words(parts.next)[0] ?? "Next", view: words(parts.view)[0] ?? "", constraints: words(parts.constraint) };
-}
 
 const input = new Input(canvas, info.keyNames, {
   drag: info.pointer, pad: info.touch, onKey: (k) => k === "space" && !playing && !$("start").hidden && !$("start").disabled && (begin(), true) });
@@ -101,6 +82,7 @@ function fit(w) {
 
 function buttons() {
   $("pause").textContent = playing || film?.on ? "Pause" : "Resume";
+  $("from").hidden = !film;
 }
 
 async function tick() {
@@ -186,6 +168,7 @@ $("step").onclick = () => {
   buttons();
 };
 $("restart").onclick = () => enter();
+$("from").onclick = () => { film.on = false; enter(film.views[film.at].state); };
 $("rewind").addEventListener("pointerdown", (e) => {
   $("rewind").setPointerCapture(e.pointerId);
   playing = false;
@@ -307,25 +290,22 @@ async function turn(text, i, to) {
 
 // --- sharing: the spec, compressed, is the link
 
-const through = (stream, bytes) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
-
-async function link() {
-  const text = new TextEncoder().encode(JSON.stringify([spec.value, cfg.value, big.value]));
-  const packed = new Uint8Array(await through(new CompressionStream("deflate-raw"), text));
-  let s = "";
-  for (const b of packed) s += String.fromCharCode(b);
-  return `${location.origin}${location.pathname}#${btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
-}
+let sent = null;   // the states of a play that came with the link
 
 async function fromLink() {
   if (!cfg || location.hash.length < 2) return;
   try {
-    const packed = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const [a, b, c = ""] = JSON.parse(new TextDecoder().decode(await through(new DecompressionStream("deflate-raw"), packed)));
-    [spec.value, cfg.value, big.value] = [String(a), String(b), String(c)];
+    [spec.value, cfg.value, big.value, sent] = await unpack(location.hash);
   } catch {
     say("This link is damaged, so here is the game to start from instead.", true);
   }
+}
+
+/** Show the play that somebody sent. */
+async function showSent() {
+  const states = sent;
+  sent = null;
+  if (states) await apart($("pause"), () => {}, "", (ask) => watch(states, game(), ask, "What was played."));
 }
 
 /** Begin from one of the starting games. */
@@ -345,15 +325,10 @@ if (cfg) $("template").onchange = () => {
   enter();
 };
 
-if (cfg) $("share").onclick = async () => {
-  const url = await link(), button = $("share"), label = button.textContent;
-  history.replaceState(null, "", url);
-  try {
-    if (matchMedia("(pointer: coarse)").matches && navigator.share) await navigator.share({ title: "A game in TLA+", url });
-    else { await navigator.clipboard.writeText(url); button.textContent = "Link copied"; }
-  } catch (e) {
-    if (e.name !== "AbortError") button.textContent = "The link is in the address bar";
-  }
+if (cfg) for (const [id, page, title] of [["share", "", "A game to change"], ["send", "../play/", "A game to play"]]) $(id).onclick = async () => {
+  const hash = await pack([spec.value, cfg.value, big.value]), button = $(id), label = button.textContent;
+  if (!page) history.replaceState(null, "", `${location.pathname}#${hash}`);
+  button.textContent = (await handOver(new URL(`${page || location.pathname}#${hash}`, location.href).href, title)) || label;
   setTimeout(() => (button.textContent = label), 2500);
 };
 spec.addEventListener("keydown", (e) => {
@@ -488,7 +463,7 @@ if (cfg) {
   startFrom(new URLSearchParams(location.search).get("template"));
   await fromLink();
   input.pad(keysOf(spec.value, info.keyNames));
-  addEventListener("hashchange", async () => { await fromLink(); enter(); });
+  addEventListener("hashchange", async () => { await fromLink(); await enter(); await showSent(); });
 }
 try {
   screen = await makeScreen(canvas, { ...info.screen, assets: info.assets });
@@ -499,6 +474,7 @@ try {
   $("start").disabled = false;
   $("start").textContent = "Play";
   requestAnimationFrame(loop);
+  await showSent();
 } catch (e) {
   $("start").hidden = true;
   fault(e);

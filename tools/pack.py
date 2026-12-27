@@ -66,9 +66,9 @@ def player():
                       'import { makeSolids } from "./solids.js";', 'import { decode } from "./sound.js";').replace("\nexport ", "\n")
     solids = text("web/solids.js").replace("\nexport ", "\n")
     sound = text("web/sound.js").replace("\nexport ", "\n")
-    runtime = text("web/runtime.js").replace("\nexport ", "\n")
+    runtime = text("web/runtime.js").replace("\nexport ", "\n") + text("web/share.js").replace("\nexport ", "\n")
     main = without(text("web/player.js"), 'import { makeScreen } from "./draw.js";',
-                   'import { Input, Kept, Spec, tell } from "./runtime.js";',
+                   'import { Input, Kept, Spec, keysOf, tell } from "./runtime.js";', 'import { handOver, packPlay, toPlay, unpack } from "./share.js";',
                    'import { playMusic, playSounds, unlockSound } from "./sound.js";', 'import { explain } from "./errors.js";')
     page = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1)
     for mark, part in (("{{worker}}", script(worker)), ("{{manyan.wasm}}", base64(vendor + "manyan/manyan.wasm")),

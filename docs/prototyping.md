@@ -164,10 +164,14 @@ A checker sees every state, so what counts is how many there are. That is a good
 
 ## Show it to someone
 
-`tstudio build --html` makes one file. Send it, or put it on a page: it plays on phones. In the playground, *Share as a link* puts the
-game into a link, with its rules, so that whoever gets it can change them.
+In the playground, *Send it to a player* makes a link that opens the game and nothing else, as large as the phone. There is nothing
+to install, and nothing is uploaded: the game is in the link. When something odd happens, or something good, the player taps *Send it back*, and you get a
+link with the last part of the play in it. Open it, step through what was done, and press *Play on from here* where it became interesting.
 
-Watch them play, and write down what they try that you did not think of. Then ask the checker who else could.
+*Share it with its rules* is for whoever wants to change them. `tstudio build --html` makes one file that needs no web site at all, and
+`tstudio run --record` keeps a play on your own computer.
+
+Watch what they try that you did not think of. Then ask the checker who else could.
 
 ## When the answer is yes
 

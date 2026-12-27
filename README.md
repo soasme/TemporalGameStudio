@@ -20,7 +20,8 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
 - **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
 - **Let it find your levels.** Say what a level can be, and `tstudio levels` gives you those that can be won, as hard as you like.
-- **Hand it to anyone**: one command makes a program, or an HTML5 page that plays on phones.
+- **Hand it to anyone**: a link that opens the game on a phone, and that players can send back with what they did in it.
+  Or one command makes a program, or an HTML5 page.
 - 2D and 3D, sprites from files or drawn in the spec, cameras, sound, music, particles, gamepads and touch.
 
 The rules are written in [TLA⁺](https://lamport.azurewebsites.net/tla/tla.html), which is how engineers describe

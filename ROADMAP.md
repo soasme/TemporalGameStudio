@@ -67,8 +67,8 @@ apply), has a test, and is in the README.
 - [x] A game to start from for each kind (`tstudio new --template`), in the playground too
 - [x] Traps and dead ends from the playground, without installing
 - [ ] Tests and what never happens from the playground
-- [ ] Share a prototype as a page for players, not only as a link to its spec
-- [ ] Notes from players: a link that brings back the play that they had
+- [x] Share a prototype as a page for players, not only as a link to its spec
+- [x] Notes from players: a link that brings back the play that they had
 - [x] Turn numbers while you play (sliders, or F8), and keep the ones that feel right
 - [x] `tstudio compare`: a game with other numbers, side by side: can it be won, how soon, how many traps
 - [x] Pictures drawn in the spec, as text (`DrawPixels`), so that a sprite needs no other program

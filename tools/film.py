@@ -52,9 +52,22 @@ def life(s, i):
     return {"tapped": ["space"] if i == len(path) else []}
 
 
+GARDEN = [(6, 3, 1), (6, 5, 2), (4, 3, 2), (4, 5, 3), (3, 3, 1), (6, 3, 1), (6, 5, 2), (4, 3, 2)]   # column, row, and which kind
+
+
+def salad(s, i):
+    """Plant the garden, a tap at a time, and let the fifth wave come."""
+    x, y, kind = GARDEN[min(i // 6, len(GARDEN) - 1)]
+    if i // 6 >= len(GARDEN):
+        return {"tapped": ["enter"] if s["phase"] == "plan" else []}
+    if i % 6 == 0:
+        return {"tapped": ["mouse_left"], "mouse": (kind * 120 - 60, 560)}
+    return {"tapped": ["mouse_left"] if i % 6 == 3 else [], "mouse": (x * 60 - 30, y * 60 + 10)}
+
+
 # bot, seed, ticks, keep every nth frame
 FILMS = {"Pong": (pong, 4, 420, 3), "Snake": (snake, 5, 130, 1), "Breakout": (breakout, 2, 600, 4),
-         "Tetris": (tetris, 7, 190, 2), "Life": (life, 0, 110, 1)}
+         "Tetris": (tetris, 7, 190, 2), "Life": (life, 0, 110, 1), "Salad": (salad, 0, 260, 2)}
 # what `tstudio solve` found: its .cfg, keep every nth frame, and frames to rest at the end
 SOLVED = {"Sokoban": (None, 1, 6), "Cavern": ("Cavern.first.cfg", 1, 12),
           "Delve": ("Delve.first.cfg", 1, 4),
@@ -93,6 +106,8 @@ def main(name):
     else:
         bot, seed, ticks, every = FILMS[name]
         game = Game(f"examples/{name}.tla", seed=seed)
+        if name == "Salad":   # later in the season, with coins to spend
+            game.jump({**game.state, "wave": 5, "coins": 50})
         window = Window(game)
         now = 0
         window.clock = lambda: now

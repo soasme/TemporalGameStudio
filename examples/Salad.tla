@@ -1,9 +1,14 @@
 ------------------------------- MODULE Salad --------------------------------
 (* They have come for the salad. Frogs, bees and spiders stand in the way. *)
 (*                                                                         *)
-(* A frog bites the first in the row, bees sting all that are near but     *)
-(* cannot get through a beetle's shell until they have grown, and a spider *)
-(* only holds them up. A second one of a kind costs what a larger one does.*)
+(* A frog hits the first in the row, and hard. Bees sting all that are     *)
+(* near, but get through a shell only once they have grown. A spider hurts *)
+(* nobody, and holds them where the others can reach.                      *)
+(*                                                                         *)
+(* The checker plants a small garden (Plot) in every way there is, and     *)
+(* says that it can be saved without the loss of a leaf, but not with one  *)
+(* kind alone. That gave a frog its price: for 4 frogs will do by          *)
+(* themselves, and for 6 nothing will.                                     *)
 EXTENDS Studio, Grid
 
 CONSTANTS Map,       \* a garden: > is where they come in, # the road, @ the salad, o a stone
@@ -21,7 +26,7 @@ Purse  == 11         \* coins to begin with
 Pay    == 5          \* coins for each wave that is over
 Leaves == 10         \* on a whole salad
 Beat   == 4          \* ticks from one step of the world to the next
-Harder == 20         \* percent more life with each wave
+Harder == 30         \* percent more life with each wave
 MaxLevel == 3
 
 Name  == <<"frog", "bees", "spider">>
@@ -31,17 +36,18 @@ Rest  == <<3, 3, 5>>       \* beats between two strikes
 Harm  == <<2, 1, 0>>       \* times the level
 Hold  == 3                 \* beats that a spider holds one up, times the level
 
-Life  == [a |-> 5, s |-> 16, b |-> 11, g |-> 130]
+Life  == [a |-> 5, s |-> 16, b |-> 11, g |-> 110]
 Pace  == [a |-> 2, s |-> 4, b |-> 3, g |-> 5]        \* beats to a cell
 Shell == [a |-> 0, s |-> 0, b |-> 1, g |-> 1]        \* taken off each strike
 Coins == [a |-> 1, s |-> 2, b |-> 2, g |-> 20]
 Eats  == [a |-> 1, s |-> 2, b |-> 2, g |-> 10]       \* leaves
 
 Garden == << "..o......", ">######..", "......#o.", ".######..", ".#......o", ".#######.", "o......#.", "..@#####." >>
-Season == << "a..a..a..a", "a.a.a..s..a.a", "aaa...aaaa...aaa", "b...b..s..s..b", "aaaaaa...b..b...aaaaaa", "s..s..s..b..b..b..b",
-             "aaaaaaaaaaaa..s..s..s..s", "b..b..b..s..s..aaaaaa..b..b..b", "aaaaaa..g....s..b..s..b..aaaaaa" >>
-Plot   == << "...", ">#@", "..." >>
-Two    == << "aa", "a.b" >>
+Season == << "a..a..a..a", "a.a.a..s..a.a", "aaaa..aaaa..aaaa", "b...b..s..s..b", "aaaaaaaaa..b..b..aaaaaaaaa", "s..s..s..b..b..b..b",
+             "aaaaaaaaaaaaaaaaaa..s..s..s", "b..b..b..s..s..aaaaaaaaa..b..b..b", "aaaaaaaaa..g....s..b..s..b..aaaaaaaaaaaa" >>
+\* For the checker.
+Plot   == << "oo>###ooo", "ooo..#ooo", "ooo@##ooo" >>
+Two    == << "a", "s.ab" >>
 
 Cols   == Len(Map[1])
 Rows   == Len(Map)
@@ -49,13 +55,15 @@ Lawn   == CellsWith(Map, {"."})
 \* The road, in the order in which it is walked.
 RECURSIVE Walk(_, _)
 Walk(way, rest) == LET next == {c \in rest : Steps(c, way[Len(way)]) = 1}
-                   IN  IF next = {} THEN way ELSE Walk(way \o <<CHOOSE c \in next : TRUE>>, rest \ next)
+                   IN  CASE next = {} -> way [] OTHER -> Walk(way \o <<CHOOSE c \in next : TRUE>>, rest \ next)
 Road   == Walk(<<CHOOSE c \in CellsWith(Map, {">"}) : TRUE>>, CellsWith(Map, {"#", "@"}))
 
 Won    == phase = "won"
 Over   == phase \in {"won", "lost"}
 Init   == /\ phase = "plan" /\ wave = 1 /\ due = "" /\ foes = {} /\ towers = <<>> /\ hits = {}
           /\ coins = Purse /\ leaves = Leaves /\ hand = <<Cols \div 2 + 1, Rows \div 2 + 1>> /\ pick = 1 /\ clock = 0
+Perfect == Won /\ leaves = Leaves
+Only(k) == \A c \in DOMAIN towers : Name[towers[c].kind] = k
 Again  == /\ phase' = "plan" /\ wave' = 1 /\ due' = "" /\ foes' = {} /\ towers' = <<>> /\ hits' = {}
           /\ coins' = Purse /\ leaves' = Leaves /\ UNCHANGED <<hand, pick>> /\ clock' = 0
 
@@ -72,8 +80,9 @@ Built(c, k)   == [d \in DOMAIN towers \cup {c} |->
 Full(kind) == (Life[kind] * (100 + Harder * (wave - 1))) \div 100
 Far(c, d) == Max(Abs(c[1] - d[1]), Abs(c[2] - d[2]))
 Stuck(f)  == f.wait > Pace[f.kind]
+\* Of a set of <<what, how much>>, how much in all.
 RECURSIVE Sum(_)
-Sum(f) == IF DOMAIN f = {} THEN 0 ELSE LET x == CHOOSE x \in DOMAIN f : TRUE IN f[x] + Sum([y \in DOMAIN f \ {x} |-> f[y]])
+Sum(S) == IF S = {} THEN 0 ELSE LET x == CHOOSE x \in S : TRUE IN x[2] + Sum(S \ {x})
 
 \* Whom a tower strikes: bees all that are near, the others the one that is furthest on.
 Struck(c, t) ==
@@ -86,21 +95,21 @@ Struck(c, t) ==
 March(ts, purse) ==
     LET struck  == [c \in DOMAIN ts |-> Struck(c, ts[c])]
         by(f)   == {c \in DOMAIN ts : f \in struck[c]}
-        harm(f) == Sum([c \in by(f) |-> Max(0, Harm[ts[c].kind] * ts[c].level - Shell[f.kind])])
-        held(f) == Sum([c \in {c \in by(f) : Name[ts[c].kind] = "spider"} |-> Hold * ts[c].level])
+        harm(f) == Sum({<<c, Max(0, Harm[ts[c].kind] * ts[c].level - Shell[f.kind])>> : c \in by(f)})
+        held(f) == Sum({<<c, Hold * ts[c].level>> : c \in {c \in by(f) : Name[ts[c].kind] = "spider"}})
         hurt    == {[f EXCEPT !.life = @ - harm(f), !.wait = @ + held(f) - 1] : f \in foes}
         alive   == {f \in hurt : f.life > 0}
         gone    == {IF f.wait > 0 THEN f ELSE [f EXCEPT !.at = @ + 1, !.wait = Pace[f.kind]] : f \in alive}
         there   == {f \in gone : f.at = Len(Road)}
         who     == IF due = "" THEN "." ELSE SubSeq(due, 1, 1)
-        left    == Max(0, leaves - Sum([f \in there |-> Eats[f.kind]]))
+        left    == Max(0, leaves - Sum({<<f.id, Eats[f.kind]>> : f \in there}))
         done    == foes' = {} /\ due' = ""
     IN  /\ foes' = (gone \ there) \cup (IF who = "." THEN {} ELSE {[id |-> Len(due), kind |-> who, at |-> 1, life |-> Full(who), wait |-> Pace[who]]})
         /\ due' = IF due = "" THEN due ELSE SubSeq(due, 2, Len(due))
         /\ towers' = [c \in DOMAIN ts |-> [ts[c] EXCEPT !.rest = IF struck[c] # {} THEN Rest[ts[c].kind] - 1 ELSE Max(0, @ - 1)]]
         /\ hits' = UNION {{<<c, Road[f.at]>> : f \in struck[c]} : c \in DOMAIN ts}
         /\ leaves' = left
-        /\ coins' = purse + Sum([f \in hurt \ alive |-> Coins[f.kind]]) + (IF done /\ left > 0 THEN Pay ELSE 0)
+        /\ coins' = purse + Sum({<<f.id, Coins[f.kind]>> : f \in hurt \ alive}) + (IF done /\ left > 0 THEN Pay ELSE 0)
         /\ phase' = IF left = 0 THEN "lost" ELSE IF ~done THEN "wave" ELSE IF wave = Len(Waves) THEN "won" ELSE "plan"
         /\ wave' = IF phase' = "plan" THEN wave + 1 ELSE wave
 
@@ -221,9 +230,9 @@ Draw == <<
     {Button(k) : k \in 1..3},
     DrawRectangleRounded(Rectangle(364, Bar + 6, Wide - 368, 68), 20, 6, IF phase = "wave" THEN <<58, 46, 42>> ELSE Paint.d),
     DrawTextCentered(IF Over THEN "again" ELSE IF phase = "plan" THEN "let them come" ELSE ToString(Cardinality(foes) + Len(due)) \o " to go", (364 + Wide) \div 2, Bar + 30, 20, WHITE),
-    IF Over THEN << DrawRectangle(0, 200, Wide, 110, <<38, 30, 32, 225>>),
-                    DrawTextCentered(IF Won THEN "dinner is served" ELSE "nothing but a stalk", Wide \div 2, 220, 40, Paint.l),
-                    DrawTextCentered(IF Won THEN ToString(leaves) \o " leaves of " \o ToString(Leaves) ELSE "they got through in wave " \o ToString(wave), Wide \div 2, 272, 20, WHITE) >>
+    IF Over THEN << DrawRectangle(0, Bar \div 2 - 55, Wide, 110, <<38, 30, 32, 225>>),
+                    DrawTextCentered(IF Won THEN "dinner is served" ELSE "nothing but a stalk", Wide \div 2, Bar \div 2 - 35, 40, Paint.l),
+                    DrawTextCentered(IF Won THEN ToString(leaves) \o " leaves of " \o ToString(Leaves) ELSE "they got through in wave " \o ToString(wave), Wide \div 2, Bar \div 2 + 17, 20, WHITE) >>
     ELSE <<>>
   >>
 

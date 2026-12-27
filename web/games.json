@@ -1,5 +1,13 @@
 [
   {
+   "name": "Salad",
+   "say": "They have come for the salad. Plant frogs, bees and spiders beside the road.",
+   "keys": "Arrow keys and space to plant, X for another kind, enter to let them come. Or the mouse",
+   "swipes": "Tap a kind, then the lawn. Tap a tower twice to grow it.",
+   "touch": [["x", "Another kind"], ["space", "Plant"], ["enter", "Let them come"]],
+   "win": {"cfg": "Salad.cfg", "label": "Watch a small garden saved", "why": "The checker tried every way to plant it, and this is the quickest. It also says that towers of one kind alone cannot save every leaf."}
+  },
+  {
    "name": "Glide",
    "say": "Slide to the fish. A search made the levels.",
    "keys": "Arrow keys to slide, space to go on",

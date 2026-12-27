@@ -44,6 +44,11 @@ million triangles. When an idea outgrows it, the spec says exactly what the big 
 | [![Cavern](docs/img/Cavern.gif)](https://temporalgamestudio.julin.ai/cavern/) | [![Delve](docs/img/Delve.gif)](https://temporalgamestudio.julin.ai/delve/) | [![Tumble](docs/img/Tumble.gif)](https://temporalgamestudio.julin.ai/tumble/) |
 | [Play Cavern](https://temporalgamestudio.julin.ai/cavern/) ([spec](examples/Cavern.tla)), a platformer whose every level the checker has finished | [Play Delve](https://temporalgamestudio.julin.ai/delve/) ([spec](examples/Delve.tla)), a dungeon to go down, turn by turn | [Play Tumble](https://temporalgamestudio.julin.ai/tumble/) ([spec](examples/Tumble.tla)), a puzzle in 3D |
 
+[![Salad](docs/img/Salad.gif)](https://temporalgamestudio.julin.ai/salad/)
+
+[Play Salad](https://temporalgamestudio.julin.ai/salad/) ([spec](examples/Salad.tla)), a tower defence. The checker plants a small garden in every way there is:
+no leaf need be lost, but no one kind of tower can do it alone.
+
 [![Glide](docs/img/Glide.gif)](https://temporalgamestudio.julin.ai/glide/)
 
 [Play Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](examples/Glide.tla)). Nobody drew its levels: `tstudio levels` looked at five thousand

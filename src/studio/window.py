@@ -6,7 +6,7 @@ from .errors import explain
 from .files import folder, sources
 from .effects import Stage
 from .rules import EFFECTS, Screen
-from .values import StudioError, show
+from .values import StudioError, json, show
 
 CODES = {**{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
          "left": 263, "right": 262, "up": 265, "down": 264, "space": 32, "enter": 257, "tab": 258,
@@ -28,8 +28,8 @@ def gamepad():
     return down
 
 
-HELP = "F1 state  F2 pause  F3 step  F4 rewind  F5 restart  F6 hint  F11 full"
-F1, F2, F3, F4, F5, F6, F11 = 290, 291, 292, 293, 294, 295, 300
+HELP = "F1 state  F2 pause  F3 step  F4 rewind  F5 restart  F6 hint  F7 mute  F11 full"
+F1, F2, F3, F4, F5, F6, F7, F11 = 290, 291, 292, 293, 294, 295, 296, 300
 
 
 def wrap(line, width):
@@ -44,8 +44,11 @@ def wrap(line, width):
 
 
 class Window:
-    def __init__(self, game):
+    def __init__(self, game, store=None):
+        """With `store`, the name of a file, what the game's Kept names is kept there."""
         self.game, w = game, game.window
+        self.store, self.stored = store, game.kept
+        self.tune, self.muted, self.heard = [], False, None
         rl.SetTraceLogLevel(5)
         rl.InitWindow(w["width"], w["height"], w["title"])
         rl.SetTargetFPS(w["fps"])
@@ -75,7 +78,13 @@ class Window:
             self.stop("Error", str(err))
 
     def refresh(self):
-        self.state, self.frame = self.game.state, self.game.draw()
+        self.state, self.frame, self.tune = self.game.state, self.game.draw(), self.game.music()
+        if self.store:
+            keep = self.game.keeping()
+            if keep != self.stored:
+                self.stored = self.game.kept = keep
+                host.mkdir(folder(self.store))
+                host.write(self.store, json(keep))
 
     # --- input
     def poll(self):
@@ -113,7 +122,17 @@ class Window:
         """Draw the current frame, then any studio chrome on top."""
         if rl.IsKeyPressed(F11):
             rl.ToggleFullscreen()
+        if rl.IsKeyPressed(F7):
+            self.muted = not self.muted
+            rl.SetMasterVolume(0.0 if self.muted else 1.0)
         now = self.clock() * 1000
+        try:
+            self.ray.music([] if self.paused or self.problem else self.tune)
+            self.ray.hear((now - (self.heard or now)) / 1000)
+        except StudioError as err:
+            self.tune = []
+            self.stop("Error in Music", explain(str(err), None, sources(self.game.model.spec))[0])
+        self.heard = now
         rl.BeginDrawing()
         rl.ClearBackground((0, 0, 0, 255))
         rl.BeginCanvas()

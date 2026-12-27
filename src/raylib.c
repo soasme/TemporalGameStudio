@@ -206,22 +206,91 @@ static SPYValue *keep_sound(SPYContext *c, Sound s) {
     return spy_int(c, nsounds++);
 }
 GIVES(LoadSound, "s", keep_sound(c, LoadSound(a[0].s)))
-FUNCTION(rl_LoadTone) {   /* LoadTone(hz, ms): a square-ish wave that fades out */
+/* --- sounds that need no file. web/sound.js makes the same. */
+enum { RATE = 22050 };
+/* n samples of a wave that slides from one frequency to another, and fades to `rest` of its volume. */
+static void synthesize(short *out, int n, const char *wave, double from, double to, double volume, double rest) {
+    double at = 0;
+    unsigned noise = 1;
+    for (int i = 0; i < n; i++) {
+        double t = (double)i / n, x = sin(2 * 3.14159265358979 * at);
+        if (*wave == 't') x = asin(x) * 2 / 3.14159265358979;
+        else if (*wave == 'n') {
+            if ((long)(at * 2) != (long)((at - (from + (to - from) * t) / RATE) * 2) || !i) noise = noise * 1103515245u + 12345u;
+            x = (double)(noise >> 16 & 0x7fff) / 16383.5 - 1;
+        } else if (!strcmp(wave, "square")) x = x * 3 > 1 ? 1 : x * 3 < -1 ? -1 : x * 3;
+        double edge = i < 60 ? i / 60. : n - i < 60 ? (n - i) / 60. : 1;   /* or it would click */
+        out[i] = (short)(5000 * volume * edge * (1 - (1 - rest) * t) * (from > 0 ? x : 0));
+        at += (from + (to - from) * t) / RATE;
+    }
+}
+FUNCTION(rl_Synthesize) {   /* the samples themselves, for the tests */
     (void)closure;
-    Arg a[2];
-    if (args(c, argc, argv, kw, "ii", a)) return NULL;
-    enum { RATE = 22050 };
-    int n = a[1].i > 0 ? (int)((long long)RATE * a[1].i / 1000) + 1 : 1;
+    Arg a[4];
+    if (args(c, argc, argv, kw, "siii", a)) return NULL;
+    int n = (int)a[3].i;
+    short *wave = malloc(sizeof *wave * (size_t)(n + 1));
+    if (!wave) return spy_error(c, "MemoryError", "a wave");
+    synthesize(wave, n, a[0].s, a[1].i, a[2].i, 1, 0);
+    SPYValue *list = spy_list(c);
+    for (int i = 0; list && i < n; i++)
+        if (append_owned(c, list, spy_int(c, wave[i]))) { spy_release(list); list = NULL; }
+    free(wave);
+    return list;
+}
+static int samples(long long ms) { return ms > 0 ? (int)(RATE * ms / 1000) + 1 : 1; }
+
+FUNCTION(rl_LoadTone) {   /* LoadTone(wave, hz, end hz, ms, volume) */
+    (void)closure;
+    Arg a[5];
+    if (args(c, argc, argv, kw, "siiif", a)) return NULL;
+    int n = samples(a[3].i);
     short *wave = malloc(sizeof *wave * (size_t)n);
     if (!wave) return spy_error(c, "MemoryError", "a tone");
-    for (int i = 0; i < n; i++) {
-        double x = 3 * sin(2 * 3.14159265358979 * a[0].i * i / RATE);
-        wave[i] = (short)(5000 * (1 - (double)i / n) * (x > 1 ? 1 : x < -1 ? -1 : x));
-    }
+    synthesize(wave, n, a[0].s, a[1].i, a[2].i, a[4].f, 0);
     Sound s = LoadSoundFromWave((Wave){(unsigned)n, RATE, 16, 1, wave});
     free(wave);
     return keep_sound(c, s);
 }
+static Music *streams;
+static int nstreams;
+static SPYValue *keep_music(SPYContext *c, Music m) {
+    if (!m.ctxData) return spy_error(c, "ValueError", "not music that raylib can load");
+    streams = realloc(streams, sizeof *streams * (size_t)(nstreams + 1));
+    if (!streams) abort();
+    m.looping = true;
+    streams[nstreams] = m;
+    return spy_int(c, nstreams++);
+}
+GIVES(LoadMusicStream, "s", keep_music(c, LoadMusicStream(a[0].s)))
+FUNCTION(rl_LoadTune) {   /* LoadTune("440 0 523", ms of each, wave): as a .wav file in memory, which raylib keeps reading */
+    (void)closure;
+    Arg a[3];
+    if (args(c, argc, argv, kw, "sis", a)) return NULL;
+    int each = samples(a[1].i), n = 1;
+    for (const char *s = a[0].s; *s; s++) n += *s == ' ';
+    unsigned size = (unsigned)(each * n) * 2;
+    unsigned char *file = malloc(44 + size);
+    if (!file) return spy_error(c, "MemoryError", "a tune");
+    unsigned head[] = {0x46464952, 36 + size, 0x45564157, 0x20746d66, 16, 1 | 1 << 16, RATE, RATE * 2, 2 | 16 << 16, 0x61746164, size};
+    memcpy(file, head, 44);
+    char *s = (char *)a[0].s;
+    for (int i = 0; i < n; i++) {
+        double hz = (double)strtol(s, &s, 10);
+        synthesize((short *)(file + 44) + i * each, each, a[2].s, hz, hz, 1, 0.3);
+    }
+    return keep_music(c, LoadMusicStreamFromMemory(".wav", file, (int)(44 + size)));
+}
+#define MUSIC(n) (a[0].i >= 0 && a[0].i < nstreams ? (n) : (void)0)
+DOES(PlayMusicStream, "i", MUSIC(PlayMusicStream(streams[a[0].i])))
+DOES(StopMusicStream, "i", MUSIC(StopMusicStream(streams[a[0].i])))
+DOES(UpdateMusicStream, "i", MUSIC(UpdateMusicStream(streams[a[0].i])))
+DOES(SetMusicVolume, "if", MUSIC(SetMusicVolume(streams[a[0].i], a[1].f)))
+DOES(SetMasterVolume, "f", SetMasterVolume(a[0].f))
+#define SOUND(n) (a[0].i >= 0 && a[0].i < nsounds ? (n) : (void)0)
+DOES(SetSoundVolume, "if", SOUND(SetSoundVolume(sounds[a[0].i], a[1].f)))
+DOES(SetSoundPitch, "if", SOUND(SetSoundPitch(sounds[a[0].i], a[1].f)))
+DOES(SetSoundPan, "if", SOUND(SetSoundPan(sounds[a[0].i], a[1].f)))
 DOES(PlaySound, "i", a[0].i >= 0 && a[0].i < nsounds ? PlaySound(sounds[a[0].i]) : (void)0)
 
 #define F(name) {#name, rl_##name}
@@ -237,7 +306,9 @@ static const Function functions[] = {
     F(DrawRectangleLinesEx), F(DrawRectangleRounded), F(DrawRectangleRoundedLines), F(DrawTriangle),
     F(DrawTriangleLines), F(DrawPoly), F(DrawPolyLines), F(DrawPolyLinesEx), F(DrawText), F(DrawFPS), F(DrawTexture),
     F(DrawTextureV), F(DrawTextureEx), F(DrawTextureRec), F(DrawTexturePro), F(MeasureText), F(LoadTexture),
-    F(InitAudioDevice), F(CloseAudioDevice), F(IsAudioDeviceReady), F(LoadSound), F(LoadTone), F(PlaySound),
+    F(InitAudioDevice), F(CloseAudioDevice), F(IsAudioDeviceReady), F(LoadSound), F(LoadTone), F(Synthesize), F(PlaySound),
+    F(SetSoundVolume), F(SetSoundPitch), F(SetSoundPan), F(LoadMusicStream), F(LoadTune), F(PlayMusicStream), F(StopMusicStream),
+    F(UpdateMusicStream), F(SetMusicVolume), F(SetMasterVolume),
 };
 SPY_MODULE int spy_init_raylib(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, NULL, 0);

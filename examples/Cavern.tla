@@ -172,6 +172,11 @@ Sound ==
     ELSE IF v' = Jump THEN PlayTone(330, 50)
     ELSE <<>>
 
+\* Four chords, broken into notes, and quieter while the level is done.
+Chord(a, b, c, d) == <<MidiNote(a), MidiNote(b), MidiNote(c), MidiNote(d), MidiNote(c), MidiNote(b)>>
+Tune  == Chord(45, 57, 60, 64) \o Chord(43, 55, 59, 62) \o Chord(41, 53, 57, 60) \o Chord(43, 55, 59, 64)
+Music == PlayTune(Tune, 170, "triangle", IF Won THEN 10 ELSE 30)
+
 Effects ==
     IF Died THEN <<Shake(8, 250), Burst(<<man.x * Scale + 12, man.y * Scale + 12>>, 30, GOLD, 220, 500)>>
     ELSE IF level' = level THEN {Burst(<<c[1] * Px - 16, c[2] * Px - 16>>, 14, SKYBLUE, 160, 400) : c \in gems \ gems'}

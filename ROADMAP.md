@@ -47,8 +47,8 @@ apply), has a test, and is in the README.
 - [x] Tile maps (`DrawTiles`)
 - [x] Effects (particles, screen shake, easing between ticks) that are drawn but
       are no part of the state, so that they cost the checker nothing
-- [ ] Music, volume, and tones with a shape
-- [ ] Scenes, and saving between sessions
+- [x] Music, volume, and tones with a shape
+- [x] Saving between sessions (`Kept`). (A scene is a value of a variable, and needs nothing more)
 - [x] A platformer: Cavern
 - [ ] A roguelike, and a tower defence
 

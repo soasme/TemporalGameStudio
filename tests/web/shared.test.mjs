@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Stage } from "../../site/effects.js";
 import { keysOf } from "../../site/runtime.js";
+import { synthesize } from "../../site/sound.js";
 import { KEYS, worker } from "./worker.mjs";
 
 const data = JSON.parse(readFileSync(new URL("../shared.json", import.meta.url), "utf8"));
@@ -43,6 +44,14 @@ test("Burst, Shake and Flash end", () => {
 
 test("keysOf", () => {
   for (const [source, want] of data.keys) assert.deepEqual(keysOf(source, KEYS).map(([k]) => k), want);
+});
+
+test("the waves of sounds", () => {
+  for (const [wave, a, b, want] of data.waves) {
+    const got = new Float32Array(want.length);
+    synthesize(got, 0, want.length, wave, a, b, 0);
+    want.forEach((w, i) => assert.ok(Math.abs(got[i] * 32768 - w) <= 1.5, `${wave} ${i}: ${got[i] * 32768} is not ${w}`));
+  }
 });
 
 test("fmt and flatten, through the worker", async () => {

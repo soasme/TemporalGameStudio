@@ -17,7 +17,7 @@ from . import config
 from .branches import Probes, clipped
 from .files import folder, sources, stem, text
 from .game import KEYS, Dice, Game, RandomPlayer
-from .rules import EFFECTS, RULES, Nothing, Screen
+from .rules import EFFECTS, MUSIC, RULES, SOUNDS, Nothing, Screen
 from .values import StudioError, flatten, fmt, show
 
 LIMIT = 10000   # ticks that an `until` waits; it always plays one
@@ -220,6 +220,7 @@ class Bench:
             for cmd in commands(self.game.draw()):
                 if cmd[0] not in ("Smooth", "Animation"):
                     self.screen.run(cmd)
+            self.screen.music(self.game.music())
 
     # --- looking
     def value(self, expr):
@@ -240,16 +241,16 @@ class Bench:
         return v
 
     def expect(self, rest):
-        """EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick; the name of a command alone will do. `not draws`, `not plays`"""
+        """EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. `not draws`, `not plays`"""
         words = rest.split()
         whole, rest = rest, rest.strip()
         negative = words[:1] == ["not"] and words[1:2] in (["draws"], ["plays"])
         body = rest.partition(" ")[2].strip() if negative else rest
         verb, _, what = body.partition(" ")
         if verb in ("draws", "plays"):
-            seen = commands(self.game.draw() if verb == "draws" else self.game.sound())
+            seen = commands(self.game.draw() if verb == "draws" else self.game.sound() + self.game.music())
             what = what.strip()
-            if what in RULES or what in EFFECTS or what in ("Smooth", "Animation"):
+            if what in RULES or what in EFFECTS or what in SOUNDS or what in MUSIC or what in ("Smooth", "Animation"):
                 found = any(c[0] == what for c in seen)
                 near = [c for c in seen if c[0] == what]
             else:
@@ -427,7 +428,7 @@ def run(path, wanted=None, seconds=60, workers=1, update=False, say=print, cover
                 say(f"  FAIL  {t.name}\n        {tests}, line {line}, after {bench.ticks} tick{'' if bench.ticks == 1 else 's'}:\n"
                     f"{indented(step)}\n        {why.replace(chr(10), chr(10) + '        ')}")
                 if step.split()[0] in ("expect", "hold", "press", "wait", "click", "play"):
-                    say("        The state:\n" + indented(show(bench.game.state)))
+                    say("        The state:\n" + indented("\n".join([clipped(x, 200) for x in show(bench.game.state).split("\n")])))
         updated += bench.updated
         if bench.probes:
             bench.game.start()   # leaves the last model

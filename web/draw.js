@@ -3,6 +3,7 @@
 
 import raylib_run from "./vendor/raylib/raylib.js";
 import { Stage } from "./effects.js";
+import { decode } from "./sound.js";
 
 /** `rules` and `colors` are studio/rules.py's; `assets` holds pictures and sounds by name, in base64. */
 export async function makeScreen(canvas, { rules, effects, colors, wasm, assets = {} }) {
@@ -122,37 +123,4 @@ export async function makeScreen(canvas, { rules, effects, colors, wasm, assets 
       }
     },
   };
-}
-
-// --- sound: the same fading square-ish tones as rules.py, by the browser's synthesizer
-
-const decode = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-
-let audio;
-export const unlockSound = () => { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); };
-
-const sounds = new Map();
-async function playFile(file, assets) {
-  if (!(file in assets)) throw new Error(`no such file: ${file}`);
-  if (!sounds.has(file)) sounds.set(file, audio.decodeAudioData(decode(assets[file]).buffer));
-  const source = audio.createBufferSource();
-  source.buffer = await sounds.get(file);
-  source.connect(audio.destination);
-  source.start();
-}
-
-export function playSounds(cmds, assets = {}) {
-  if (audio?.state !== "running") return;
-  for (const [name, hz, ms] of cmds) {
-    if (name === "PlaySound") { playFile(hz, assets); continue; }
-    if (name !== "PlayTone") throw new Error(`there is no rule for ${name}`);
-    const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime;
-    osc.type = "square";
-    osc.frequency.value = hz;
-    gain.gain.setValueAtTime(0.06, t);
-    gain.gain.linearRampToValueAtTime(0, t + ms / 1000);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t);
-    osc.stop(t + ms / 1000);
-  }
 }

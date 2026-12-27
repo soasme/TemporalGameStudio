@@ -4,7 +4,7 @@ from studio.files import text
 
 MODULES = ("Studio", "Grid", "Physics")
 #: a heading for each section of a module, by how its comment begins
-HEADINGS = {"Input.": "Input", "raylib's structures": "Structures and colours", "Drawing.": "Drawing", "Sound.": "Sound",
+HEADINGS = {"Input.": "Input", "raylib's structures": "Structures and colours", "Drawing.": "Drawing", "Sound.": "Sound", "Music.": "Music",
             "What is seen,": "Effects and animation", "raymath,": "Numbers and vectors", "Collisions.": "Collisions",
             "Cells, and": "Cells and levels", "Between cells": "Between cells and pixels", "Moving,": "Moving among solids"}
 

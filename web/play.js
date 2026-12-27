@@ -1,8 +1,9 @@
 // The page of one game: input, the loop, the spec beside it, and the checker.
 
-import { makeScreen, playSounds, unlockSound } from "./draw.js";
+import { makeScreen } from "./draw.js";
 import { explain } from "./errors.js";
-import { Input, Spec, keysOf, tell as write } from "./runtime.js";
+import { Input, Kept, Spec, keysOf, tell as write } from "./runtime.js";
+import { mute, playMusic, playSounds, unlockSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
@@ -99,6 +100,7 @@ async function tick() {
     if (!note.hidden && v.text !== before.text) say("");   // a hint, that has been taken or passed by
     show(v);
     playSounds(screen.start(v.sound), info.assets);
+    store.note(v);
     if (v.violated.length) fault(new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`));
   } catch (e) {
     if (from === live) fault(e);
@@ -107,11 +109,23 @@ async function tick() {
   }
 }
 
+const NONE = [], store = new Kept(info.name);
+function hear() {
+  try {
+    playMusic(playing && !film && !document.hidden ? view.music : NONE, info.assets);
+  } catch (e) {
+    view.music = NONE;
+    fault(e);
+  }
+}
+document.addEventListener("visibilitychange", () => document.hidden && hear());
+
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.1);
   if (view && screen.moving) repaint();
   last = now;
+  hear();
   if (film) {
     if (film.on && (owed += dt * 6) >= 1) {
       owed = 0;
@@ -166,6 +180,11 @@ for (const t of ["pointerup", "pointercancel"]) $("rewind").addEventListener(t, 
 $("rewind").addEventListener("contextmenu", (e) => e.preventDefault());
 $("rewind").addEventListener("keydown", (e) => { if (e.code === "Enter" || e.code === "Space") { playing = false; rewinding = !film; buttons(); } });
 $("rewind").addEventListener("keyup", () => (rewinding = false));
+$("mute").onclick = () => {
+  const off = $("mute").getAttribute("aria-pressed") !== "true";
+  $("mute").setAttribute("aria-pressed", off);
+  mute(off);
+};
 $("full").hidden = !document.fullscreenEnabled;
 $("full").onclick = () => $("arena").requestFullscreen().then(() => canvas.focus());
 $("look").onclick = () => {
@@ -185,7 +204,7 @@ async function enter(keep) {
   say("");
   if (cfg) input.pad(keysOf(spec.value, info.keyNames));
   try {
-    const v = await live.ask("load", { game: game(), keep });
+    const v = await live.ask("load", { game: game(), keep, saved: store.saved });
     fit(v.window);
     show(v);
     if (going) begin();
@@ -354,7 +373,7 @@ if (cfg) {
 }
 try {
   screen = await makeScreen(canvas, { ...info.screen, assets: info.assets });
-  const v = await live.ask("load", { game: game() });
+  const v = await live.ask("load", { game: game(), saved: store.saved });
   fit(v.window);
   show(v);
   $("start").disabled = false;

@@ -108,3 +108,10 @@ def test_markdown():
     same("```sh\na < b\n```", '<pre class="listing sh" tabindex="0">a &lt; b</pre>')
     same("    x\n\n    y", '<pre class="listing" tabindex="0">x\n\ny</pre>')
     same("5 * 3 * 2 \\* c &lt;", "<p>5 * 3 * 2 * c &lt;</p>")
+
+
+def test_music_and_what_is_kept():
+    ogg = b"OggS"
+    g = plays('VARIABLES phase, paused\nInit == phase = "menu" /\\ paused = FALSE\nNext == phase\' = "cave" /\\ paused\' = TRUE\nDraw == <<>>\n' + code("Music =="),
+              files={"theme_ogg": ogg, "cave_ogg": ogg}, ticks=1)
+    assert g.music() == [["PlayMusicStream", "cave.ogg"], ["SetMusicVolume", "cave.ogg", 20]]

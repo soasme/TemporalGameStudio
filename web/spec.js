@@ -242,15 +242,32 @@ async function jump(state) {
   age = 0;
 }
 
-async function start() {
+let kept = null;   // the names of the variables that Kept says to keep
+/** Begin, with the values from last time of the variables that Kept names. */
+async function start(saved) {
   const steps = await load(game);
   if (!steps.length) throw new Error("Init has no solution");
-  await jump(pick(steps).state);
+  const { state } = pick(steps);
+  await jump(state);
+  kept = null;
+  if (!defines(game.files, "Kept")) return;
+  const names = await located(() => ask("eval", step.id, "Kept"), step.state, "Kept");
+  kept = names?.["#set"] ?? items(names);
+  if (!kept?.length || !kept.every((n) => n in state)) throw new Error(`Kept is to be a set of the names of variables, such as {"${Object.keys(state)[0]}"}`);
+  if (!saved || !kept.some((n) => n in saved)) return;
+  try {   // what an older version of the game kept may not fit any more
+    await jump(Object.fromEntries(Object.entries(state).map(([k, v]) => [k, kept.includes(k) && k in saved ? saved[k] : v])));
+    flatten(ask("eval", step.id, "Draw"));
+    if (step.violated?.length) await jump(state);
+  } catch {
+    await jump(state);
+  }
 }
 
 async function view(more) {
   const frame = await located(() => ask("eval", step.id, "Draw"), step.state, "Draw");
-  return { state: step.state, text: show(step.state), frame: await located(() => flatten(frame), step.state, "Draw"),
+  const music = !defines(game.files, "Music") ? [] : await located(() => flatten(ask("eval", step.id, "Music")), step.state, "Music");
+  return { state: step.state, music, kept: kept && Object.fromEntries(kept.map((n) => [n, step.state[n]])), text: show(step.state), frame: await located(() => flatten(frame), step.state, "Draw"),
     violated: step.violated ?? [], ...more };
 }
 
@@ -276,15 +293,15 @@ const ops = {
   },
 
   /** Load a spec. With `keep`, go on from that state, for the variables the spec still has. */
-  async load({ game: g, keep }) {
+  async load({ game: g, keep, saved }) {
     game = g;
     if (!defines(g.files, "Draw")) throw new Error(`${g.name} does not define Draw`);
-    await start();
+    await start(saved);
     if (keep) await jump(Object.fromEntries(Object.entries(step.state).map(([k, v]) => [k, k in keep ? keep[k] : v])));
     return view({ window: await windowOf() });
   },
   async jump({ state }) { await jump(state); return view(); },
-  async restart() { await start(); return view(); },
+  async restart({ saved }) { await start(saved); return view(); },
 
   async tick({ keys, held, tapped, mouse }) {
     if (age >= FORGET || !m) await jump(step.state);

@@ -17,7 +17,7 @@ class Script:
     def __init__(self, frames, before=None):
         self.frames, self.i, self.drawn, self.before, self.now = frames, -1, [], before or {}, []
         self.size, self.mouse = (100, 50), (0, 0)
-        self.codes = {**window.CODES, "F1": 290, "F2": 291, "F3": 292, "F4": 293, "F5": 294, "F6": 295, "F11": 300}
+        self.codes = {**window.CODES, "F1": 290, "F2": 291, "F3": 292, "F4": 293, "F5": 294, "F6": 295, "F7": 296, "F11": 300}
 
     def __getattr__(self, name):
         def call(*args):

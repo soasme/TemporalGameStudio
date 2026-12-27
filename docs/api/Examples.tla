@@ -13,6 +13,8 @@ ASSUME <<639, 479>> \in MousePosition(640, 480)
 ASSUME Vector2(3, 4) = <<3, 4>>
 ASSUME Rectangle(1, 2, 30, 40) = [x |-> 1, y |-> 2, width |-> 30, height |-> 40]
 ASSUME SheetRec(5, 4, 16, 16) = Rectangle(16, 16, 16, 16)
+ASSUME MidiNote(69) = 440
+ASSUME MidiNote(60) = 261
 ASSUME Min(3, 5) = 3
 ASSUME Max(3, 5) = 5
 ASSUME Abs(-4) = 4

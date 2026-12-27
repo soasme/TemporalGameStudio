@@ -194,6 +194,32 @@ PlaySound(sound) == <<"PlaySound", sound>>
 \* A beep. Not of raylib.
 PlayTone(frequency, milliseconds) == <<"PlayTone", frequency, milliseconds>>
 
+\* The volume of a sound from now on, in percent.
+SetSoundVolume(sound, volume) == <<"SetSoundVolume", sound, volume>>
+\* How high it sounds, and how fast it goes: 200 is an octave up, and half as long.
+SetSoundPitch(sound, pitch) == <<"SetSoundPitch", sound, pitch>>
+\* Where it comes from: 0 is one side, 50 the middle, 100 the other.
+SetSoundPan(sound, pan) == <<"SetSoundPan", sound, pan>>
+\* A sound that slides from one frequency to another. The wave is "square", "sine", "triangle" or "noise". Not of raylib.
+PlayToneEx(wave, frequency, endFrequency, milliseconds, volume) ==
+    <<"PlayToneEx", wave, frequency, endFrequency, milliseconds, volume>>
+
+-----------------------------------------------------------------------------
+(* Music. Define Music as a frame of these, from the state: what is to be
+   heard now. It goes on from tick to tick, round and round, and fades when
+   it is no longer there.                                                  *)
+
+\* The name of a file, beside the spec: .ogg, .mp3 or .wav.
+PlayMusicStream(music) == <<"PlayMusicStream", music>>
+\* Its volume, in percent.
+SetMusicVolume(music, volume) == <<"SetMusicVolume", music, volume>>
+\* A tune that needs no file: a sequence of frequencies, each so long; 0 is a rest. Not of raylib.
+PlayTune(notes, milliseconds, wave, volume) == <<"PlayTune", notes, milliseconds, wave, volume>>
+\* The frequency of a note, as MIDI counts them: 60 is the middle C, 69 the A of 440, and 12 more are an octave.
+MidiNote(n) ==
+    <<8372, 8870, 9397, 9956, 10548, 11175, 11840, 12544, 13290, 14080, 14917, 15804>>[(n % 12) + 1]
+        \div 2 ^ (10 - n \div 12)
+
 -----------------------------------------------------------------------------
 (* What is seen, but is no part of the state, so that the checker never has
    to think of it. None of this is of raylib.

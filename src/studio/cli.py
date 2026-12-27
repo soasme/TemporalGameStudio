@@ -78,14 +78,23 @@ def new(a):
     print(f"created {spec}\n\n  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio test {spec}\n  tstudio build {spec}")
 
 
+def kept(store):
+    """What a game kept the last time, or {}."""
+    try:
+        return engine.parse(text(store)) if store and host.exists(store) else {}
+    except (StudioError, OSError, ValueError):
+        return {}
+
+
 def run(a):
     """play a game"""
     from .window import Window
-    game = Game(a["game"], a["cfg"], a["seed"])
+    store = store_of(stem(base(a["game"])))
+    game = Game(a["game"], a["cfg"], a["seed"], kept(store))
     if a["tps"]:
         game.window["tps"] = a["tps"]
     states = [] if a["record"] else None
-    Window(game).play(watch=a["watch"], record=states)
+    Window(game, store).play(watch=a["watch"], record=states)
     if a["record"]:
         save(a["record"], a["game"], a["cfg"], states)
         print(f"recorded {len(states)} states; watch them with  tstudio replay {a['game']} {a['record']}")
@@ -106,6 +115,7 @@ def sim(a):
                     screen.run(cmd)
                 except StudioError as err:
                     raise StudioError(explain(str(err), None, sources(game.model.spec))[0]) from None
+            screen.music(game.music())
             if game.violated:
                 print(f"Violated at tick {i} of run {n + 1}: {', '.join(game.violated)}\n{show(game.state)}")
                 return 1
@@ -326,9 +336,15 @@ def unpack(data):
     return name, files
 
 
+def store_of(name):
+    """Where a game keeps what Kept names, from one time to the next."""
+    return f"{host.data()}/{name}.json" if host.data() else None
+
+
 def play_packed(data):
     """Play the game that is packed into this program."""
     name, files = unpack(data)
+    store = store_of(name)
     here = host.tempdir()
     try:
         for f, content in files.items():
@@ -336,7 +352,7 @@ def play_packed(data):
                 host.mkdir(folder(f"{here}/{f}"))
             host.write(f"{here}/{f}", content)
         from .window import Window
-        Window(Game(f"{here}/{name}.tla")).play()
+        Window(Game(f"{here}/{name}.tla", kept=kept(store)), store).play()
     finally:
         for f in files:
             host.remove(f"{here}/{f}")

@@ -1,7 +1,7 @@
 test eats and grows
   given food = <<3, 1>>
   hold right where food = <<9, 9>>
-  expect Len(snake) = 3
+  expect Len(snake) = 3 /\ best = 3
   expect plays Burst
   expect draws DrawText("length 3", 6, 3, 20, LIGHTGRAY)
 
@@ -16,11 +16,13 @@ test dies on the wall
   expect plays Shake
   wait 5
   expect phase = "dead"
+  given best = 9
   press space
-  expect phase = "play"
+  expect phase = "play" /\ best = 9
 
 test dies on itself
   given snake = <<<<5, 5>>, <<5, 6>>, <<6, 6>>, <<6, 5>>, <<6, 4>>>>
+  given best = 5
   given dir = "up"
   hold right
   expect phase = "dead"
@@ -28,6 +30,7 @@ test dies on itself
 \* The tail moves out of the way as the head moves in.
 test may follow its own tail
   given snake = <<<<5, 5>>, <<5, 6>>, <<6, 6>>, <<6, 5>>>>
+  given best = 4
   given dir = "up"
   given food = <<1, 1>>
   hold right
@@ -39,8 +42,9 @@ test a full board is won
   given snake = [i \in DOMAIN snake |-> snake[Len(snake) + 1 - i]]
   given food = CHOOSE c \in Cells : c \notin Range(snake)
   given dir = "right"
+  given best = 383
   hold right
-  expect Won
+  expect Won /\ best = Cols * Rows
   expect draws DrawTextCentered
 
 test the picture
@@ -55,6 +59,7 @@ test it never gets shorter
   config Snake.cfg
   given snake = <<<<3, 1>>, <<2, 1>>, <<1, 1>>>>
   given food = <<1, 2>>
+  given best = 3
   never Len(snake) = 1
 
 test a monkey

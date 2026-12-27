@@ -2,7 +2,7 @@
 import host
 
 from helpers import Recorder
-from studio.rules import RULES, SPECIAL, Screen
+from studio.rules import MUSIC, RULES, SOUNDS, SPECIAL, Screen
 from studio.values import flatten
 
 
@@ -15,7 +15,7 @@ def test_rules():
     assert rl.calls == [("ClearBackground", (0, 0, 0, 255)), ("DrawCircle", 1, 2, 3, (9, 8, 7, 255)),
                         ("DrawText", "[a |-> TRUE]", 0, 0, 10, (255, 255, 255, 255)), ("EndMode2D",)]
     import raylib
-    assert all(hasattr(raylib, name) for name in RULES if name not in SPECIAL) and all(s in RULES for s in SPECIAL)
+    assert all(hasattr(raylib, name) for name in RULES if name not in SPECIAL) and all(s in RULES or s in SOUNDS for s in SPECIAL)
 
 
 def signatures(source, start):
@@ -43,7 +43,7 @@ def test_the_api_is_raylibs():
     assert len(shared) > 45
     for n in shared:
         assert ours[n] == raylib[n], f"{n}: {ours[n]} here, {raylib[n]} in raylib"
-    own = {"DrawTextCentered", "PlayTone", "PlaySound"}
-    for n, kinds in RULES.items():
+    own = {"DrawTextCentered", "PlayTone", "PlayToneEx", "PlayTune"}
+    for n, kinds in {**RULES, **SOUNDS, **MUSIC}.items():
         assert n in own or len(kinds) == len(raylib[n]), n
         assert f'"{n}"' in source, n

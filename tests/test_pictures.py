@@ -28,4 +28,4 @@ def test_every_picture():
     assert raylib.ImageDifference("docs/api/DrawCircle.png", "docs/api/DrawPoly.png", LEAST) > ENOUGH
     raylib.CloseWindow()
     assert not wrong, ", ".join(wrong)
-    assert set(RULES) - drawn == {"DrawFPS", "PlayTone", "PlaySound"}
+    assert set(RULES) - drawn == {"DrawFPS"}

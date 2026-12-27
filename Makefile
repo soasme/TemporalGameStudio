@@ -122,7 +122,7 @@ deploy: site
 test: test-native test-web
 test-native: bin/tstudio
 	$(SPYC) $(ROOTS) -I tests -I tools -o $(B)/test tests/main.py $(MODULES) $(LINK)
-	$(B)/test $(ONLY)
+	ALSA_CONFIG_PATH=$(CURDIR)/tests/asound.conf $(B)/test $(ONLY)
 test-web: site
 	if command -v node >/dev/null; then node --test --test-reporter=spec "tests/web/*.test.mjs"; else echo "skipped tests/web: there is no Node.js"; fi
 # The site, in a real browser: npm install -g playwright && npx playwright install chromium

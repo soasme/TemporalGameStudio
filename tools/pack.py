@@ -61,14 +61,17 @@ def player():
                      .replace("export function raylib_run_string", "function raylib_run_string")
     effects = text("web/effects.js").replace("\nexport ", "\n")
     drawing = without(text("web/draw.js"), 'import raylib_run from "./vendor/raylib/raylib.js";',
-                      'import { Stage } from "./effects.js";').replace("\nexport ", "\n")
+                      'import { Stage } from "./effects.js";',
+                      'import { decode } from "./sound.js";').replace("\nexport ", "\n")
+    sound = text("web/sound.js").replace("\nexport ", "\n")
     runtime = text("web/runtime.js").replace("\nexport ", "\n")
-    main = without(text("web/player.js"), 'import { makeScreen, playSounds, unlockSound } from "./draw.js";',
-                   'import { Input, Spec, tell } from "./runtime.js";', 'import { explain } from "./errors.js";')
+    main = without(text("web/player.js"), 'import { makeScreen } from "./draw.js";',
+                   'import { Input, Kept, Spec, tell } from "./runtime.js";',
+                   'import { playMusic, playSounds, unlockSound } from "./sound.js";', 'import { explain } from "./errors.js";')
     page = text("web/player.html").replace("{{pad.css}}", text("web/pad.css"), 1)
     for mark, part in (("{{worker}}", script(worker)), ("{{manyan.wasm}}", base64(vendor + "manyan/manyan.wasm")),
                        ("{{raylib.wasm}}", base64(vendor + "raylib/raylib.wasm")),
-                       ("{{main}}", script("\n".join([raylib, wrapper, effects, drawing, errors, runtime, main])))):
+                       ("{{main}}", script("\n".join([raylib, wrapper, effects, sound, drawing, errors, runtime, main])))):
         page = page.replace(mark, part, 1)
     return page
 

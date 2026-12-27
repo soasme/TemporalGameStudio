@@ -122,6 +122,19 @@ FUNCTION(tempdir) {
     snprintf(path, sizeof path, "%s/tstudio-XXXXXX", t && *t ? t : "/tmp");
     return mkdtemp(path) ? spy_string(c, path, strlen(path)) : failed(c, path);
 }
+FUNCTION(data) {   /* the folder for what a program keeps for its user, or "" */
+    NEEDS(0);
+    const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+    char path[PATH_MAX] = "";
+    if (x && *x) snprintf(path, sizeof path, "%s/tstudio", x);
+    else if (home && *home) snprintf(path, sizeof path, "%s/%s/tstudio", home,
+#ifdef __APPLE__
+                                     "Library/Application Support");
+#else
+                                     ".local/share");
+#endif
+    return spy_string(c, path, strlen(path));
+}
 FUNCTION(cwd) {
     NEEDS(0);
     char path[PATH_MAX];
@@ -209,7 +222,7 @@ FUNCTION(pack) {   /* pack(path, payload): write a copy of this executable that 
 
 static const Function functions[] = {
     {"read", read_}, {"write", write_}, {"exists", exists}, {"listdir", listdir}, {"mkdir", mkdir_}, {"remove", remove_},
-    {"tempdir", tempdir}, {"cwd", cwd}, {"clock", clock_}, {"cpus", cpus}, {"display", display}, {"payload", payload}, {"pack", pack},
+    {"tempdir", tempdir}, {"cwd", cwd}, {"data", data}, {"clock", clock_}, {"cpus", cpus}, {"display", display}, {"payload", payload}, {"pack", pack},
 };
 SPY_MODULE int spy_init_host(SPYContext *c, SPYValue *module) {
     return define_all(c, module, functions, sizeof functions / sizeof *functions, NULL, 0);

@@ -147,7 +147,7 @@ See [Testing](testing.md) for how they are used.
 | `click` | The same, and press the left button |
 | `play` | [N]: N ticks (1000) of a random player, who draws every frame, too |
 | `replay` | FILE: what `tstudio run --record` saved can still be played |
-| `expect` | EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick; the name of a command alone will do. `not draws`, `not plays` |
+| `expect` | EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. `not draws`, `not plays` |
 | `snapshot` | [NAME]: the frame is what it was when `tstudio test --update` wrote it down |
 | `can` | EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer |
 | `never` | EXPR: from here no player and no dice can make it true |

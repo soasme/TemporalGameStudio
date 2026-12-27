@@ -98,6 +98,7 @@ th, td { padding: .4rem 1.25rem .4rem 0; border-bottom: 1px solid var(--line); v
 button { font: 600 1.0625rem/1.2 var(--serif); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: .6rem .9rem; min-height: 2.75rem; cursor: pointer; touch-action: manipulation; }
 button:hover { background: #e6e8f4; }
 button:active { background: var(--ink); color: #fff; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 button.main, button.start { background: var(--gold); }
 button.main:hover, button.start:hover { background: #ffdb4d; }
 button:disabled { background: #fff; cursor: progress; }

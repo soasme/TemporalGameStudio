@@ -22,7 +22,7 @@ def test_window():
     camera = {"offset": [0, 0], "target": [5, 5], "rotation": 10, "zoom": 150}
     of = {"i": 9, "f": 12, "%": 50, "c": red, "p": p, "r": r, "s": "hi", "m": camera}
     w.frame = [[n] + [of[k] for k in kinds] for n, kinds in RULES.items()
-               if "t" not in kinds and n not in ("PlayTone", "PlaySound", "ClearBackground")]
+               if "t" not in kinds and n != "ClearBackground"]
     w.frame = [["ClearBackground", "raywhite"]] + w.frame + [["DrawTriangle", [0, 0], [9, 0], [0, 9], red], ["DrawLineEx", p, q, 3, red]]
     w.debug = True
     w.shot(f"{TMP}/shot.png")

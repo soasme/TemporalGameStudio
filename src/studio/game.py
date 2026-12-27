@@ -5,7 +5,7 @@ from . import config
 from .model import Model, record
 from .errors import explain
 from .files import keys_in, sources
-from .values import StudioError, flatten, fmt
+from .values import StudioError, flatten, fmt, items
 
 #: every key a game can ask for
 KEYS = [*"abcdefghijklmnopqrstuvwxyz0123456789", "left", "right", "up", "down", "space", "enter", "tab",
@@ -56,13 +56,14 @@ class Game:
     # tick brings the reload forward, though never more often than every SOONEST.
     FORGET, SLOW, SOONEST = 600, 0.004, 8
 
-    def __init__(self, spec, cfg=None, seed=None):
+    def __init__(self, spec, cfg=None, seed=None, kept=None):
         if cfg and not host.exists(cfg):
             raise StudioError(f"no such file: {cfg}")
         self.model = Model(spec, config.read(cfg) if cfg else config.for_play(spec))
         if not self.model.defines("Draw"):
             raise StudioError(f"{spec} does not define Draw")
         self.dice = Dice(seed)
+        self.kept = kept or {}   # the values, from last time, of the variables that Kept names
         self.keys = keys_in(sources(self.model.spec).values(), KEYS)   # that the spec names
         self.step = None
         self.start()
@@ -85,7 +86,27 @@ class Game:
         steps = self.model.load()
         if not steps:
             raise StudioError("Init has no solution")
-        self.jump(self.dice.choice(steps)["state"])
+        state = self.dice.choice(steps)["state"]
+        self.jump(state)
+        if self.kept:
+            try:   # what an older version of the game kept may not fit any more
+                self.jump({k: self.kept.get(k, v) for k, v in state.items()})
+                self.draw()
+            except StudioError:
+                self.kept = {}
+            if not self.kept or self.violated:
+                self.jump(state)
+
+    def keeping(self):
+        """What Kept says to keep until next time: {variable: value}."""
+        if not self.model.defines("Kept"):
+            return {}
+        names = self.model.eval(self.step, "Kept")
+        names = names["#set"] if type(names) is dict and "#set" in names else items(names)
+        for n in names or [None]:
+            if n not in self.state:
+                raise StudioError(f"Kept is to be a set of the names of variables, such as {{{fmt(list(self.state)[0])}}}")
+        return {n: self.state[n] for n in names}
 
     def jump(self, state):
         """Carry on from any state."""
@@ -113,6 +134,10 @@ class Game:
             return flatten(frame)
         except StudioError as err:
             raise StudioError(*explain(str(err), None, sources(self.model.spec))) from None
+
+    def music(self):
+        """What is to be heard while the game is in this state."""
+        return self.commands(self.model.eval(self.step, "Music")) if self.model.defines("Music") else []
 
     def sound(self):
         """The sounds and effects of the step just taken."""

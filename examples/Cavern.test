@@ -43,6 +43,7 @@ test the door opens when the gems are gone
   given ticks = 100
   wait
   expect phase = "done"
+  expect plays PlayTune(Tune, 170, "triangle", 10)
   snapshot
   press up
   expect phase = "done"

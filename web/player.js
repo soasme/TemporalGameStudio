@@ -1,8 +1,9 @@
 // The page that `tstudio build --html` makes: one game and nothing else.
 
-import { makeScreen, playSounds, unlockSound } from "./draw.js";
+import { makeScreen } from "./draw.js";
 import { explain } from "./errors.js";
-import { Input, Spec, tell } from "./runtime.js";
+import { Input, Kept, Spec, tell } from "./runtime.js";
+import { playMusic, playSounds, unlockSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const info = JSON.parse($("game").textContent);
@@ -10,6 +11,7 @@ const canvas = $("canvas");
 const bytes = (id) => Uint8Array.from(atob($(id).textContent.trim()), (c) => c.charCodeAt(0));
 
 const stop = (e) => { playing = false; tell($("note"), e.message.startsWith("<<") ? explain(e.message, null, info.files)[0] : e.message); };
+const NONE = [];
 let playing = false, busy = false, owed = 0, last = 0;
 const input = new Input(canvas, info.keyNames, {
   drag: info.pointer, pad: info.touch.map((k) => [k]), onKey: (k) => k === "space" && !playing && begin() });
@@ -31,7 +33,8 @@ try {
   document.body.style.setProperty("--shape", width / height);
   screen.size(width, height, title);
   const game = { name: info.name, files: info.files, model: info.model };
-  let frame = (await spec.ask("load", { game })).frame;
+  const store = new Kept(info.name);
+  let { frame, music } = await spec.ask("load", { game, saved: store.saved });
   screen.paint(frame);
   $("start").textContent = "Play";
   $("start").disabled = false;
@@ -43,6 +46,8 @@ try {
       if (!v.still) {
         frame = v.frame;
         playSounds(screen.start(v.sound), info.assets);
+        music = v.music;
+        store.note(v);
         screen.paint(frame);
         if (v.violated.length) throw new Error(`Violated: ${v.violated.join(", ")}\n${v.text}`);
       }
@@ -55,10 +60,12 @@ try {
     requestAnimationFrame(loop);
     owed = Math.min(owed + Math.min((now - last) / 1000, 0.1) * tps, 2);
     last = now;
+    try { playMusic(playing && !document.hidden ? music : NONE, info.assets); } catch (e) { stop(e); }
     if (screen.moving && $("note").hidden) try { screen.paint(frame); } catch (e) { stop(e); }
     if (playing && !busy && owed >= 0.98) { owed = Math.max(owed - 1, 0); tick(); }
   };
   requestAnimationFrame(loop);
+  document.addEventListener("visibilitychange", () => document.hidden && playMusic(NONE));   // as no frames are drawn then
 } catch (e) {
   $("start").hidden = true;
   stop(e);

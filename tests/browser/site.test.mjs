@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
-import { close, iphone, open, ready, state } from "./browser.mjs";
+import { browser, close, iphone, open, ready, state, url } from "./browser.mjs";
 
 after(close);
 const GAMES = JSON.parse(readFileSync(new URL("../../web/games.json", import.meta.url), "utf8")).map((g) => g.name.toLowerCase());
@@ -89,6 +89,29 @@ test("checking, on the page", async () => {
   await ready(page);
   await page.click("#check");
   await page.waitForFunction(() => /4,?900/.test(document.getElementById("report").textContent), null, { timeout: 30000 });
+});
+
+test("music while it is played, mute, and the best score kept", async () => {
+  const page = await (await browser.newContext()).newPage();
+  await page.addInitScript(() => {   // count what is played
+    window.started = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { window.started.push(this.loop); return start.apply(this, a); };
+  });
+  await page.goto(url + "cavern/");
+  await ready(page);
+  await page.click("#start");
+  await page.waitForFunction(() => window.started.includes(true));
+  await page.click("#mute");
+  assert.equal(await page.getAttribute("#mute", "aria-pressed"), "true");
+  await page.goto(url + "snake/");
+  await ready(page);
+  await page.evaluate(() => localStorage.setItem("tstudio:Snake", JSON.stringify({ best: 31 })));
+  await page.reload();
+  await ready(page);
+  await show(page);
+  await page.click("#start");
+  await until(page, "best = 31");
 });
 
 test("a hint", async () => {

@@ -13,6 +13,8 @@ A game is a module that `EXTENDS Studio` and defines:
 | `Draw` | a frame, from the current state |
 | `Window` | optional: a record with any of `title`, `width`, `height`, `fps`, and `tps`, the ticks per second (by default `fps`) |
 | `Sound` | optional: a frame of sound commands. It is an action, so it can compare `x` with `x'` |
+| `Music` | optional: a frame of music, from the current state: what is to be heard now |
+| `Kept` | optional: the names of the variables to keep from one time to the next, such as `{"best"}` |
 | `Effects` | optional: a frame of `Burst`, `Shake` and `Flash`, over a step like `Sound` |
 
 ## Input
@@ -50,7 +52,8 @@ reference here too. What differs, differs because this is TLA⁺:
 - A `Vector2` is `<<x, y>>`, and a texture or sound is the name of its file.
 - What goes between a `Begin` and an `End` is a frame inside a frame:
   `Mode2D(camera, frame)` and `ScissorMode(x, y, width, height, frame)`.
-- `DrawTextCentered` and `PlayTone` are ours.
+- `DrawTextCentered`, `PlayTone` and `PlayTune` are ours.
+- Music is not started and stopped: `Music` says what there is to hear.
 
 If you come from elsewhere:
 
@@ -177,6 +180,32 @@ Run == Animation(100, [i \in 1..4 |-> DrawTextureRec("cat.png", SheetRec(i - 1, 
 ```
 
 is a cat that runs. For a cat that looks the other way, give the part a negative width.
+
+Sounds can do without files. `PlayTone(440, 80)` is a beep, and `PlayToneEx("noise", 800, 100, 200, 50)` a crash: a kind
+of wave, that slides from one frequency to another, for so many milliseconds, at half the volume.
+
+## Music
+
+`Sound` is about a step, and `Music` about a state: it says what is to be heard while the game is in it.
+
+```tla
+Music == IF phase = "menu" THEN PlayMusicStream("theme.ogg")
+         ELSE <<PlayMusicStream("cave.ogg"), SetMusicVolume("cave.ogg", IF paused THEN 20 ELSE 80)>>
+```
+
+It goes round and round for as long as it is there, and fades when it is not. A tune needs no file:
+`PlayTune(<<MidiNote(60), 0, MidiNote(64)>>, 150, "triangle", 40)`. F7 mutes everything.
+
+## What is kept
+
+`Kept == {"best"}` keeps the variable `best` when the game is closed, or begins again. A new game starts in
+a state of `Init`, but with `best` as it was. If the invariants say that this cannot be, as after a change of the
+rules, it starts as `Init` says. The state of a game to go on with later can be kept in the same way: name all the variables.
+
+To the checker, a best score makes a new state of each old one. Leave it out of the `VIEW`, as
+[Snake](../examples/Snake.tla) does.
+
+A program keeps it in the user's data folder, and a page in the browser, by the name of the game.
 
 ## When it is slow
 

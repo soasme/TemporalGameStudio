@@ -12,7 +12,8 @@ the tests run.
 - [Input](#input): [KeysDown](#keysdown), [KeysPressed](#keyspressed), [OneAtATime](#oneatatime), [MousePosition](#mouseposition)
 - [Structures and colours](#structures-and-colours): [Vector2](#vector2), [Rectangle](#rectangle), [Camera2D](#camera2d)
 - [Drawing](#drawing): [ClearBackground](#clearbackground), [DrawPixel](#drawpixel), [DrawLine](#drawline), [DrawLineEx](#drawlineex), [DrawLineBezier](#drawlinebezier), [DrawCircle](#drawcircle), [DrawCircleV](#drawcirclev), [DrawCircleSector](#drawcirclesector), [DrawCircleGradient](#drawcirclegradient), [DrawCircleLines](#drawcirclelines), [DrawEllipse](#drawellipse), [DrawEllipseLines](#drawellipselines), [DrawRing](#drawring), [DrawRingLines](#drawringlines), [DrawRectangle](#drawrectangle), [DrawRectangleV](#drawrectanglev), [DrawRectangleRec](#drawrectanglerec), [DrawRectanglePro](#drawrectanglepro), [DrawRectangleGradientV](#drawrectanglegradientv), [DrawRectangleGradientH](#drawrectanglegradienth), [DrawRectangleLines](#drawrectanglelines), [DrawRectangleLinesEx](#drawrectanglelinesex), [DrawRectangleRounded](#drawrectanglerounded), [DrawRectangleRoundedLines](#drawrectangleroundedlines), [DrawTriangle](#drawtriangle), [DrawTriangleLines](#drawtrianglelines), [DrawPoly](#drawpoly), [DrawPolyLines](#drawpolylines), [DrawPolyLinesEx](#drawpolylinesex), [DrawText](#drawtext), [DrawFPS](#drawfps), [DrawTextCentered](#drawtextcentered), [DrawTexture](#drawtexture), [DrawTextureV](#drawtexturev), [DrawTextureEx](#drawtextureex), [DrawTextureRec](#drawtexturerec), [DrawTexturePro](#drawtexturepro), [Mode2D](#mode2d), [ScissorMode](#scissormode)
-- [Sound](#sound): [PlaySound](#playsound), [PlayTone](#playtone)
+- [Sound](#sound): [PlaySound](#playsound), [PlayTone](#playtone), [SetSoundVolume](#setsoundvolume), [SetSoundPitch](#setsoundpitch), [SetSoundPan](#setsoundpan), [PlayToneEx](#playtoneex)
+- [Music](#music): [PlayMusicStream](#playmusicstream), [SetMusicVolume](#setmusicvolume), [PlayTune](#playtune), [MidiNote](#midinote)
 - [Effects and animation](#effects-and-animation): [Smooth](#smooth), [Animation](#animation), [SheetRec](#sheetrec), [Burst](#burst), [Shake](#shake), [Flash](#flash)
 - [Numbers and vectors](#numbers-and-vectors): [Min](#min), [Max](#max), [Abs](#abs), [Sign](#sign), [Clamp](#clamp), [Wrap](#wrap), [Lerp](#lerp), [Range](#range), [Vector2Add](#vector2add), [Vector2Subtract](#vector2subtract), [Vector2Scale](#vector2scale)
 - [Collisions](#collisions): [CheckCollisionRecs](#checkcollisionrecs), [CheckCollisionPointRec](#checkcollisionpointrec), [CheckCollisionPointCircle](#checkcollisionpointcircle), [CheckCollisionCircles](#checkcollisioncircles), [CheckCollisionCircleRec](#checkcollisioncirclerec), [GetCollisionRec](#getcollisionrec)
@@ -698,6 +699,81 @@ PlayTone(frequency, milliseconds)
 ```
 
 A beep. Not of raylib.
+
+### SetSoundVolume
+
+```tla
+SetSoundVolume(sound, volume)
+```
+
+The volume of a sound from now on, in percent.
+
+### SetSoundPitch
+
+```tla
+SetSoundPitch(sound, pitch)
+```
+
+How high it sounds, and how fast it goes: 200 is an octave up, and half as long.
+
+### SetSoundPan
+
+```tla
+SetSoundPan(sound, pan)
+```
+
+Where it comes from: 0 is one side, 50 the middle, 100 the other.
+
+### PlayToneEx
+
+```tla
+PlayToneEx(wave, frequency, endFrequency, milliseconds, volume)
+```
+
+A sound that slides from one frequency to another. The wave is "square", "sine", "triangle" or "noise". Not of raylib.
+
+## Music
+
+Define Music as a frame of these, from the state: what is to be
+heard now. It goes on from tick to tick, round and round, and fades when
+it is no longer there.
+
+### PlayMusicStream
+
+```tla
+PlayMusicStream(music)
+```
+
+The name of a file, beside the spec: .ogg, .mp3 or .wav.
+
+### SetMusicVolume
+
+```tla
+SetMusicVolume(music, volume)
+```
+
+Its volume, in percent.
+
+### PlayTune
+
+```tla
+PlayTune(notes, milliseconds, wave, volume)
+```
+
+A tune that needs no file: a sequence of frequencies, each so long; 0 is a rest. Not of raylib.
+
+### MidiNote
+
+```tla
+MidiNote(n)
+```
+
+The frequency of a note, as MIDI counts them: 60 is the middle C, 69 the A of 440, and 12 more are an octave.
+
+```tla
+MidiNote(69)   \* 440
+MidiNote(60)   \* 261
+```
 
 ## Effects and animation
 

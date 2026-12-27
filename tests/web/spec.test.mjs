@@ -43,6 +43,19 @@ test("a changed spec keeps the state", async () => {
   assert.deepEqual(v.state, { n: 3, m: 7 });
 });
 
+test("music, and what is kept", async () => {
+  const more = COUNTER.replace("VARIABLE n", "VARIABLES n, best").replace("Init == n = 0", "Init == n = 0 /\\ best = 0").replace("n' =", "best' = Max(best, n) /\\ n' =")
+    + '\nMusic == PlayTune(<<440, n>>, 100, "sine", 50)\nKept == {"best"}\nFew == best < 50';
+  let v = await ask("load", { game: game(more) });
+  assert.deepEqual([v.music, v.kept], [[["PlayTune", [440, 0], 100, "sine", 50]], { best: 0 }]);
+  v = await ask("load", { game: game(more, { invariants: ["Few"] }), saved: { best: 3, n: 2, gone: 1 } });
+  assert.deepEqual(v.state, { n: 0, best: 3 });
+  assert.deepEqual((await ask("restart", { saved: { best: 4 } })).state, { n: 0, best: 4 });
+  assert.deepEqual((await ask("restart", { saved: { best: 99 } })).state, { n: 0, best: 0 }, "an invariant says that it cannot be");
+  await assert.rejects(ask("load", { game: game(more.replace('{"best"}', '{"bets"}')) }), /names of variables/);
+  assert.equal((await ask("load", { game: game(COUNTER) })).kept, null);
+});
+
 test("invariants are watched", async () => {
   await ask("load", { game: game(COUNTER, { invariants: ["Small"] }) });
   const seen = [];

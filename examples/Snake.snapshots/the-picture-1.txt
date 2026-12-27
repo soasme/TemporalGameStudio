@@ -1,6 +1,7 @@
 <<"ClearBackground", <<24, 28, 24>>>>
 <<"DrawRectangle", 0, 0, 576, 24, <<38, 46, 38>>>>
 <<"DrawText", "length 2", 6, 3, 20, "lightgray">>
+<<"DrawText", "best 2", 486, 3, 20, "gray">>
 <<"DrawCircle", 228, 108, 8, "red">>
 <<"Smooth", 1, 110, <<<<"DrawRectangleRounded", [x |-> 25, y |-> 25, width |-> 22, height |-> 22], 40, 8, "lime">>>>>>
 <<"Smooth", 2, 110, <<<<"DrawRectangleRounded", [x |-> 1, y |-> 25, width |-> 22, height |-> 22], 40, 8, "darkgreen">>>>>>

@@ -9,6 +9,7 @@ what the arguments are, one letter for each:
     p  Vector2, <<x, y>>        r  Rectangle, [x, y, width, height]
     s  text, any value          t  Texture2D, the name of a picture's file
     m  Camera2D, [offset, target, rotation, zoom], the zoom in percent
+    w  a kind of wave    n  the notes of a tune
 
 To teach the studio a new command, add a line here, one to raylib.c, and its
 operator to Studio.tla. The browser reads the same table.
@@ -35,8 +36,13 @@ RULES = {
     "DrawText": "siiic", "DrawFPS": "ii",
     "DrawTexture": "tiic", "DrawTextureV": "tpc", "DrawTextureEx": "tpf%c",
     "DrawTextureRec": "trpc", "DrawTexturePro": "trrpfc",
-    "DrawTextCentered": "siiic", "PlayTone": "ii", "PlaySound": "s",   # not of raylib: see Screen
+    "DrawTextCentered": "siiic",   # not of raylib: see Screen
 }
+
+#: The commands of Sound, and of Music.
+SOUNDS = {"PlaySound": "s", "SetSoundVolume": "s%", "SetSoundPitch": "s%", "SetSoundPan": "s%", "PlayTone": "ii", "PlayToneEx": "wiii%"}
+MUSIC = {"PlayMusicStream": "s", "SetMusicVolume": "s%", "PlayTune": "niw%"}
+WAVES = ("square", "sine", "triangle", "noise")
 
 #: The commands of Effects, with the same letters: see effects.py.
 EFFECTS = {"Burst": "picii", "Shake": "ii", "Flash": "ci"}
@@ -93,8 +99,20 @@ def camera(v):
     return (*point(offset), *point(target), integer(rotation), integer(zoom) / 100)
 
 
+def wave(v):
+    if v not in WAVES:
+        raise StudioError(f"{fmt(v)} is not a wave; use one of {', '.join([fmt(w) for w in WAVES])}")
+    return v
+
+
+def notes(v):
+    if type(v) is not list or not v or any(type(x) is not int or x < 0 for x in v):
+        raise StudioError(f"expected a sequence of frequencies, got {fmt(v)}")
+    return " ".join([str(x) for x in v])
+
+
 CONVERT = {"i": integer, "f": integer, "%": lambda v: integer(v) / 100, "c": color, "p": point, "r": rectangle,
-           "s": text, "m": camera}
+           "s": text, "m": camera, "w": wave, "n": notes}
 
 
 class Screen:
@@ -102,11 +120,12 @@ class Screen:
 
     def __init__(self, rl, assets="."):
         self.rl, self.assets, self.loaded = rl, assets, {}
+        self.playing = {}   # music -> [its stream, its volume now, the volume it goes to]
 
     def run(self, cmd):
         name, args = cmd[0], cmd[1:]
         try:
-            kinds = RULES.get(name)
+            kinds = RULES.get(name, SOUNDS.get(name))
             if kinds is None:
                 raise StudioError("there is no rule for this command")
             if len(args) != len(kinds):
@@ -139,19 +158,66 @@ class Screen:
         self.rl.DrawText(s, x - self.rl.MeasureText(s, size) // 2, y, size, c)
 
     def tone(self, frequency, ms):
-        if self.rl.IsAudioDeviceReady():
-            key = frequency, ms
-            if key not in self.loaded:
-                self.loaded[key] = self.rl.LoadTone(frequency, ms)
-            self.rl.PlaySound(self.loaded[key])
+        self.slide("square", frequency, frequency, ms, 1)
 
-    def sound(self, file):
+    def slide(self, *shape):
         if self.rl.IsAudioDeviceReady():
-            self.rl.PlaySound(self.load(file, self.rl.LoadSound))
+            if shape not in self.loaded:
+                self.loaded[shape] = self.rl.LoadTone(*shape)
+            self.rl.PlaySound(self.loaded[shape])
+
+    def sound(self, does, file, *args):
+        if self.rl.IsAudioDeviceReady():
+            getattr(self.rl, does)(self.load(file, self.rl.LoadSound), *args)
+
+    def music(self, cmds):
+        """What Music says is to be heard. What was, and is not, fades."""
+        want = {}
+        for name, *args in cmds:
+            kinds = MUSIC.get(name)
+            shown = fmt([name, *args])
+            if kinds is None:
+                raise StudioError(f"{shown}: there is no music like this; the commands are {', '.join(MUSIC)}")
+            if len(args) != len(kinds):
+                raise StudioError(f"{shown}: takes {len(kinds)} arguments, given {len(args)}")
+            try:
+                args = [CONVERT[k](a) for k, a in zip(kinds, args)]
+            except StudioError as err:
+                raise StudioError(f"{shown}: {err}") from None
+            if name == "PlayMusicStream":
+                want.setdefault(args[0], 1)
+            elif name == "SetMusicVolume":
+                want[args[0]] = args[1]
+            else:
+                want[tuple(args[:3])] = args[3]
+        if not self.rl.IsAudioDeviceReady():
+            return
+        for key, volume in want.items():
+            if key not in self.playing:
+                stream = self.rl.LoadTune(*key) if type(key) is tuple else self.load(key, self.rl.LoadMusicStream)
+                self.rl.PlayMusicStream(stream)
+                self.playing[key] = [stream, volume, volume]
+        for key, m in self.playing.items():
+            m[2] = want.get(key, 0)
+
+    def hear(self, seconds):
+        """Keep the music going: called for every frame."""
+        for key, m in list(self.playing.items()):
+            stream, now, to = m
+            step = seconds * 2   # half a second from full to nothing
+            m[1] = min(now + step, to) if now < to else max(now - step, to)
+            if m[1] <= 0 and to == 0:
+                self.rl.StopMusicStream(stream)
+                del self.playing[key]
+            else:
+                self.rl.SetMusicVolume(stream, m[1])
+                self.rl.UpdateMusicStream(stream)
 
 
 SPECIAL = {"DrawTriangle": Screen.triangle, "DrawTextCentered": Screen.centered, "PlayTone": Screen.tone,
-           "PlaySound": Screen.sound}
+           "PlayToneEx": Screen.slide,
+           **{n: (lambda n: lambda screen, *args: screen.sound(n, *args))(n)
+              for n in ("PlaySound", "SetSoundVolume", "SetSoundPitch", "SetSoundPan")}}
 
 
 class Nothing:
@@ -162,4 +228,4 @@ class Nothing:
 
 
 def for_browser():
-    return {"rules": RULES, "effects": EFFECTS, "colors": PALETTE}
+    return {"rules": RULES, "sounds": {**SOUNDS, **MUSIC}, "effects": EFFECTS, "colors": PALETTE}

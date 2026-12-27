@@ -188,3 +188,18 @@ export function tell(note, text) {
   if (code.length) note.append(Object.assign(document.createElement("code"), { textContent: "  " + code.join("\n\n  ") }));
   note.hidden = !text;
 }
+
+/** What a game kept in this browser, by the variables that its Kept names. */
+export class Kept {
+  constructor(name) { this.key = `tstudio:${name}`; this.last = null; }
+  get saved() {
+    try { return JSON.parse(localStorage.getItem(this.key)) ?? undefined; } catch { return undefined; }
+  }
+  /** Take note of a view of the game. */
+  note({ kept }) {
+    const text = kept && JSON.stringify(kept);
+    if (!text || text === this.last) return;
+    this.last = text;
+    try { localStorage.setItem(this.key, text); } catch { /* there is no room, or no leave: it is a new game each time */ }
+  }
+}

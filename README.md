@@ -76,7 +76,7 @@ tstudio run examples/Tetris.tla
 | `tstudio sim Game.tla` | random play with no window, for CI |
 
 While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts,
-F6 gives a hint, and F11 fills the screen. The window can be any size: the picture is
+F6 gives a hint, F7 mutes, and F11 fills the screen. The window can be any size: the picture is
 scaled to fit.
 Invariants are checked on every tick, and the game stops on the state that
 breaks one.

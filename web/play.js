@@ -479,11 +479,13 @@ $("explore").onclick = () => apart($("explore"), tell, "Looking at every stateâ€
 /** Part of a whole, in percent, where a little is not nothing. */
 const share = (k, of) => (k && 100 * k < of ? "<1%" : `${Math.floor(100 * k / of)}%`);
 
-/** Play one of the starts that the checker saw, in the world that it saw it in. */
+/** Play one of the starts that the checker saw: in the world to play in, or if it does not fit there, in the checker's. */
 async function playFrom(start, g) {
   if (checking || $("start").disabled) return;
   unlockSound();
-  await enter(start, g);
+  await enter(start);
+  if (note.classList.contains("bad")) await enter(start, g);
+  else if (toPlay().constants.trim() !== g.model.constants.trim()) say("The checker found this in its smaller world. In this one it may take longer, or less.");
   if (note.classList.contains("bad")) return;
   begin();
   $("arena").scrollIntoView({ block: "nearest" });
@@ -491,7 +493,7 @@ async function playFrom(start, g) {
 
 // --- the same game with other values of one number, as `tstudio compare` has it
 
-const MOST = 20, EACH = 30;   // values at once, and seconds for each
+const MOST = 20, EACH = 60;   // values at once, and seconds for each
 let compared = null;   // {name, rest, on}: what the table is about, and whether it is still being filled
 
 /** The numbers that the checker's game has: {n, of(value)}, where of gives the game with that value. */
@@ -559,7 +561,7 @@ $("try").onclick = () => apart($("try"), (text) => ($("tried").textContent = tex
       try {
         const s = await ask("survey", { game: one.of(v), seconds: EACH });
         if (s) cells = [s.states.toLocaleString(), ...(wins ? [s.goals ? `${s.soonest}` : "never", share(s.traps, s.states)] : []), s.ends.toLocaleString()];
-        else why = `Too many states to see in ${EACH} seconds.`;
+        else why = "Too many states to see in a minute.";
       } catch (e) {
         if (!e) throw e;   // stopped
         why = `Does not work: ${e.message.replace(/^Error: /, "").split("\n").slice(0, 2).join(" ")}`;

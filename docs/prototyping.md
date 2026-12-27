@@ -116,7 +116,7 @@ With a jump of 4 nobody can reach the flag, however well they play, and 7 gives 
 the invariant that some player can break. `--show score` adds what the score is, on average, after some random plays.
 
 The playground asks the same under *Check it*: open *Compare numbers*, choose one, and say from what to what. The table fills row by row, a tap on
-a value puts it into your game, and *Stop* keeps the rows that are there. It tries one number at a time, at most 20 values, and gives each of them half a minute.
+a value puts it into your game, and *Stop* keeps the rows that are there. It tries one number at a time, at most 20 values, and gives each of them a minute.
 
 ## Levels that nobody drew
 

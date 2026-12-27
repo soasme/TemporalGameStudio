@@ -66,7 +66,9 @@ for (const [on, options] of [["a computer", { viewport: { width: 1200, height: 9
     await page.waitForFunction(() => document.getElementById("start").hidden);
     await page.click("#look");
     assert.ok((await page.innerText("#state")).includes(text), text);
-    assert.equal(await page.isVisible("#note"), false);
+    assert.match(await page.innerText("#note"), /smaller world/);
+    assert.ok(await page.evaluate(() => document.getElementById("canvas").width) > 300, "in the world to play in, not that of the checker");
+    await shot(page, "#canvas", `play-${on}`);
     assert.deepEqual(page.wrong, []);
   });
 }

@@ -102,7 +102,9 @@ def fields(v, names, kind):
 
 
 def rectangle(v):
-    return [integer(x) for x in fields(v, ("x", "y", "width", "height"), "Rectangle")]
+    if type(v) is dict and len(v) == 4 and "x" in v and "y" in v and "width" in v and "height" in v:   # there are many
+        return [integer(v["x"]), integer(v["y"]), integer(v["width"]), integer(v["height"])]
+    return fields(v, ("x", "y", "width", "height"), "Rectangle")
 
 
 def camera(v):

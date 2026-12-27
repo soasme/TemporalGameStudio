@@ -128,7 +128,7 @@ FUNCTION(replace) { NEEDS(2); STRING(k, 0); STRING(d, 1); return node(c, manyan_
 
 /* --- values */
 
-typedef struct { SPYContext *c; const char *s; } Json;
+typedef struct { SPYContext *c; const char *s; int lists; } Json;   /* `lists`: see function() */
 
 static void space(Json *j) { while (*j->s && strchr(" \t\r\n", *j->s)) j->s++; }
 static SPYValue *malformed(Json *j) { return spy_error(j->c, "ValueError", "malformed JSON"); }
@@ -175,10 +175,58 @@ static SPYValue *json_string(Json *j) {
     free(out);
     return v;
 }
+static SPYValue *json(Json *j);
+static int next_is(Json *j, char ch) { space(j); return *j->s == ch && j->s++; }
+static SPYValue *tagged(SPYContext *c, const char *tag, SPYValue *v);
+/* What follows {"#map": , which is a list if its keys are 1..n, as that is a sequence to TLA+ though manyan writes it as
+   pairs, and {"#map": [[key, value], ...]} if they are not. A frame has many, and Python would be slow at it. */
+static SPYValue *function(Json *j) {
+    SPYContext *c = j->c;
+    typedef struct { SPYValue *key, *value; long long n; } Pair;
+    Pair *all = NULL, *more;
+    size_t n = 0, room = 0;
+    int good = next_is(j, '['), numbers = 1;
+    if (good && !next_is(j, ']')) do {
+        if (n == room) {
+            if (!(more = realloc(all, (room = room ? 2 * room : 16) * sizeof *all))) { spy_error(c, "MemoryError", "JSON"); good = 0; break; }
+            all = more;
+        }
+        Pair *p = &all[n];
+        *p = (Pair){NULL, NULL, 0};
+        if (!(good = next_is(j, '['))) break;
+        n++;
+        space(j);
+        if (*j->s >= '0' && *j->s <= '9') p->n = strtoll(j->s, NULL, 10); else numbers = 0;
+        good = (p->key = json(j)) && next_is(j, ',') && (p->value = json(j)) && next_is(j, ']');
+    } while (good && next_is(j, ','));
+    if (good && n) good = next_is(j, ']');
+    good = good && next_is(j, '}');
+    SPYValue *out = good ? spy_list(c) : NULL;
+    size_t *at = good && numbers && n ? calloc(n, sizeof *at) : NULL;   /* which pair has each of 1..n */
+    for (size_t i = 0; at && i < n; i++)
+        if (all[i].n < 1 || all[i].n > (long long)n || at[all[i].n - 1]) { free(at); at = NULL; }
+        else at[all[i].n - 1] = i + 1;
+    int bad = !out;
+    for (size_t i = 0; !bad && i < n; i++) {
+        if (at) { bad = spy_list_append(c, out, all[at[i] - 1].value); continue; }
+        SPYValue *pair = spy_list(c);
+        bad = !pair || spy_list_append(c, pair, all[i].key) || spy_list_append(c, pair, all[i].value) || spy_list_append(c, out, pair);
+        spy_release(pair);
+    }
+    if (bad) { spy_release(out); out = NULL; }
+    else if (!at && n) out = tagged(c, "#map", out);
+    for (size_t i = 0; i < n; i++) spy_release(all[i].key), spy_release(all[i].value);
+    free(at), free(all);
+    return out || spy_error_type(c)[0] ? out : malformed(j);
+}
 static SPYValue *json(Json *j) {
     SPYContext *c = j->c;
     space(j);
     if (*j->s == '"') return json_string(j);
+    if (j->lists && !strncmp(j->s, "{\"#map\":", 8)) {
+        j->s += 8;
+        return function(j);
+    }
     if (*j->s == '[' || *j->s == '{') {
         int list = *j->s++ == '[';
         SPYValue *all = list ? spy_list(c) : spy_dict(c);
@@ -213,7 +261,7 @@ static SPYValue *json(Json *j) {
     j->s = end;
     return spy_int(c, n);
 }
-FUNCTION(parse) { NEEDS(1); STRING(s, 0); return json(&(Json){c, s}); }
+FUNCTION(parse) { NEEDS(1); STRING(s, 0); return json(&(Json){c, s, 0}); }
 
 /* {tag: v}, taking over v */
 static SPYValue *tagged(SPYContext *c, const char *tag, SPYValue *v) {
@@ -315,13 +363,13 @@ FUNCTION(explore) {   /* explore(folder of the spec): load the model. "" or what
     free(text);
     return v;
 }
-static SPYValue *answer(SPYContext *c, const char *s) {
+static SPYValue *answer(SPYContext *c, const char *s, int lists) {
     if (!s) return spy_error(c, "RuntimeError", "manyan has no model loaded");
-    return json(&(Json){c, s});
+    return json(&(Json){c, s, lists});
 }
-FUNCTION(initial) { NEEDS(0); return answer(c, manyan_initial()); }
-FUNCTION(next) { NEEDS(1); INT(id, 0); return answer(c, manyan_next((long)id)); }
-FUNCTION(eval) { NEEDS(2); INT(id, 0); STRING(e, 1); return answer(c, manyan_eval((long)id, e)); }
+FUNCTION(initial) { NEEDS(0); return answer(c, manyan_initial(), 0); }
+FUNCTION(next) { NEEDS(1); INT(id, 0); return answer(c, manyan_next((long)id), 0); }
+FUNCTION(eval) { NEEDS(2); INT(id, 0); STRING(e, 1); return answer(c, manyan_eval((long)id, e), 1); }   /* with lists for sequences */
 
 /* (exit status, [state], [violated]) */
 static SPYValue *found(SPYContext *c, int status, const ManyanResult *r) {

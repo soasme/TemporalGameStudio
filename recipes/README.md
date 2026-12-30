@@ -51,3 +51,5 @@ NeverTwice == ...
 
 The idea of a catalogue of feel, with each trick shown with and without, is from [Second Nature](https://github.com/threepointone/second-nature) by Sunil Pai
 (MIT), which has 139 patterns. These are written anew, words and programs both, and go on to mechanics that it does not have.
+
+Eight further mechanic recipes (`Together they are more`, `Each beats one, and fears one`, `One tank for two needs`, `Better luck from behind`, `Less room each minute`, `Nearly there`, `Across the gap`, and `Rules that meet`) and the search tags on twelve existing recipes come from the 20 game design mechanics by Gogna (`@gognaa`), as transcribed in [game-mechanics-skill](https://github.com/luisMDev/game-mechanics-skill). All specs and claims are written anew as playable, model-checked TLA⁺.

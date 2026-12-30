@@ -383,3 +383,35 @@ Place(p) == Polar(<<320, 190>>, 6 * p, 120)
 Draw == <<Field, DrawRing(<<320, 190>>, 98, 142, 0, 360, 60, <<70, 74, 90>>), [i \in 1..N |-> LET p == Place(at[i]) IN DrawRectanglePro(Rectangle(p[1], p[2], 22, 12), <<11, 6>>, 6 * at[i] + 90, IF i = 1 THEN GOLD ELSE IF v[i] = 0 THEN RED ELSE SKYBLUE)], Say("hold space: the yellow one brakes")>>
 AlwaysApart == \A i, j \in 1..N : i # j => at[i] # at[j]
 ```
+
+## Rules that meet
+Simple laws between elements let players invent things you never scripted.
+
+Apply every rule everywhere: fire burns grass, wind spreads fire to the next tile, water puts fire out, and rising heat lifts the hero. Keep the rules global so surprises stay fair.
+
+Also: systems that collide, emergent, chemistry, fire grass wind water.
+
+```tla
+With == 1
+N == 4
+Grass == {1, 2, 3}
+VARIABLES me, fire, water, air
+Init == me = 1 /\ fire = {2} /\ water = {} /\ air = 0
+Next == \E taps \in KeysPressed({"left", "right", "1", "2", "3", "space"}) :
+    LET to == Clamp(me + Axis(taps, "left", "right"), 1, N)
+        f1 == IF "1" \in taps THEN fire \cup {to} ELSE fire
+        w1 == IF "2" \in taps THEN water \cup {to} ELSE water
+        spread == IF With = 1 /\ "3" \in taps THEN {i + 1 : i \in f1} \cap Grass ELSE {}
+        f2 == (f1 \cup spread) \ (IF With = 1 THEN w1 ELSE {})
+        w2 == IF With = 1 THEN w1 \ f1 ELSE w1
+        lift == IF "space" \in taps THEN (IF With = 1 /\ to \in f2 THEN 2 ELSE 1) ELSE 0
+    IN  me' = to /\ fire' = f2 /\ water' = w2 /\ air' = lift
+TileX(i) == 80 + 120 * (i - 1)
+Draw == <<Meadow, DrawSolids({Rectangle(0, 300, 640, 60)}),
+          {<<IF i \in Grass THEN DrawRectangle(TileX(i), 290, 100, 14, <<90, 190, 90>>) ELSE <<>>,
+             IF i \in water THEN DrawRectangle(TileX(i), 292, 100, 12, SKYBLUE) ELSE <<>>,
+             IF i \in fire THEN DrawThing("torch", TileX(i) + 50, 266, 5) ELSE <<>> >> : i \in 1..N},
+          DrawHero(TileX(me) + 50, 300 - 46 * air, 1, IF air > 0 THEN "jump" ELSE "stand"),
+          Say("1 fire, 2 water, 3 wind, space glide on fire")>>
+NeverWetFire == \A i \in 1..N : ~(i \in fire /\ i \in water)
+```

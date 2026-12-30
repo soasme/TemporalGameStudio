@@ -23,7 +23,7 @@ You are trying again before you can be annoyed.
 
 Under a second, with the music playing on, and in the same place. Whatever stands between a death and the next try is time in which people stop.
 
-Also: instant restart, quick retry, death.
+Also: instant retry, instant restart, quick retry, death.
 
 ```tla
 With == 1
@@ -103,7 +103,7 @@ Everybody gets through, and some shine.
 
 A wide window for it to work, and a narrow one in the middle that is worth more. Never ask for the narrow one.
 
-Also: timing windows, tiers, skill shot.
+Also: perfect timing, timing windows, tiers, skill shot.
 
 ```tla
 Wide == 12
@@ -122,7 +122,7 @@ Two ways to the same place, and the harder has more on it.
 
 Put the reward where it can be seen from the easy way. Never put anything there that is needed later.
 
-Also: optional challenge, risk route, high road.
+Also: risk and reward, optional challenge, risk route, high road.
 
 ```tla
 Rocks == {Rectangle(0, 320, 640, 40), Rectangle(150, 240, 50, 10), Rectangle(290, 170, 40, 10), Rectangle(420, 120, 40, 10)}
@@ -243,4 +243,58 @@ Next == \E keys \in KeysDown({"space"}) :
     IF clock + 1 < Slow THEN clock' = clock + 1 /\ UNCHANGED <<t, y, v>>
     ELSE LET up == IF y = 0 THEN (IF "space" \in keys THEN 13 ELSE 0) ELSE v - 1 IN clock' = 0 /\ t' = (t + 1) % 560 /\ y' = Max(0, y + up) /\ v' = IF y + up <= 0 THEN 0 ELSE up
 Draw == <<Meadow, DrawSolids({Rectangle(0, 300, 640, 60)}), {LET x == 160 + 280 * k - 5 * (t % 56) IN DrawThing("slime", x, 284, 4) : k \in 0..2}, DrawHero(160, 300 - y, 1, IF y > 0 THEN "jump" ELSE IF (t \div 5) % 2 = 0 THEN "run1" ELSE "run2"), Say("jump over the slimes. set Slow to 1 when you can")>>
+```
+
+## Nearly there
+Seeing how close you got turns a loss into another try.
+
+On defeat, draw one bar with where you fell, your best run, and the goal, with retry right underneath. Never fake the progress; players notice at once.
+
+Also: so close, near miss, progress bar, defeat screen, best attempt.
+
+```tla
+With == 1
+Goal == 10
+VARIABLES x, best, dead, shown
+Init == x = 0 /\ best = 0 /\ dead = FALSE /\ shown = 0
+Next == \E taps \in KeysPressed({"right", "space", "x"}) :
+    IF dead THEN (IF "space" \in taps THEN x' = 0 /\ dead' = FALSE /\ shown' = 0 /\ UNCHANGED best ELSE UNCHANGED <<x, best, dead, shown>>)
+    ELSE IF "x" \in taps THEN dead' = TRUE /\ shown' = (IF With = 1 THEN x ELSE Goal - 1) /\ best' = Max(best, x) /\ UNCHANGED x
+    ELSE IF "right" \in taps /\ x < Goal THEN x' = x + 1 /\ best' = Max(best, x + 1) /\ dead' = (x + 1 = Goal) /\ shown' = (IF x + 1 = Goal THEN Goal ELSE shown)
+    ELSE UNCHANGED <<x, best, dead, shown>>
+Draw == <<Meadow, DrawSolids({Rectangle(0, 300, 640, 60)}), DrawThing("flag", 580, 250, 8), DrawHero(60 + 50 * x, 300, 1, "stand"),
+          IF dead THEN <<DrawRectangle(110, 90, 420, 130, <<28, 30, 52, 230>>),
+                         DrawBar(140, 135, 360, 20, shown, Goal, IF shown = Goal THEN GOLD ELSE RED),
+                         DrawRectangle(140 + 36 * best - 2, 128, 4, 34, WHITE),
+                         DrawTextCentered(IF shown = Goal THEN "made it! space again" ELSE ToString(10 * shown) \o "% there. space to retry", 320, 178, 22, WHITE)>> ELSE <<>>,
+          Say("right runs, x fails here, space retries")>>
+NeverFakeProgress == dead => shown = x
+```
+
+## Across the gap
+A hinted leap cuts the level short for players who spot it and make it.
+
+Place a small visual clue beside a faster route that asks for a little skill, and keep the safe road open underneath. Never hide the shortcut so deeply that nobody can find it.
+
+Also: hidden shortcut, secret route, skip, speedrun, warp zone.
+
+```tla
+With == 1
+VARIABLES me, won, entered, steps
+Init == me = <<1, 1>> /\ won = FALSE /\ entered = FALSE /\ steps = 0
+OnShortcut(p) == p[1] \in 3..6 /\ p[2] = 2
+Next == \E taps \in KeysPressed({"left", "right", "up", "down", "space"}) :
+    IF won THEN (IF "space" \in taps THEN me' = <<1, 1>> /\ won' = FALSE /\ entered' = FALSE /\ steps' = 0 ELSE UNCHANGED <<me, won, entered, steps>>)
+    ELSE LET nx == Clamp(me[1] + Axis(taps, "left", "right"), 1, 8)
+             ny == IF "up" \in taps /\ me[1] \in 2..6 THEN 2 ELSE IF "down" \in taps THEN 1 ELSE me[2]
+             to == IF OnShortcut(<<nx, ny>>) /\ me[1] = 3 /\ "right" \in taps THEN <<7, 1>> ELSE <<nx, ny>>
+         IN  /\ me' = to /\ won' = (to[1] = 8) /\ entered' = (entered \/ OnShortcut(to))
+             /\ steps' = IF to # me THEN Min(steps + 1, 12) ELSE steps
+Clue == With = 1
+Draw == <<Meadow, DrawSolids({Rectangle(0, 300, 640, 60), Rectangle(160, 200, 280, 18)}),
+          IF Clue THEN {DrawThing("coin", 180 + 70 * i, 176, 3) : i \in 0..3} ELSE <<>>,
+          DrawThing("flag", 580, 250, 8), DrawHero(60 + 70 * (me[1] - 1), IF me[2] = 2 THEN 200 ELSE 300, 1, IF me[2] = 2 THEN "jump" ELSE "stand"),
+          DrawText("steps: " \o ToString(steps), 20, 46, 20, DARKBLUE),
+          Say(IF won THEN "won! space to reset" ELSE "arrows move, up takes the high gap")>>
+NeverBlindShortcut == entered => Clue
 ```

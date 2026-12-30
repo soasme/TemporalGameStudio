@@ -155,7 +155,7 @@ Take what you have, or go on and perhaps lose it all.
 
 Two buttons, one die, and people will not leave the table. The bad side has to be rare enough to be forgotten.
 
-Also: push your luck, press your luck, bust.
+Also: press your luck, push your luck, bust.
 
 ```tla
 Window == [title |-> "Once more?", width |-> 640, height |-> 360, tps |-> 20]

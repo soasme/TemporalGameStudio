@@ -154,7 +154,7 @@ The last run goes along, pale.
 
 Write down where he was at each tick, and draw that beside him. For you it is the best way to feel a change of numbers, and for players it is a reason to run again.
 
-Also: ghost, replay, recording, time trial.
+Also: race your ghost, ghost, replay, recording, time trial.
 
 ```tla
 VARIABLES x, v, run, last

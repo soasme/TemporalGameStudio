@@ -17,7 +17,7 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
   There are no scenes, components or callbacks to learn, and undo, recording, replay and tests come with it.
 - **Turn the numbers while you play**: sliders in the browser, F8 on your computer. `tstudio compare Game.tla Jump=4..7`
   then says, for each, whether the game can be won, how soon, and how often a player gets stuck.
-- **Make it feel good.** [272 recipes](https://temporalgamestudio.julin.ai/recipes/), each a small game in the browser: hit stop, coyote time, drift, parry,
+- **Make it feel good.** [280 recipes](https://temporalgamestudio.julin.ai/recipes/), each a small game in the browser: hit stop, coyote time, drift, parry,
   inventories, mazes, hexagons, dice. Many have a switch that takes the trick away again, so that your hands can compare.
 - **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
@@ -141,6 +141,54 @@ G.tla, line 7: cannot apply Head to the empty sequence.
                         ^^^^^^^^^^
 ```
 
+## Prototype with an AI agent
+
+Temporal Game Studio includes an [Agent Skill](https://agentskills.io) (`skills/temporal-game-studio`) that prototypes games in TLA⁺, suggests fitting mechanics from the 20 core design patterns and 280 recipes (checking each against its common mistake), and verifies reachability, invariants, and traps with `tstudio`.
+
+### Install the skill
+
+With the skills CLI:
+
+```sh
+npx skills add soasme/TemporalGameStudio
+```
+
+In Claude Code, add it as a plugin:
+
+```text
+/plugin marketplace add soasme/TemporalGameStudio
+/plugin install temporal-game-studio@temporal-game-studio
+```
+
+Or install manually for all projects (copy to `.claude/skills/` instead for one project):
+
+```sh
+git clone https://github.com/soasme/TemporalGameStudio
+mkdir -p ~/.claude/skills
+cp -r TemporalGameStudio/skills/temporal-game-studio ~/.claude/skills/
+```
+
+### Prompt guide
+
+Copy a prompt and replace the game description or file name:
+
+- **Start a new prototype and prove it is winnable:**
+  > /temporal-game-studio Prototype a turn-based puzzle in `mygame/` where you slide a block across ice to hit a goal flag. Keep the rules small, add `Won` and a softlock check, and show me the output of `tstudio check`, `tstudio solve`, and `tstudio explore`.
+
+- **Make an existing game more engaging:**
+  > /temporal-game-studio Read `Game.tla` and suggest 1 to 3 mechanics from the catalogue that would make the defeat screen and combat loop stronger. Check each against its common mistake and wait for my choice before editing.
+
+- **Tune feel and difficulty:**
+  > /temporal-game-studio Run `tstudio compare Game.tla Jump=4..7 Speed=1..3` and recommend the setting that gives the shortest win around 12 ticks without introducing traps.
+
+- **Turn a playtest bug into a permanent test:**
+  > /temporal-game-studio Players can fall off the moving platform and get stuck below it. Write a failing test in `Game.test` first, fix the rule in `Game.tla`, and show me `tstudio test` and `tstudio explore` passing.
+
+- **Browser only (no local install):**
+  > Read https://temporalgamestudio.julin.ai/llms.txt. Write a small game for the playground: a lighthouse keeper turns a beam to keep ships off the rocks. Give me the `.tla` spec and `.cfg` file.
+
+See [With an assistant](docs/assistant.md) for more tips on working with an AI and the checker together.
+
 ## Give it to someone
 
 ```sh
@@ -211,7 +259,7 @@ does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 | [Tutorial](docs/tutorial.md) | from nothing to a checked game, in a quarter of an hour |
 | [Writing a game](docs/guide.md) | input, frames, levels, walls, cameras, sprites, effects |
 | [Templates](docs/templates.md) | a game to start from for each kind: how it works, and changes to try |
-| [272 recipes](https://temporalgamestudio.julin.ai/recipes/) | from coyote time to a deck of cards, each a small game to play and take apart ([as text](recipes/README.md)) |
+| [280 recipes](https://temporalgamestudio.julin.ai/recipes/) | from coyote time to a deck of cards, each a small game to play and take apart ([as text](recipes/README.md)) |
 | [Small pieces](docs/recipes.md) | timers, enemies, menus, cameras, scores |
 | [TLA⁺ for game makers](docs/tla.md) | the language, by what you want to say |
 | [Reference](docs/reference.md) | every command and function, nearly all with a picture or an example |

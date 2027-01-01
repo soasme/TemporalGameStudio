@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- The program is now called `tgstudio`. `make install` also links `tstudio` to it, so that scripts made for 0.2.0 keep working.
+
 ## 0.2.0 (27 December 2026)
 
 - `tstudio` can be downloaded, for Linux and macOS on x86-64 and arm64, from

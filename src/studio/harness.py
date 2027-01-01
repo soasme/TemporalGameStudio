@@ -1,4 +1,4 @@
-"""Tests of a game: tstudio test Snake.tla runs Snake.test, which looks like
+"""Tests of a game: tgstudio test Snake.tla runs Snake.test, which looks like
 
     test eats and grows
         given food = <<3, 1>>
@@ -274,7 +274,7 @@ class Bench:
         raise Failed("it is FALSE")
 
     def snapshot(self, rest):
-        """[NAME]: the frame is what it was when `tstudio test --update` wrote it down"""
+        """[NAME]: the frame is what it was when `tgstudio test --update` wrote it down"""
         self.shots += 1
         rest = rest.strip()
         name = "".join([c if c.isalnum() else "-" for c in self.test.name + (f" {rest}" if rest else f" {self.shots}")])
@@ -288,7 +288,7 @@ class Bench:
                 self.updated += 1
             return
         if not host.exists(path):
-            raise Failed(f"there is no {path} yet; write it with  tstudio test --update")
+            raise Failed(f"there is no {path} yet; write it with  tgstudio test --update")
         was, is_ = text(path).strip("\n").split("\n"), now.strip("\n").split("\n")
         if was != is_:
             gone, came = [x for x in was if x not in is_], [x for x in is_ if x not in was]
@@ -349,7 +349,7 @@ class Bench:
             raise Failed(f"after {len(states) - 1} ticks one does not hold:\n{self.way(states)}\nand then\n{show(states[-1])}")
 
     def replay(self, rest):
-        """FILE: what `tstudio run --record` saved can still be played"""
+        """FILE: what `tgstudio run --record` saved can still be played"""
         trace = engine.parse(text(f"{folder(self.path)}/{rest.strip()}"))
         if trace["cfg"]:
             self.use(trace["cfg"])

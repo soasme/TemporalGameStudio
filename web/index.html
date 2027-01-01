@@ -26,7 +26,7 @@
       <span class="quantifier" aria-hidden="true">} : <i>Fun</i>(<i>game</i>)</span>
     </nav>
     <p class="lede">Say what can happen, and play it at once. Change a rule while you play, and go on from where you are. Then ask what playing alone cannot tell you: can it be won, can it be broken, can a player get stuck?</p>
-    <p class="act"><a class="cta" href="new/">Start in your browser</a> <span>Nothing to install. Free, and open source.</span></p>
+    <p class="act"><a class="cta" href="https://github.com/soasme/TemporalGameStudio/releases/latest">Download tgstudio</a> <span>For Linux and macOS. Free, and open source. Or <a href="new/">try it in your browser first</a>.</span></p>
   </div>
 </header>
 
@@ -48,7 +48,7 @@ Draw == &lt;&lt;
   <div>
     <h2>Change it</h2>
     <p>Slide a number, or write another rule, and the game that you are playing has it. Go back in time and try the same jump again, higher. Then ask which jumps can win:</p>
-<pre class="listing" tabindex="0" aria-label="A platformer with four different jumps, compared">$ tstudio compare Platformer.tla
+<pre class="listing" tabindex="0" aria-label="A platformer with four different jumps, compared">$ tgstudio compare Platformer.tla
     Jump=4..7 Speed=2
 
  Jump   states  win in  traps
@@ -109,17 +109,25 @@ traps, after 2 ticks:
 <section class="wide split">
   <div>
     <h2>On your own computer</h2>
-    <p>You need a C compiler, on Linux or macOS. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was. <code>build</code> makes a program of your game, or one HTML5 page that plays on phones too.</p>
+    <p>Download <code>tgstudio</code> (<code>VERSION</code> is the number on the <a href="https://github.com/soasme/TemporalGameStudio/releases/latest">releases page</a>), or build it from source with <code>make install</code>. <code>--watch</code> reloads the spec whenever you save it, and the game goes on from where it was. <code>build</code> makes a program of your game, or one HTML5 page that plays on phones too.</p>
     <p><a href="docs/tutorial/">The tutorial</a>, <a href="docs/guide/">how to write a game</a>, and the <a href="docs/reference/">reference</a></p>
   </div>
-<pre class="listing" tabindex="0" aria-label="Commands to install the studio">git clone https://github.com/soasme/TemporalGameStudio
-make -C TemporalGameStudio install
+<pre class="listing" tabindex="0" aria-label="Commands to download the studio"># macOS, Apple silicon
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-macos-arm64.tar.gz | tar xz && sudo install tgstudio-VERSION-macos-arm64/tgstudio /usr/local/bin/
+# macOS, Intel
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-macos-x86_64.tar.gz | tar xz && sudo install tgstudio-VERSION-macos-x86_64/tgstudio /usr/local/bin/
+# Linux, x86-64
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-linux-x86_64.tar.gz | tar xz && sudo install tgstudio-VERSION-linux-x86_64/tgstudio /usr/local/bin/
+# Linux, arm64
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-linux-arm64.tar.gz | tar xz && sudo install tgstudio-VERSION-linux-arm64/tgstudio /usr/local/bin/
+# macOS, if a browser downloaded the archive: allow the unpacked program before you install it
+xattr -d com.apple.quarantine tgstudio
 
-tstudio new --template platformer mygame
-tstudio run --watch mygame/Mygame.tla
-tstudio check mygame/Mygame.tla
-tstudio test mygame/Mygame.tla
-tstudio build --html mygame/Mygame.tla</pre>
+tgstudio new --template platformer mygame
+tgstudio run --watch mygame/Mygame.tla
+tgstudio check mygame/Mygame.tla
+tgstudio test mygame/Mygame.tla
+tgstudio build --html mygame/Mygame.tla</pre>
 </section>
 </main>
 

@@ -1,4 +1,4 @@
-// What the game pages of the web site and the page of `tstudio build --html`
+// What the game pages of the web site and the page of `tgstudio build --html`
 // share: talking to the spec's Worker, and the keyboard, pointer and touch.
 
 export class Spec {
@@ -202,7 +202,7 @@ export function tell(note, text) {
 
 /** What a game kept in this browser, by the variables that its Kept names. */
 export class Kept {
-  constructor(name) { this.key = `tstudio:${name}`; this.last = null; }
+  constructor(name) { this.key = `tgstudio:${name}`; this.last = null; }
   get saved() {
     try { return JSON.parse(localStorage.getItem(this.key)) ?? undefined; } catch { return undefined; }
   }

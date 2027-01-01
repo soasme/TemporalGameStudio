@@ -514,7 +514,7 @@ async function playFrom(start, g) {
   $("arena").scrollIntoView({ block: "nearest" });
 }
 
-// --- the same game with other values of one number, as `tstudio compare` has it
+// --- the same game with other values of one number, as `tgstudio compare` has it
 
 const MOST = 20, EACH = 180;   // values at once, and seconds for each
 let compared = null;   // {name, rest, on}: what the table is about, and whether it is still being filled

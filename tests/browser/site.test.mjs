@@ -123,7 +123,7 @@ test("music while it is played, mute, and the best score kept", async () => {
   assert.equal(await page.getAttribute("#mute", "aria-pressed"), "true");
   await page.goto(url + "snake/");
   await ready(page);
-  await page.evaluate(() => localStorage.setItem("tstudio:Snake", JSON.stringify({ best: 31 })));
+  await page.evaluate(() => localStorage.setItem("tgstudio:Snake", JSON.stringify({ best: 31 })));
   await page.reload();
   await ready(page);
   await show(page);

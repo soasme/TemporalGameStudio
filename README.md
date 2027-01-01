@@ -1,10 +1,32 @@
 # Temporal Game Studio
 
+## Download
+
+Download `tgstudio` from [the latest release](https://github.com/soasme/TemporalGameStudio/releases/latest): one program, for Linux (x86-64 and arm64, with the glibc of Ubuntu 24.04 or newer) and macOS 11 or newer (Apple silicon and Intel). `VERSION` is the number on that page, and `SHA256SUMS` there has the checksums.
+
+```sh
+# macOS, Apple silicon
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-macos-arm64.tar.gz | tar xz && sudo install tgstudio-VERSION-macos-arm64/tgstudio /usr/local/bin/
+# macOS, Intel
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-macos-x86_64.tar.gz | tar xz && sudo install tgstudio-VERSION-macos-x86_64/tgstudio /usr/local/bin/
+# Linux, x86-64
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-linux-x86_64.tar.gz | tar xz && sudo install tgstudio-VERSION-linux-x86_64/tgstudio /usr/local/bin/
+# Linux, arm64
+curl -fsSL https://github.com/soasme/TemporalGameStudio/releases/download/vVERSION/tgstudio-VERSION-linux-arm64.tar.gz | tar xz && sudo install tgstudio-VERSION-linux-arm64/tgstudio /usr/local/bin/
+```
+
+On macOS, a program that a browser downloaded has to be allowed first: `xattr -d com.apple.quarantine tgstudio`.
+
+There is no build for Windows yet: `tgstudio` is made with [Small Python](https://github.com/soasme/small-python)'s
+`spyc`, which [cannot make executables there](https://github.com/soasme/small-python/blob/v0.11.3/docs/build.md),
+and the studio's own C is written for POSIX. The browser playground works on Windows.
+
+
 **Prototype a game by writing its rules.** Say what can happen, and play it at once.
 Change a rule while you play, and go on from where you are. Then ask what
 playing alone cannot tell you: can it be won, can it be broken, can a player get stuck?
 
-**[Start in your browser](https://temporalgamestudio.julin.ai/new/)**, with nothing to install, from any of these:
+**[Try it in your browser first](https://temporalgamestudio.julin.ai/new/)**, with nothing to install, from any of these:
 
 | | | | | |
 |:-:|:-:|:-:|:-:|:-:|
@@ -15,13 +37,13 @@ playing alone cannot tell you: can it be won, can it be broken, can a player get
 
 - **A first version is some fifty lines**, in one file: how it begins, what a tick does, how it looks.
   There are no scenes, components or callbacks to learn, and undo, recording, replay and tests come with it.
-- **Turn the numbers while you play**: sliders in the browser, F8 on your computer. `tstudio compare Game.tla Jump=4..7`
+- **Turn the numbers while you play**: sliders in the browser, F8 on your computer. `tgstudio compare Game.tla Jump=4..7`
   then says, for each, whether the game can be won, how soon, and how often a player gets stuck.
 - **Make it feel good.** [272 recipes](https://temporalgamestudio.julin.ai/recipes/), each a small game in the browser: hit stop, coyote time, drift, parry,
   inventories, mazes, hexagons, dice. Many have a switch that takes the trick away again, so that your hands can compare.
-- **Ask it questions.** `tstudio solve` finds the shortest way to win, `explore` every trap that a player can
+- **Ask it questions.** `tgstudio solve` finds the shortest way to win, `explore` every trap that a player can
   fall into, and `test` holds you to both.
-- **Let it find your levels.** Say what a level can be, and `tstudio levels` gives you those that can be won, as hard as you like.
+- **Let it find your levels.** Say what a level can be, and `tgstudio levels` gives you those that can be won, as hard as you like.
 - **Write it with an assistant**, if you like: [llms.txt](https://temporalgamestudio.julin.ai/llms.txt) tells an AI all it needs, and the
   checker tells you both whether it is right.
 - **Hand it to anyone**: a link that opens the game on a phone, and that players can send back with what they did in it.
@@ -53,7 +75,7 @@ no leaf need be lost, but no one kind of tower can do it alone.
 
 [![Glide](docs/img/Glide.gif)](https://temporalgamestudio.julin.ai/glide/)
 
-[Play Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](examples/Glide.tla)). Nobody drew its levels: `tstudio levels` looked at five thousand
+[Play Glide](https://temporalgamestudio.julin.ai/glide/) ([spec](examples/Glide.tla)). Nobody drew its levels: `tgstudio levels` looked at five thousand
 random boards, and this one takes the most slides. Its pictures are in the spec, too.
 
 ## The idea
@@ -83,16 +105,7 @@ food at random when you play, and everywhere when you check.
 **Drawing is a value.** `Draw` is a function of the state, and gives a sequence
 of commands that a table of rules turns into raylib calls.
 
-## Start
-
-Download `tstudio` from [the latest release](https://github.com/soasme/TemporalGameStudio/releases/latest):
-one program, for Linux (x86-64 and arm64, with the glibc of Ubuntu 24.04 or newer) and macOS 11 or newer
-(Apple silicon and Intel). Unpack it, and put it anywhere on your `PATH`. `SHA256SUMS` there has the checksums.
-On macOS, a program that a browser downloaded has to be allowed first: `xattr -d com.apple.quarantine tstudio`.
-
-There is no build for Windows yet: `tstudio` is made with [Small Python](https://github.com/soasme/small-python)'s
-`spyc`, which [cannot make executables there](https://github.com/soasme/small-python/blob/v0.11.3/docs/build.md),
-and the studio's own C is written for POSIX. The browser playground works on Windows.
+## Build from source
 
 To build it yourself you need a C compiler, `make`, `curl` and `tar`, on Linux or macOS; on Linux arm64 also the
 headers of X11 and OpenGL (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`).
@@ -101,26 +114,26 @@ The first build fetches and compiles what the studio is made of, which takes a f
 ```sh
 git clone https://github.com/soasme/TemporalGameStudio
 cd TemporalGameStudio
-make                  # builds bin/tstudio, one executable
+make                  # builds bin/tgstudio, one executable
 make install          # copies it to /usr/local/bin
 
-tstudio run examples/Tetris.tla
+tgstudio run examples/Tetris.tla
 ```
 
 | Command | |
 |---|---|
-| `tstudio new mygame` | start a game. `--template platformer`, or shooter, maze, space, runner, puzzle, board, cards, story, defence or stealth, starts from one of those |
-| `tstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
-| `tstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
-| `tstudio test Game.tla` | run the game's [tests](docs/testing.md) |
-| `tstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
-| `tstudio explore Game.tla` | say how large a game is, where a player can get stuck, and which rules are never used |
-| `tstudio compare Game.tla Jump=1..4` | try other numbers, and say what each game would be like |
-| `tstudio levels Game.tla` | search what `Init` allows for the levels that take longest to win, or `--within 8..12` ticks |
-| `tstudio build Game.tla` | make a program that is the game |
-| `tstudio build --html Game.tla` | make one HTML5 page that is the game |
-| `tstudio replay Game.tla FILE` | watch a counterexample or a recording |
-| `tstudio sim Game.tla` | random play with no window, for CI |
+| `tgstudio new mygame` | start a game. `--template platformer`, or shooter, maze, space, runner, puzzle, board, cards, story, defence or stealth, starts from one of those |
+| `tgstudio run Game.tla` | play. `--watch` reloads the spec as you edit, keeping the state; `--record FILE` saves the play; `--seed N` fixes the dice |
+| `tgstudio check Game.tla` | check every possible play. `--replay` shows a counterexample as a game |
+| `tgstudio test Game.tla` | run the game's [tests](docs/testing.md) |
+| `tgstudio solve Game.tla` | find the shortest way to win. `--each` says of every level whether it can be done |
+| `tgstudio explore Game.tla` | say how large a game is, where a player can get stuck, and which rules are never used |
+| `tgstudio compare Game.tla Jump=1..4` | try other numbers, and say what each game would be like |
+| `tgstudio levels Game.tla` | search what `Init` allows for the levels that take longest to win, or `--within 8..12` ticks |
+| `tgstudio build Game.tla` | make a program that is the game |
+| `tgstudio build --html Game.tla` | make one HTML5 page that is the game |
+| `tgstudio replay Game.tla FILE` | watch a counterexample or a recording |
+| `tgstudio sim Game.tla` | random play with no window, for CI |
 
 While playing: F1 shows the state, F2 pauses, F3 steps, F4 rewinds, F5 restarts,
 F6 gives a hint, F7 mutes, F8 turns a number (`Jump == 6`, on a line of its own) with - and =,
@@ -144,12 +157,12 @@ G.tla, line 7: cannot apply Head to the empty sequence.
 ## Give it to someone
 
 ```sh
-tstudio build Game.tla          # ./game, about 20 MB
-tstudio build --html Game.tla   # Game.html, about 5.5 MB
+tgstudio build Game.tla          # ./game, about 20 MB
+tgstudio build --html Game.tla   # Game.html, about 5.5 MB
 ```
 
 Neither needs a compiler or anything else, there or here. The program is
-`tstudio` itself with your game inside, so it runs on the system you built it
+`tgstudio` itself with your game inside, so it runs on the system you built it
 on. The page holds everything it needs, so it opens from a disk, and works on
 any web site, itch.io included.
 
@@ -171,7 +184,7 @@ Won == crates = Goals
 and the checker looks for a shortest play that gets there, among all there are:
 
 ```sh
-$ tstudio solve --replay examples/Sokoban.tla
+$ tgstudio solve --replay examples/Sokoban.tla
 Won in 23 steps, found in 5.0 seconds:
   right right up up left down right down left left left up left up right down down right down right down right up
 ```
@@ -179,14 +192,14 @@ Won in 23 steps, found in 5.0 seconds:
 `--replay` shows it as a game. If there is no way to win, it says so, which is
 how to know that a level is fair. The checker may pick the dice too, and marks
 with a `?` the steps where they must be kind:
-`tstudio solve --cfg examples/Snake.win.cfg examples/Snake.tla` is a perfect game
+`tgstudio solve --cfg examples/Snake.win.cfg examples/Snake.tla` is a perfect game
 of Snake on a 4×4 board.
 
 **Traps.** `explore` looks at every state there is, and says from which of them the goal can no longer be
 reached. Our little Sokoban is easily lost:
 
 ```sh
-$ tstudio explore --cfg examples/Sokoban.push.cfg examples/Sokoban.tla
+$ tgstudio explore --cfg examples/Sokoban.push.cfg examples/Sokoban.tla
 52,590 states, from 1 start, the furthest 40 ticks away. 2.9 ways on from each. (13.4 s)
 
 Won can be reached in 23 ticks.
@@ -217,7 +230,7 @@ does in the `.cfg` file, with `VIEW`, as [Sokoban](examples/Sokoban.tla) does.
 | [Reference](docs/reference.md) | every command and function, nearly all with a picture or an example |
 | [Testing](docs/testing.md) | tests of a game, that can ask whether a level can be finished |
 | [When it goes wrong](docs/help.md) | messages, slowness, and questions that people ask |
-| [Commands](docs/commands.md) | what `tstudio` can do |
+| [Commands](docs/commands.md) | what `tgstudio` can do |
 
 The same pages are [on the site](https://temporalgamestudio.julin.ai/docs/).
 

@@ -42,7 +42,7 @@ export function indents(area) {
   });
 }
 
-const KEY = "tstudio:games", MOST = 12;
+const KEY = "tgstudio:games", MOST = 12;
 
 /** The games that were written here, the last one first: [{id, when, parts}]. */
 export class Mine {

@@ -148,7 +148,7 @@ With a sheet of tiles, `DrawTiles("tiles.png", 8, 16, Level, [c \in {"#", "."} |
 gives what can be walked to, which makes a good invariant: *the door can be reached*.
 
 For a game with many levels, let `Init` allow each of them as a start in the `.cfg` for checking, and
-`tstudio solve --each` says of every level whether it can be done, and in how many steps. See
+`tgstudio solve --each` says of every level whether it can be done, and in how many steps. See
 [Cavern](../examples/Cavern.tla).
 
 ## Moving among walls

@@ -7,7 +7,7 @@ answers, and you play.
 ## How to begin
 
 Give it [llms.txt](https://temporalgamestudio.julin.ai/llms.txt). That is one page with the language, everything that the studio adds, the mistakes that
-are easily made, and two whole games. On your computer, `tstudio guide` prints the same.
+are easily made, and two whole games. On your computer, `tgstudio guide` prints the same.
 
 In a chat, paste the page or its address, and say what you want:
 
@@ -18,7 +18,7 @@ Put the answer into the [playground](https://temporalgamestudio.julin.ai/new/). 
 
 An assistant that can run commands does better, since it can hear the answers itself:
 
-> Run `tstudio guide` and read it. Make the game in mygame/ with `tstudio new --template shooter mygame`. When `tstudio check`, `test`
+> Run `tgstudio guide` and read it. Make the game in mygame/ with `tgstudio new --template shooter mygame`. When `tgstudio check`, `test`
 > and `explore` are content, tell me what they said, and I shall play it.
 
 ## What to ask it for
@@ -28,6 +28,6 @@ An assistant that can run commands does better, since it can hear the answers it
 - **What the checker said**, not that it works. The number of states, the shortest win, and the traps are facts that you can compare from one version to the next.
 - **A test for whatever you complained about.** "He falls through the lift" becomes a [test](testing.md), and stays mended.
 - **Names for its numbers**, on lines of their own. Then you turn them [while you play](prototyping.md#find-the-numbers-that-feel-right), and need not ask.
-- **Three variants of the rule**, and `tstudio compare` or `explore` of each. It is cheap to throw two away.
+- **Three variants of the rule**, and `tgstudio compare` or `explore` of each. It is cheap to throw two away.
 
 What is fun, it does not know, and the checker does not either.

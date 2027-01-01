@@ -20,8 +20,8 @@ test dies on the wall
 ```
 
 ```sh
-tstudio test Snake.tla            # or a folder, for all the games in it
-tstudio test --only wall Snake.tla
+tgstudio test Snake.tla            # or a folder, for all the games in it
+tgstudio test --only wall Snake.tla
 ```
 
 ```
@@ -85,7 +85,7 @@ after every tick, and a test in which one breaks has failed.
 `draws` looks in the frame, and `plays` in the sounds and effects of the last tick. Give them
 a whole command, or its name.
 
-`snapshot` holds the whole frame to what it was. `tstudio test --update` writes the frames
+`snapshot` holds the whole frame to what it was. `tgstudio test --update` writes the frames
 into `Snake.snapshots/`, as text with a command on each line, so that a change to a picture
 can be read in a diff. Keep them with the spec.
 
@@ -118,12 +118,12 @@ Mind that `never` means no player at all. If the game can be restarted, a player
 
     replay bug.trace               what was recorded can still be played, step for step
 
-Record one with `tstudio run --record bug.trace Snake.tla`. A trace that `tstudio check` saved
+Record one with `tgstudio run --record bug.trace Snake.tla`. A trace that `tgstudio check` saved
 will do too, though once the bug is fixed the test should then fail.
 
 ## What the tests miss
 
-    tstudio test --coverage Snake.tla
+    tgstudio test --coverage Snake.tla
 
 ```
   24 of the 26 ways that the IFs of the spec can go (92%)
@@ -132,7 +132,7 @@ will do too, though once the bug is fixed the test should then fail.
 ```
 
 Each `IF` can go two ways. This says which way the tests never went, by playing or drawing: here, that no
-test fills the board. `tstudio explore` asks the same of *every* play, so what it finds can
+test fills the board. `tgstudio explore` asks the same of *every* play, so what it finds can
 never happen at all:
 
 ```

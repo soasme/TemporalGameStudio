@@ -200,11 +200,30 @@ export function tell(note, text) {
   note.hidden = !text;
 }
 
+/** What the browser keeps under a key. Before 0.3.0 keys began "tstudio:": such a key is read when the new one is missing, and copied to it. */
+export function load(key) {
+  try {
+    const text = localStorage.getItem(key);
+    if (text !== null) return text;
+    const old = localStorage.getItem("tstudio:" + key.slice("tgstudio:".length));
+    if (old !== null) localStorage.setItem(key, old);
+    return old;
+  } catch { return null; }
+}
+
+/** Forget what is kept under a key, and under its old name. */
+export function forget(key) {
+  try {
+    localStorage.removeItem(key);
+    localStorage.removeItem("tstudio:" + key.slice("tgstudio:".length));
+  } catch { /* nothing was kept */ }
+}
+
 /** What a game kept in this browser, by the variables that its Kept names. */
 export class Kept {
   constructor(name) { this.key = `tgstudio:${name}`; this.last = null; }
   get saved() {
-    try { return JSON.parse(localStorage.getItem(this.key)) ?? undefined; } catch { return undefined; }
+    try { return JSON.parse(load(this.key)) ?? undefined; } catch { return undefined; }
   }
   /** Take note of a view of the game. */
   note({ kept }) {

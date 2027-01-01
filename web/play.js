@@ -3,7 +3,7 @@
 import { makeScreen } from "./draw.js";
 import { called, indents, Mine, signs } from "./editor.js";
 import { explain } from "./errors.js";
-import { Input, Kept, Spec, keysOf, tell as write } from "./runtime.js";
+import { Input, Kept, Spec, forget, keysOf, tell as write } from "./runtime.js";
 import { handOver, pack, readConfig, toPlay as played, unpack } from "./share.js";
 import { numbersOf, numbersOfConfig, rangeOf, turned } from "./tune.js";
 import { mute, playMusic, playSounds, unlockSound } from "./sound.js";
@@ -377,7 +377,7 @@ if (cfg) $("template").onchange = () => {
   startFrom($("template").value);
   const own = $("template").value.startsWith("mine:");
   history.replaceState(null, "", location.pathname + (own ? "" : `?template=${$("template").value}`));
-  try { localStorage.removeItem(store.key); } catch { /* nothing was kept */ }
+  forget(store.key);
   spec.scrollTop = 0;
   $("report").hidden = $("ways").hidden = $("levels").hidden = true;   // they were of another game
   enter();

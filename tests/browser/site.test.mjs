@@ -131,6 +131,30 @@ test("music while it is played, mute, and the best score kept", async () => {
   await until(page, "best = 31");
 });
 
+test("what 0.2.0 kept under tstudio: is found under tgstudio:, and stays", async () => {
+  const page = await open("new/");
+  await ready(page);
+  const spec = (await page.inputValue("#spec")).replace(/title \|-> "[^"]*"/, 'title |-> "Limes"');
+  const games = JSON.stringify([{ id: "old", when: 1, parts: [spec, await page.inputValue("#cfg"), await page.inputValue("#big")] }]);
+  await page.evaluate((games) => {
+    localStorage.clear();
+    localStorage.setItem("tstudio:games", games);
+    localStorage.setItem("tstudio:Snake", JSON.stringify({ best: 7 }));
+  }, games);
+  await page.reload();
+  await ready(page);
+  const kept = await page.evaluate(() => [localStorage.getItem("tgstudio:games"), localStorage.getItem("tstudio:games")]);
+  assert.deepEqual(kept, [games, games]);
+  assert.match(await page.locator("#mine option").first().textContent(), /^Limes, /);
+  await page.goto(url + "snake/");
+  await ready(page);
+  await show(page);
+  await page.click("#start");
+  await until(page, "best = 7");
+  assert.equal(await page.evaluate(() => localStorage.getItem("tgstudio:Snake")), JSON.stringify({ best: 7 }));
+  assert.equal(await page.evaluate(() => localStorage.getItem("tstudio:Snake")), JSON.stringify({ best: 7 }));
+});
+
 test("a hint", async () => {
   const page = await open("sokoban/");
   await ready(page);

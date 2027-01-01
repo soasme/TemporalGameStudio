@@ -1,4 +1,4 @@
-# Builds tstudio for each platform and, for a v* tag, puts the archives and SHA256SUMS on the GitHub release.
+# Builds tgstudio for each platform and, for a v* tag, puts the archives and SHA256SUMS on the GitHub release.
 # Run by hand, it builds and packs them all and publishes nothing.
 name: release
 on:
@@ -28,23 +28,23 @@ jobs:
       - run: make
       - name: Smoke test
         run: |
-          version=$(bin/tstudio --version)
+          version=$(bin/tgstudio --version)
           if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          bin/tstudio solve examples/Sokoban.tla
-          bin/tstudio build examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban"
+          bin/tgstudio solve examples/Sokoban.tla
+          bin/tgstudio build examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban"
           if [ "$RUNNER_OS" = macOS ]; then codesign --verify "$RUNNER_TEMP/sokoban"; fi
-          bin/tstudio build --html examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban.html"
+          bin/tgstudio build --html examples/Sokoban.tla -o "$RUNNER_TEMP/sokoban.html"
       - name: Pack
         run: |
-          name=tstudio-$VERSION-${{ matrix.target }}
+          name=tgstudio-$VERSION-${{ matrix.target }}
           mkdir "$name"
-          cp bin/tstudio LICENSE README.md "$name"
+          cp bin/tgstudio LICENSE README.md "$name"
           tar czf "$name.tar.gz" "$name"
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.target }}
-          path: tstudio-*.tar.gz
+          path: tgstudio-*.tar.gz
           if-no-files-found: error
   publish:
     needs: build

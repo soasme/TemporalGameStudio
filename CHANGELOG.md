@@ -1,6 +1,11 @@
 # Changes
 
-## Not released yet
+## 0.3.0
+
+- The program is now called `tgstudio`.
+- `make install` also links `tstudio` to it, so that scripts made for 0.2.0 keep working.
+- The docs start with downloading `tgstudio`.
+- The playground finds the games and best scores that 0.2.0 saved in the browser.
 
 ## 0.2.0 (27 December 2026)
 

@@ -1,4 +1,4 @@
-// The questions of `tstudio compare` and `tstudio levels`, asked in the playground.
+// The questions of `tgstudio compare` and `tgstudio levels`, asked in the playground.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { close, iphone, open, ready } from "./browser.mjs";

@@ -42,13 +42,15 @@ export function indents(area) {
   });
 }
 
-const KEY = "tstudio:games", MOST = 12;
+import { load } from "./runtime.js";
+
+const KEY = "tgstudio:games", MOST = 12;
 
 /** The games that were written here, the last one first: [{id, when, parts}]. */
 export class Mine {
   constructor() { this.id = null; }
   get all() {
-    try { return (JSON.parse(localStorage.getItem(KEY)) ?? []).filter((g) => g.id && Array.isArray(g.parts)); } catch { return []; }
+    try { return (JSON.parse(load(KEY)) ?? []).filter((g) => g.id && Array.isArray(g.parts)); } catch { return []; }
   }
   /** Keep what is being written. */
   keep(parts) {

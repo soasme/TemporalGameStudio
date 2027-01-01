@@ -1,10 +1,10 @@
 <!-- Made by  make pictures  from src/studio/cli.py and harness.py. Do not edit it here. -->
 # Commands
 
-## tstudio new
+## tgstudio new
 
 ```sh
-tstudio new [--template NAME] PATH
+tgstudio new [--template NAME] PATH
 ```
 
 Start a new game: a small one that works, from a template for each kind of game.
@@ -13,10 +13,10 @@ Start a new game: a small one that works, from a template for each kind of game.
 |-|-|
 | `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story |
 
-## tstudio run
+## tgstudio run
 
 ```sh
-tstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME
+tgstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME
 ```
 
 Play a game.
@@ -29,10 +29,10 @@ Play a game.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio check
+## tgstudio check
 
 ```sh
-tstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME
+tgstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME
 ```
 
 Check every possible play.
@@ -44,10 +44,10 @@ Check every possible play.
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio test
+## tgstudio test
 
 ```sh
-tstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
+tgstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
 ```
 
 Run the tests of a game, or of all in a folder.
@@ -60,10 +60,10 @@ Run the tests of a game, or of all in a folder.
 | `--seconds N` | give up after this long |
 | `--workers N` | processes that check (one per core) |
 
-## tstudio solve
+## tgstudio solve
 
 ```sh
-tstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME
+tgstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME
 ```
 
 Find the shortest play that makes the spec's Won true.
@@ -78,10 +78,10 @@ Find the shortest play that makes the spec's Won true.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio explore
+## tgstudio explore
 
 ```sh
-tstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+tgstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
 ```
 
 Say what is in a game: how large it is, where a player can get stuck, and what never happens.
@@ -93,10 +93,10 @@ Say what is in a game: how large it is, where a player can get stuck, and what n
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio levels
+## tgstudio levels
 
 ```sh
-tstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+tgstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
 ```
 
 Search all that Init allows for the levels that take longest to win, or as long as you say.
@@ -111,10 +111,10 @@ Search all that Init allows for the levels that take longest to win, or as long 
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio compare
+## tgstudio compare
 
 ```sh
-tstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
+tgstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
 ```
 
 Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like.
@@ -129,18 +129,18 @@ Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each wou
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio guide
+## tgstudio guide
 
 ```sh
-tstudio guide 
+tgstudio guide 
 ```
 
 Print all that is to be known to write a game, for an assistant to read.
 
-## tstudio build
+## tgstudio build
 
 ```sh
-tstudio build [--html] [-o FILE] GAME
+tgstudio build [--html] [-o FILE] GAME
 ```
 
 Make a program, or with --html one web page, that is the game.
@@ -150,10 +150,10 @@ Make a program, or with --html one web page, that is the game.
 | `--html` | one HTML5 page, not a program |
 | `-o FILE` | the file to write |
 
-## tstudio replay
+## tgstudio replay
 
 ```sh
-tstudio replay [--tps N] [--cfg FILE] GAME TRACE
+tgstudio replay [--tps N] [--cfg FILE] GAME TRACE
 ```
 
 Watch a trace that check or run --record saved.
@@ -163,10 +163,10 @@ Watch a trace that check or run --record saved.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-## tstudio sim
+## tgstudio sim
 
 ```sh
-tstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME
+tgstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME
 ```
 
 Play randomly without a window, checking the invariants.
@@ -194,9 +194,9 @@ See [Testing](testing.md) for how they are used.
 | `point` | X Y, or an expression for a position: put the mouse there |
 | `click` | The same, and press the left button |
 | `play` | [N]: N ticks (1000) of a random player, who draws every frame, too |
-| `replay` | FILE: what `tstudio run --record` saved can still be played |
+| `replay` | FILE: what `tgstudio run --record` saved can still be played |
 | `expect` | EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. `not draws`, `not plays` |
-| `snapshot` | [NAME]: the frame is what it was when `tstudio test --update` wrote it down |
+| `snapshot` | [NAME]: the frame is what it was when `tgstudio test --update` wrote it down |
 | `can` | EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer |
 | `never` | EXPR: from here no player and no dice can make it true |
 | `always` | can EXPR: wherever a player can get to from here, it can still be made true: there are no traps |

@@ -119,15 +119,15 @@ FUNCTION(tempdir) {
     NEEDS(0);
     const char *t = getenv("TMPDIR");
     char path[PATH_MAX];
-    snprintf(path, sizeof path, "%s/tstudio-XXXXXX", t && *t ? t : "/tmp");
+    snprintf(path, sizeof path, "%s/tgstudio-XXXXXX", t && *t ? t : "/tmp");
     return mkdtemp(path) ? spy_string(c, path, strlen(path)) : failed(c, path);
 }
 FUNCTION(data) {   /* the folder for what a program keeps for its user, or "" */
     NEEDS(0);
     const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
     char path[PATH_MAX] = "";
-    if (x && *x) snprintf(path, sizeof path, "%s/tstudio", x);
-    else if (home && *home) snprintf(path, sizeof path, "%s/%s/tstudio", home,
+    if (x && *x) snprintf(path, sizeof path, "%s/tgstudio", x);
+    else if (home && *home) snprintf(path, sizeof path, "%s/%s/tgstudio", home,
 #ifdef __APPLE__
                                      "Library/Application Support");
 #else
@@ -161,7 +161,7 @@ FUNCTION(display) {   /* is there a screen to open a window on? */
 #endif
 }
 
-/* A game that `tstudio build` makes is this executable with the game's files
+/* A game that `tgstudio build` makes is this executable with the game's files
    in the slot below. Filling a slot, unlike adding to the end, keeps the
    executable well formed, so that macOS can sign it. */
 enum { SLOT = 8 << 20, MARK = 16 };

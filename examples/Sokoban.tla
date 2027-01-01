@@ -1,7 +1,7 @@
 ------------------------------ MODULE Sokoban -------------------------------
 (* Push every crate onto a goal. Stuck? Press F6 for a hint, or see it all:
 
-       tstudio solve --replay Sokoban.tla                                   *)
+       tgstudio solve --replay Sokoban.tla                                   *)
 EXTENDS Studio
 
 VARIABLES man, crates, steps
@@ -56,7 +56,7 @@ Next ==
         IF "r" \in taps THEN Restart
         ELSE ~Won /\ \E k \in taps : Walk(Delta[k])
 
-\* Without going back to the start: tstudio explore --cfg Sokoban.push.cfg Sokoban.tla
+\* Without going back to the start: tgstudio explore --cfg Sokoban.push.cfg Sokoban.tla
 \* says from how many positions the puzzle is lost.
 OnlyPush == \E taps \in KeysPressed(DOMAIN Delta) : ~Won /\ \E k \in taps : Walk(Delta[k])
 

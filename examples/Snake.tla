@@ -104,6 +104,6 @@ BestIsBest    == Len(snake) <= best
 \* The checker need not tell apart games that differ only in what was best before.
 Position == <<snake, dir, food, phase>>
 
-\* A perfect game: tstudio solve --cfg Snake.win.cfg --replay Snake.tla
+\* A perfect game: tgstudio solve --cfg Snake.win.cfg --replay Snake.tla
 Won == phase = "won"
 =============================================================================

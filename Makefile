@@ -1,5 +1,5 @@
-# tstudio is one executable: the studio's Python on the Small Python engine,
-# Manyan, raylib, and the page that `tstudio build --html` fills in.
+# tgstudio is one executable: the studio's Python on the Small Python engine,
+# Manyan, raylib, and the page that `tgstudio build --html` fills in.
 #
 # It needs a C11 compiler, make, curl and tar. What it is made of is fetched
 # once into build/, at these versions, and checked.
@@ -48,15 +48,16 @@ ROOTS = -I src -I $(B)/gen
 PYTHON = $(wildcard src/*.py src/studio/*.py)
 GENERATED = $(B)/gen/library.py $(B)/gen/player.py
 
-all: bin/tstudio
+all: bin/tgstudio
 
-bin/tstudio: $(PYTHON) $(NATIVE) $(GENERATED) $(SPYC)
+bin/tgstudio: $(PYTHON) $(NATIVE) $(GENERATED) $(SPYC)
 	@mkdir -p bin
-	$(SPYC) $(ROOTS) -o $@ src/tstudio.py $(MODULES) $(LINK)
+	$(SPYC) $(ROOTS) -o $@ src/tgstudio.py $(MODULES) $(LINK)
 
-install: bin/tstudio
+install: bin/tgstudio
 	install -d $(DESTDIR)$(PREFIX)/bin
-	install bin/tstudio $(DESTDIR)$(PREFIX)/bin/tstudio
+	install bin/tgstudio $(DESTDIR)$(PREFIX)/bin/tgstudio
+	ln -sf tgstudio $(DESTDIR)$(PREFIX)/bin/tstudio
 
 # --- what is bundled
 
@@ -136,7 +137,7 @@ deploy: site
 
 # make test ONLY=loop runs those with this in the name. The browser's half needs Node.js 22 or later.
 test: test-native test-web
-test-native: bin/tstudio
+test-native: bin/tgstudio
 	$(SPYC) $(ROOTS) -I tests -I tools -o $(B)/test tests/main.py $(MODULES) $(LINK)
 	ALSA_CONFIG_PATH=$(CURDIR)/tests/asound.conf $(B)/test $(ONLY)
 test-web: site
@@ -146,33 +147,33 @@ test-browser: site
 	NODE_PATH=$$(npm root -g) node --test --test-reporter=spec "tests/browser/*.test.mjs"
 # The pictures of the reference, which are also what drawing is tested against, and the pages made from the source.
 # Needs a display (or xvfb-run).
-pictures: bin/tstudio
+pictures: bin/tgstudio
 	$(SPYC) $(ROOTS) -I tools -o $(B)/pictures tools/pictures.py $(MODULES) $(LINK)
 	$(B)/pictures
 # A picture of each starting game, for the site.
 # A picture of each recipe, or of those of one chapter: make covers ONLY=11
-covers: bin/tstudio
+covers: bin/tgstudio
 	$(SPYC) $(ROOTS) -I tools -o $(B)/covers.bin tools/covers.py $(MODULES) $(LINK)
 	for c in $(or $(ONLY),$(patsubst recipes/%.md,%,$(wildcard recipes/*.md))); do $(B)/covers.bin $$c || exit 1; done   # GLFW does not open hundreds of windows in one go
 
-templates: bin/tstudio
+templates: bin/tgstudio
 	$(SPYC) $(ROOTS) -o $(B)/templates tools/templates.py $(MODULES) $(LINK)
 	$(B)/templates
 # How long a tick and a frame take.
-bench: bin/tstudio
+bench: bin/tgstudio
 	$(SPYC) $(ROOTS) -o $(B)/bench tools/bench.py $(MODULES) $(LINK)
 	$(B)/bench
 # And in a browser, as test-browser runs it: ONLY=pong takes one game.
 bench-browser: site
 	NODE_PATH=$$(npm root -g) node tests/bench/browser.mjs
 # Needs ffmpeg, and a display (or xvfb-run).
-film: bin/tstudio
+film: bin/tgstudio
 	$(SPYC) $(ROOTS) -o $(B)/film tools/film.py $(MODULES) $(LINK)
-	bin/tstudio solve examples/Sokoban.tla
-	bin/tstudio solve --cfg examples/Cavern.first.cfg examples/Cavern.tla
-	bin/tstudio solve --cfg examples/Delve.first.cfg examples/Delve.tla
-	bin/tstudio solve --cfg examples/Tumble.last.cfg examples/Tumble.tla
-	bin/tstudio solve --cfg examples/Glide.last.cfg examples/Glide.tla
+	bin/tgstudio solve examples/Sokoban.tla
+	bin/tgstudio solve --cfg examples/Cavern.first.cfg examples/Cavern.tla
+	bin/tgstudio solve --cfg examples/Delve.first.cfg examples/Delve.tla
+	bin/tgstudio solve --cfg examples/Tumble.last.cfg examples/Tumble.tla
+	bin/tgstudio solve --cfg examples/Glide.last.cfg examples/Glide.tla
 	for g in Pong:20 Snake:11 Breakout:16 Tetris:11 Life:12 Sokoban:4 Cavern:20 Delve:4 Tumble:3 Glide:5 Salad:10; do n=$${g%:*}; rm -rf $(B)/frames; $(B)/film $$n || exit 1; \
 		ffmpeg -loglevel error -y -framerate $${g#*:} -i $(B)/frames/%04d.png -filter_complex \
 		"scale=400:300:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];[a]palettegen=64[p];[b][p]paletteuse=dither=none" \

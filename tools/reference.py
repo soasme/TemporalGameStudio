@@ -117,10 +117,10 @@ def colours():
 
 
 def commands():
-    """docs/commands.md: what `tstudio` can do."""
+    """docs/commands.md: what `tgstudio` can do."""
     out = ["<!-- Made by  make pictures  from src/studio/cli.py and harness.py. Do not edit it here. -->\n# Commands\n"]
     for name, (f, names, options) in cli.COMMANDS.items():
-        out.append(f"## tstudio {name}\n\n```sh\ntstudio {name} " + " ".join([f"[{o}{' ' + cli.OPTIONS[o][0] if cli.OPTIONS[o][0] else ''}]" for o in options] + [n.upper() for n in names])
+        out.append(f"## tgstudio {name}\n\n```sh\ntgstudio {name} " + " ".join([f"[{o}{' ' + cli.OPTIONS[o][0] if cli.OPTIONS[o][0] else ''}]" for o in options] + [n.upper() for n in names])
                    + f"\n```\n\n{f.__doc__[0].upper()}{f.__doc__[1:]}.\n")
         if options:
             out.append("| Option | |\n|-|-|\n" + "\n".join([f"| `{o}{' ' + cli.OPTIONS[o][0] if cli.OPTIONS[o][0] else ''}` | {cli.OPTIONS[o][1]} |" for o in options]) + "\n")

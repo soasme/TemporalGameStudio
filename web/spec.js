@@ -364,8 +364,8 @@ const ops = {
     throw new Error(errors(r.output));
   },
 
-  /** What is in the game, as `tstudio explore` says it; null if time runs out. With `best`, and more than one start,
-      `levels` are that many of the starts that take longest to win, as `tstudio levels` has them. */
+  /** What is in the game, as `tgstudio explore` says it; null if time runs out. With `best`, and more than one start,
+      `levels` are that many of the starts that take longest to win, as `tgstudio levels` has them. */
   async survey({ game: g, seconds = 0, best = 0 }) {
     game = g;
     const won = defines(g.files, "Won") ? "Won" : "FALSE", { model } = g;
@@ -395,11 +395,11 @@ SurveyNext == ${model.next} /\\ studio' = ${won}${won === "Won" ? "'" : ""}
     return { ...s, wins: won === "Won" };
   },
 
-  /** Model check, as `tstudio check` does. With `dump`, it gives the graph of the states too. */
+  /** Model check, as `tgstudio check` does. With `dump`, it gives the graph of the states too. */
   async check({ files, spec, cfg, options = [], dump = false }) {
     await instance();
     const { FS } = m;
-    // A .cfg may leave out Init and Next, as `tstudio check` has it.
+    // A .cfg may leave out Init and Next, as `tgstudio check` has it.
     const named = files[cfg].replace(/\\\*.*/g, "").match(/\b(INIT|SPECIFICATION)\b/) ? "" : "\nINIT Init\nNEXT Next\n";
     for (const [f, text] of Object.entries({ ...files, [cfg]: files[cfg] + named })) FS.writeFile("/work/" + f, text);
     const status = attempt(

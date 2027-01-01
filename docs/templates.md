@@ -4,8 +4,8 @@ There is a template for each kind of game: a small one that works. Every one is 
 tests that pass. Take the nearest, and change it into yours.
 
 ```sh
-tstudio new --template platformer mygame
-tstudio run --watch mygame/Mygame.tla
+tgstudio new --template platformer mygame
+tgstudio run --watch mygame/Mygame.tla
 ```
 
 In the [playground](https://temporalgamestudio.julin.ai/new/), choose one under *Template*.
@@ -17,11 +17,11 @@ them, and play.
 
 ![Platformer](img/templates/platformer.png)
 
-`tstudio new --template platformer` ([spec](../templates/Platformer.tla), [tests](../templates/Platformer.test), [play](https://temporalgamestudio.julin.ai/new/?template=platformer))
+`tgstudio new --template platformer` ([spec](../templates/Platformer.tla), [tests](../templates/Platformer.test), [play](https://temporalgamestudio.julin.ai/new/?template=platformer))
 
 **How it works.** The hero is a rectangle in units of a quarter of a cell. `Move` of the [Physics](reference.md#moving-among-solids) module takes him as far as he can go. `v` is how fast he falls, in halves, so that a jump has a curve.
 
-**What to ask.** The level is text: draw a longer one, and `tstudio solve` says whether it can be done. `always can Won`, in the tests, fails if you make a pit that nobody can climb out of.
+**What to ask.** The level is text: draw a longer one, and `tgstudio solve` says whether it can be done. `always can Won`, in the tests, fails if you make a pit that nobody can climb out of.
 
 **A higher jump, that cannot be cut short:**
 
@@ -50,7 +50,7 @@ Tick(keys) ==
 
 ![Shooter](img/templates/shooter.png)
 
-`tstudio new --template shooter` ([spec](../templates/Shooter.tla), [tests](../templates/Shooter.test), [play](https://temporalgamestudio.julin.ai/new/?template=shooter))
+`tgstudio new --template shooter` ([spec](../templates/Shooter.tla), [tests](../templates/Shooter.test), [play](https://temporalgamestudio.julin.ai/new/?template=shooter))
 
 **How it works.** Shots and rocks are sets of cells. A tick moves each, and what is hit is left out of the new set. Whether a rock comes, and where, is left open, so the dice decide.
 
@@ -83,7 +83,7 @@ Fly(keys, taps) ==
 
 ![Endless runner](img/templates/runner.png)
 
-`tstudio new --template runner` ([spec](../templates/Runner.tla), [tests](../templates/Runner.test), [play](https://temporalgamestudio.julin.ai/new/?template=runner))
+`tgstudio new --template runner` ([spec](../templates/Runner.tla), [tests](../templates/Runner.test), [play](https://temporalgamestudio.julin.ai/new/?template=runner))
 
 **How it works.** The road is a sequence of the columns ahead: each tick takes the first away and puts a new one at the end. Only what is on the screen is state.
 
@@ -105,7 +105,7 @@ Room   == \A i \in Ahead-3..Ahead-1 : road[i] = 0
 
 ![Puzzle](img/templates/puzzle.png)
 
-`tstudio new --template puzzle` ([spec](../templates/Puzzle.tla), [tests](../templates/Puzzle.test), [play](https://temporalgamestudio.julin.ai/new/?template=puzzle))
+`tgstudio new --template puzzle` ([spec](../templates/Puzzle.tla), [tests](../templates/Puzzle.test), [play](https://temporalgamestudio.julin.ai/new/?template=puzzle))
 
 **How it works.** A set of the lights that are on. A click takes the light and those beside it out of the set, or puts them in: `(s \ near) \cup (near \ s)`.
 
@@ -127,7 +127,7 @@ Turn(s, c)   == LET near == {c} \cup (Around(c) \cap Board) IN (s \ near) \cup (
 
 ![Board game](img/templates/board.png)
 
-`tstudio new --template board` ([spec](../templates/Board.tla), [tests](../templates/Board.test), [play](https://temporalgamestudio.julin.ai/new/?template=board))
+`tgstudio new --template board` ([spec](../templates/Board.tla), [tests](../templates/Board.test), [play](https://temporalgamestudio.julin.ai/new/?template=board))
 
 **How it works.** The board is a function from cells to stones. Your move and the answer are one step, so there are no half states.
 
@@ -152,7 +152,7 @@ Answer(s) ==
 
 ![Card game](img/templates/cards.png)
 
-`tstudio new --template cards` ([spec](../templates/Cards.tla), [tests](../templates/Cards.test), [play](https://temporalgamestudio.julin.ai/new/?template=cards))
+`tgstudio new --template cards` ([spec](../templates/Cards.tla), [tests](../templates/Cards.test), [play](https://temporalgamestudio.julin.ai/new/?template=cards))
 
 **How it works.** The deck is a set, and drawing takes one out. There is no shuffling: which card comes is open, and open means dice.
 
@@ -180,7 +180,7 @@ Guess(up) ==
 
 ![Story](img/templates/story.png)
 
-`tstudio new --template story` ([spec](../templates/Story.tla), [tests](../templates/Story.test), [play](https://temporalgamestudio.julin.ai/new/?template=story))
+`tgstudio new --template story` ([spec](../templates/Story.tla), [tests](../templates/Story.test), [play](https://temporalgamestudio.julin.ai/new/?template=story))
 
 **How it works.** `Pages` is the whole story, as data. What you carry is a set of names, and a way can need one or give one.
 
@@ -202,7 +202,7 @@ Init   == page = "well" /\ bag = {} /\ choice = 1
 
 ![Tower defence](img/templates/defence.png)
 
-`tstudio new --template defence` ([spec](../templates/Defence.tla), [tests](../templates/Defence.test), [play](https://temporalgamestudio.julin.ai/new/?template=defence))
+`tgstudio new --template defence` ([spec](../templates/Defence.tla), [tests](../templates/Defence.test), [play](https://temporalgamestudio.julin.ai/new/?template=defence))
 
 **How it works.** The road is written on the map with 1 to 9 and a to g, in order. A walker is how far along it he is, and his health.
 
@@ -224,12 +224,12 @@ Hit(w)  == Cardinality({t \in towers : Steps(Road[w[1]], t) <= 3})
 
 ![Stealth](img/templates/stealth.png)
 
-`tstudio new --template stealth` ([spec](../templates/Stealth.tla), [tests](../templates/Stealth.test), [play](https://temporalgamestudio.julin.ai/new/?template=stealth))
+`tgstudio new --template stealth` ([spec](../templates/Stealth.tla), [tests](../templates/Stealth.test), [play](https://temporalgamestudio.julin.ai/new/?template=stealth))
 
 **How it works.** Nothing moves until you do. The guards are not in the state: `At(g, t)` says where one is at a turn, so `turn` is all there is to keep, and it goes round.
 What they will see after your next step is dotted, so that being seen is your own fault.
 
-**What to ask.** `tstudio solve --each` finds the shortest way through each level. `tstudio compare Stealth.tla Sight=1..4` says how far the guards may see:
+**What to ask.** `tgstudio solve --each` finds the shortest way through each level. `tgstudio compare Stealth.tla Sight=1..4` says how far the guards may see:
 with 3 cells, one of the two levels cannot be won any more.
 
 **Dogs, that notice you on every side, but not far:**
@@ -248,7 +248,7 @@ Seen(g, t)  == {At(g, t)} \cup Beside(At(g, t))
 
 ![A ball in 3D](img/templates/space.png)
 
-`tstudio new --template space` ([spec](../templates/Space.tla), [tests](../templates/Space.test), [play](https://temporalgamestudio.julin.ai/new/?template=space))
+`tgstudio new --template space` ([spec](../templates/Space.tla), [tests](../templates/Space.test), [play](https://temporalgamestudio.julin.ai/new/?template=space))
 
 **How it works.** The state is flat: a cell, and the stars that are left. Only `Draw` knows of three dimensions, and `SmoothMode3D` lets the camera follow.
 
@@ -270,7 +270,7 @@ Camera   == Camera3D(Vector3Add(At(ball, 0), <<0, 1000, 1>>), At(ball, 0), <<0, 
 
 ![A maze in 3D, from your own eyes](img/templates/maze.png)
 
-`tstudio new --template maze` ([spec](../templates/Maze.tla), [tests](../templates/Maze.test), [play](https://temporalgamestudio.julin.ai/new/?template=maze))
+`tgstudio new --template maze` ([spec](../templates/Maze.tla), [tests](../templates/Maze.test), [play](https://temporalgamestudio.julin.ai/new/?template=maze))
 
 **How it works.** Where you are, and which of four ways you face. The camera stands a little behind the middle of the cell and looks along `Way[facing]`.
 
@@ -291,4 +291,4 @@ Paint(c) == IF (c[1] + c[2]) % 2 = 0 THEN <<90, 120, 150>> ELSE <<105, 135, 165>
 ## Something else
 
 Most ideas are two of these at once: a tower defence with cards, a story in a maze. Put the variables of both side by side, and give `Next` a part
-for each. If it is none of these, `tstudio new mygame` begins from almost nothing, and the [recipes](recipes.md) have pieces.
+for each. If it is none of these, `tgstudio new mygame` begins from almost nothing, and the [recipes](recipes.md) have pieces.

@@ -1,0 +1,63 @@
+test a hit breaks a pane, and the ball turns
+  given thin = {<<3, 2>>}
+  given thick = {}
+  given ball = [x |-> 2, y |-> 3, dx |-> 1, dy |-> -1]
+  wait
+  expect thin = {} /\ ball = [x |-> 2, y |-> 3, dx |-> 1, dy |-> 1]
+  expect plays Burst
+
+test a thick pane takes two hits
+  given thick = {<<3, 2>>}
+  given thin = {}
+  given ball = [x |-> 2, y |-> 3, dx |-> 1, dy |-> -1]
+  wait
+  expect thick = {} /\ thin = {<<3, 2>>}
+  given ball = [x |-> 2, y |-> 3, dx |-> 1, dy |-> -1]
+  wait
+  expect thin = {}
+
+test the glass comes down after so many bounces
+  given paddle = 5
+  given bounces = Every - 1
+  given thin = {<<4, 2>>}
+  given ball = [x |-> 6, y |-> Rows - 1, dx |-> 1, dy |-> 1]
+  wait
+  expect thin = {<<4, 3>>} /\ bounces = 0 /\ lives = Lives
+
+test a pane that is pushed past the last row falls, and costs a life
+  given paddle = 5
+  given bounces = Every - 1
+  given thin = {<<4, Limit>>}
+  given ball = [x |-> 6, y |-> Rows - 1, dx |-> 1, dy |-> 1]
+  wait
+  expect thin = {} /\ lives = Lives - 1
+
+test a ball that is missed costs a life, and is served again
+  given paddle = 1
+  given ball = [x |-> 10, y |-> Rows - 1, dx |-> 1, dy |-> 1]
+  wait
+  expect lives = Lives - 1 /\ ball.y = Rows - 1 /\ ball.dy = -1
+  expect plays Shake
+
+test space begins again
+  given lives = 0
+  press space
+  expect lives = Lives /\ Panes # {}
+
+test the glass can all be cleared, and with no ball lost and no pane fallen
+  config Glasswork.cfg
+  can Won
+  can Won /\ lives = Lives
+
+test a row that has come down can still be cleared in time
+  config Glasswork.cfg
+  given thick = {}
+  given thin = {<<1, Limit>>, <<3, Limit>>, <<5, Limit>>}
+  can Won /\ lives = Lives
+
+test nothing breaks, in any play
+  config Glasswork.cfg
+  check
+
+test a monkey
+  play 300

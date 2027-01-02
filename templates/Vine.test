@@ -1,0 +1,60 @@
+test it grows only at a drop of dew
+  given dew = <<3, 1>>
+  hold right 1
+  expect Len(vine) = 1 /\ vine[1] = <<2, 1>>
+  hold right 1
+  expect Len(vine) = 2 /\ vine[1] = <<3, 1>>
+  expect plays Burst
+
+test a thorn stops it, and it waits
+  given vine = <<<<3, 1>>>>
+  given dew = <<9, 9>>
+  hold down 3
+  expect vine = <<<<3, 1>>>> /\ way = "down"
+  hold left 1
+  expect vine = <<<<2, 1>>>>
+
+test a coil holds it, and a cut sets it free
+  given vine = <<<<1, 1>>, <<2, 1>>, <<2, 2>>, <<1, 2>>>>
+  given dew = <<9, 9>>
+  hold down 2
+  expect vine[1] = <<1, 1>> /\ Len(vine) = 4
+  press space
+  expect vine = <<<<1, 1>>, <<2, 1>>>>
+  expect plays PlayToneEx
+  hold down 1
+  expect vine[1] = <<1, 2>>
+
+test a cut leaves the head, even of a short vine
+  press space
+  expect vine = <<<<1, 1>>>>
+
+test it never turns back on itself
+  given vine = <<<<3, 1>>, <<2, 1>>>>
+  given way = "right"
+  given dew = <<9, 9>>
+  hold left 1
+  expect vine[1] = <<4, 1>>
+
+test space begins again after the win
+  config Vine.cfg
+  given vine = <<<<1, 3>>, <<2, 3>>, <<3, 3>>, <<4, 3>>, <<5, 3>>, <<5, 4>>, <<4, 4>>>>
+  given dew = <<1, 4>>
+  expect Won
+  press space
+  expect Len(vine) = 1 /\ ~Won
+
+test it can be won
+  config Vine.cfg
+  can Won
+
+test it can be won in a few turns
+  config Vine.cfg
+  can Won in 10
+
+test no trap, wherever the vine has got to
+  config Vine.cfg
+  always can Won
+
+test a monkey
+  play 300

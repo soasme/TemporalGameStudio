@@ -1,0 +1,44 @@
+test a gust that was shown blows, and ends the calm
+  given me = <<2, 2>>
+  given warn = {<<"row", 2>>}
+  given calm = 3
+  wait
+  expect calm = 0
+  expect plays Shake
+
+test one step out of its way is enough
+  given me = <<2, 2>>
+  given warn = {<<"row", 2>>}
+  given calm = 3
+  hold down 1
+  expect me = <<2, 3>> /\ calm = 4
+
+test a column sweeps too, and the edge stops you
+  given me = <<1, 1>>
+  given warn = {<<"col", 2>>}
+  hold left 1
+  expect me = <<1, 1>> /\ calm = 1
+
+test what is shown next leaves a way out
+  given me = <<1, 1>>
+  given warn = {}
+  wait
+  expect SafeStep
+
+test space begins again after a calm run
+  given calm = Goal
+  press space
+  expect calm = 0 /\ me = Mid
+
+test there is always a cell to step to
+  config Gale.cfg
+  never ~SafeStep
+  check
+
+test it can be won, and stays possible after any gust
+  config Gale.cfg
+  can Won in 8
+  always can Won
+
+test a monkey
+  play 300

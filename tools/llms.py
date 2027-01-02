@@ -39,7 +39,7 @@ VIEW Seen                              \\* the module has: Seen == <<x, y, over>
 
 ## Before you invent a trick
 
-There are 272 recipes, each a whole small game: https://temporalgamestudio.julin.ai/recipes/recipes.json lists them with what they are also called
+There are 280 recipes, each a whole small game: https://temporalgamestudio.julin.ai/recipes/recipes.json lists them with what they are also called
 (coyote time, hit stop, fog of war, deck, hexagons, pathfinding), and `/recipes/coyote-time.tla` is the source of one. They use `EXTENDS Kit`, which
 has pictures and helpers (DrawHero, DrawThing, Approach, EaseOut, Say) for a first version that is not all boxes.
 

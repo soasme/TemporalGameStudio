@@ -61,7 +61,7 @@ The prize is certain, and now and then there is another.
 
 Never let chance take away what was earned. Let it add something, one time in eight. No money, and no children, or not at all.
 
-Also: surprise, random bonus, variable reward, chest.
+Also: surprise reward, surprise, random bonus, variable reward, chest.
 
 ```tla
 VARIABLES t, more, sum
@@ -93,7 +93,7 @@ Not ten percent more, but something you could not do before.
 
 Take one, and use it within three seconds. An upgrade that has to be explained is a number.
 
-Also: ability unlock, upgrade, double jump.
+Also: tools that open the world, ability unlock, upgrade, double jump.
 
 ```tla
 Rocks == {Rectangle(0, 300, 640, 60), Rectangle(300, 200, 40, 100)}
@@ -112,7 +112,7 @@ Ten seconds in which everybody runs from you.
 
 Loud, with music of its own, and taken away again. Warn before it ends, by blinking, or the last second is a death.
 
-Also: power-up, star, invincible, rampage.
+Also: power spike, power-up, star, invincible, rampage.
 
 ```tla
 Long == 480
@@ -131,7 +131,7 @@ Two you cannot have, and you will think of them.
 
 Offer good things that cannot all be had, and that suit different plans. If one of them is always taken, it is not a choice.
 
-Also: upgrade choice, roguelike draft, pick one.
+Also: pick one of three, upgrade choice, roguelike draft, pick one.
 
 ```tla
 All == << [name |-> "sword", say |-> "strike harder"], [name |-> "shield", say |-> "one more heart"], [name |-> "potion", say |-> "heal in peace"], [name |-> "bomb", say |-> "once, and all"], [name |-> "key", say |-> "a secret door"], [name |-> "star", say |-> "luck"] >>
@@ -286,4 +286,31 @@ Draw == LET sky == Clamp(t, 0, 200) IN <<ClearBackground(<<Lerp(168, 250, sky \d
     DrawHero(IF t = 0 THEN 100 ELSE Min(380, 100 + 3 * t), 300, 1, IF t = 0 \/ t > 95 THEN "stand" ELSE IF (t \div 5) % 2 = 0 THEN "run1" ELSE "run2"), IF t > 150 THEN DrawTextCentered("home", 320, EaseOut(60, 110, t - 150, 60), 60, WHITE) ELSE <<>>, IF t = 0 THEN Say("space: the last few steps") ELSE <<>>>>
 Effects == IF t' \in {100, 125, 150, 175, 200} THEN Burst(<<200 + 2 * t, 80>>, 40, <<PINK, GOLD, SKYBLUE, LIME, WHITE>>[(t \div 25) - 2], 280, 900) ELSE <<>>
 Sound == IF t' = 100 THEN PlayToneEx("sine", 523, 523, 900, 40) ELSE IF t' = 112 THEN PlayToneEx("sine", 659, 659, 900, 40) ELSE IF t' = 124 THEN PlayToneEx("sine", 784, 1046, 1400, 40) ELSE <<>>
+```
+
+## Together they are more
+Two modest upgrades combine into something far stronger than their sum.
+
+Give items simple tags and let some react to others by multiplying rather than adding. Keep the wild combinations in instead of flattening everything to safe numbers.
+
+Also: synergy, tags, multiplier, oil and fire, combo build.
+
+```tla
+With == 1
+VARIABLES oil, fire, last, combo
+Init == oil = FALSE /\ fire = FALSE /\ last = 0 /\ combo = FALSE
+Next == \E taps \in KeysPressed({"1", "2", "space"}) :
+    LET dmg == IF oil /\ fire THEN (IF With = 1 THEN 80 ELSE 25) ELSE IF fire THEN 15 ELSE IF oil THEN 10 ELSE 5
+    IN  IF "space" \in taps THEN last' = dmg /\ combo' = (oil /\ fire) /\ UNCHANGED <<oil, fire>>
+        ELSE IF "1" \in taps THEN oil' = ~oil /\ UNCHANGED <<fire, last, combo>>
+        ELSE IF "2" \in taps THEN fire' = ~fire /\ UNCHANGED <<oil, last, combo>>
+        ELSE UNCHANGED <<oil, fire, last, combo>>
+Draw == <<Room, DrawRectangle(90, 120, 140, 90, IF oil THEN <<120, 90, 40>> ELSE <<60, 62, 84>>), DrawTextCentered("1: oil (10)", 160, 154, 22, WHITE),
+          DrawRectangle(90, 230, 140, 90, IF fire THEN <<200, 70, 40>> ELSE <<60, 62, 84>>), DrawTextCentered("2: fire (15)", 160, 264, 22, WHITE),
+          DrawThing("slime", 460, 240, 9), DrawBar(360, 160, 200, 22, last, 80, IF combo THEN GOLD ELSE SKYBLUE),
+          DrawTextCentered(IF last = 0 THEN "press space" ELSE ToString(last) \o (IF combo THEN " synergy!" ELSE " dmg"), 460, 118, 28, IF combo THEN GOLD ELSE WHITE),
+          Say("1 oil, 2 fire, space strikes")>>
+Effects == IF last' = 80 /\ last # 80 THEN Burst(<<460, 230>>, 36, GOLD, 260, 500) ELSE <<>>
+Sound == IF last' = 80 /\ last # 80 THEN PlayToneEx("square", 300, 900, 180, 45) ELSE IF last' > 0 /\ last' # last THEN PlayTone(260, 60) ELSE <<>>
+NeverOnlySum == (combo /\ last > 0) => last > 25
 ```

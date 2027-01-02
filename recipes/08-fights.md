@@ -7,7 +7,7 @@ When you are hit, you know what you should have done.
 
 A pose, a colour and a sound for each attack, held for half a second, and then a quick blow. Always the same for the same attack: a sign that lies is worse than none.
 
-Also: telegraph, attack warning, wind-up.
+Also: telegraph, telegraphed danger, attack warning, wind-up.
 
 ```tla
 With == 1
@@ -508,4 +508,122 @@ Next == \E keys \in KeysDown({"left", "right", "up", "down"}) :
     /\ t' = (t + 1) % 130 /\ at' = IF t = 129 THEN <<Clamp(me[1] + Scatter(me[1] + me[2]) - 50, 30, 610), Clamp(me[2] + Scatter(me[2]) - 50, 70, 330)>> ELSE at
 Draw == <<Field, IF t < 45 /\ With = 1 THEN <<DrawEllipse(at[1], at[2] + 10, t \div 2 + 4, t \div 5 + 2, <<0, 0, 0, 90>>), DrawRing(at, 30 - t \div 3, 33 - t \div 3, 0, 360, 24, RED)>> ELSE <<>>, IF t >= 45 THEN DrawThing("brute", at[1], at[2] - Max(0, 60 - 8 * (t - 45)), 4) ELSE <<>>, DrawHero(me[1], me[2] + 18, 1, "stand"), Say("walk about")>>
 Effects == IF t' = 53 THEN <<Shake(5, 150), Burst(at, 12, BEIGE, 150, 300)>> ELSE <<>>
+```
+
+## Each beats one, and fears one
+No single tool solves every enemy, so you read the group and switch.
+
+Give three weapons and three enemy types arranged in a loop where each beats one and loses to one. Show each type with its own shape, and mix them so the player keeps adapting.
+
+Also: hard counters, combat triangle, weapon triangle, matchups.
+
+```tla
+With == 1
+Weapons == <<"sword", "arrow", "shield">>
+Foes == <<"slime", "turret", "brute">>
+Strong(w, e) == (w % 3) + 1 = e
+Weak(w, e) == (e % 3) + 1 = w
+Dmg(w, e) == IF With = 0 /\ w = 1 THEN 3 ELSE IF Strong(w, e) THEN 3 ELSE IF Weak(w, e) THEN 1 ELSE 2
+VARIABLES pick, foe, hp, last, swept
+Init == pick = 1 /\ foe = 2 /\ hp = 6 /\ last = 0 /\ swept = {}
+Next == \E taps \in KeysPressed({"1", "2", "3", "space"}) :
+    LET w == IF "1" \in taps THEN 1 ELSE IF "2" \in taps THEN 2 ELSE IF "3" \in taps THEN 3 ELSE pick
+        d == IF "space" \in taps THEN Dmg(w, foe) ELSE 0
+        next_hp == hp - d
+    IN  /\ pick' = w /\ last' = IF "space" \in taps THEN d ELSE last
+        /\ swept' = IF "space" \in taps /\ w = 1 /\ d = 3 THEN swept \cup {foe} ELSE swept
+        /\ IF next_hp <= 0 THEN foe' = (foe % 3) + 1 /\ hp' = 6 ELSE hp' = next_hp /\ UNCHANGED foe
+Draw == <<Room, DrawThing(Foes[foe], 440, 190, 9), DrawBar(380, 120, 120, 12, hp, 6, RED),
+          {<<DrawRectangle(110 + 70 * (i - 1), 240, 56, 56, IF pick = i THEN GOLD ELSE <<70, 74, 100>>), DrawThing(Weapons[i], 138 + 70 * (i - 1), 268, 4)>> : i \in 1..3},
+          DrawTextCentered(IF last = 3 THEN "strong! 3" ELSE IF last = 1 THEN "weak: 1" ELSE IF last = 2 THEN "2" ELSE "pick 1, 2 or 3", 320, 74, 24, IF last = 3 THEN GOLD ELSE WHITE),
+          Say("1 sword, 2 arrow, 3 shield, space attacks")>>
+Sound == IF last' = 3 /\ last' # last THEN PlayTone(660, 80) ELSE IF last' = 1 THEN PlayTone(180, 80) ELSE <<>>
+NeverOneDominates == Cardinality(swept) < 3
+```
+
+## One tank for two needs
+Healing and power pull from the same scarce bar, so every choice hurts.
+
+Earn energy by landing hits, never by waiting in a corner. Tune the cost so the player can usually afford to mend or to strike hard, rarely both.
+
+Also: one resource two uses, shared meter, soul, heal or cast.
+
+```tla
+With == 1
+MaxBar == 6
+Cost == 3
+VARIABLES bar, hp, foe, t, free
+Init == bar = 0 /\ hp = 3 /\ foe = 6 /\ t = 0 /\ free = FALSE
+Next == \E taps \in KeysPressed({"space", "z", "x"}) :
+    LET refill == With = 0 /\ t = 3
+        gain == IF "space" \in taps THEN 1 ELSE IF refill THEN 1 ELSE 0
+    IN  /\ t' = (t + 1) % 4 /\ free' = (free \/ refill)
+        /\ IF "z" \in taps /\ bar >= Cost /\ hp < 4 THEN bar' = bar - Cost /\ hp' = hp + 1 /\ UNCHANGED foe
+           ELSE IF "x" \in taps /\ bar >= Cost THEN bar' = bar - Cost /\ foe' = (IF foe <= 3 THEN 6 ELSE foe - 3) /\ UNCHANGED hp
+           ELSE bar' = Min(MaxBar, bar + gain) /\ foe' = (IF "space" \in taps THEN (IF foe <= 1 THEN 6 ELSE foe - 1) ELSE foe) /\ UNCHANGED hp
+Draw == <<Room, DrawHearts(30, 56, hp, 4), DrawBar(30, 96, 180, 18, bar, MaxBar, SKYBLUE), DrawText("energy", 220, 95, 18, WHITE),
+          DrawHero(180, 270, 1, "stand"), DrawThing("brute", 450, 240, 8), DrawBar(390, 175, 120, 12, foe, 6, RED),
+          Say("space hits (+1), z heals (-3), x blasts (-3)")>>
+Sound == IF bar' < bar THEN PlayToneEx("sine", 360, 720, 120, 40) ELSE IF bar' > bar THEN PlayTone(220, 40) ELSE <<>>
+NeverFreeBar == ~free
+```
+
+## Better luck from behind
+The further back you are, the better your next item, and the leader stays honest.
+
+Measure the gap to first place, hand out a chance rather than a free win, and let the bonus fade as you catch up. Never secretly slow the leader down.
+
+Also: comeback, catch-up items, trailing bonus, item table.
+
+```tla
+With == 1
+Items == <<"banana", "shield", "boost", "rocket">>
+VARIABLES me, lead, item, slowed
+Init == me = 0 /\ lead = 2 /\ item = 1 /\ slowed = FALSE
+Tier(gap) == IF gap >= 5 THEN 4 ELSE IF gap >= 3 THEN 3 ELSE IF gap >= 1 THEN 2 ELSE 1
+Next == \E taps \in KeysPressed({"right", "space"}) :
+    LET gap == lead - me
+        stall == With = 0 /\ gap >= 4
+        next_lead == IF stall THEN lead ELSE (IF lead >= 12 THEN 0 ELSE lead + 1)
+        boost == IF "space" \in taps THEN item ELSE 0
+        next_me == IF next_lead = 0 THEN 0 ELSE Clamp(me + (IF "right" \in taps THEN 1 ELSE 0) + boost, 0, 12)
+    IN  /\ lead' = next_lead /\ me' = next_me /\ slowed' = (slowed \/ stall)
+        /\ item' = IF "space" \in taps THEN Tier(gap) ELSE item
+Draw == <<Field, DrawRectangle(40, 140, 560, 60, <<60, 64, 80>>), DrawRectangle(40, 220, 560, 60, <<60, 64, 80>>),
+          DrawThing("car", 60 + 42 * lead, 170, 4), DrawThing("car", 60 + 42 * me, 250, 4),
+          DrawTextCentered("item: " \o Items[item], 320, 80, 28, GOLD),
+          DrawText("gap: " \o ToString(Max(0, lead - me)), 260, 305, 22, WHITE),
+          Say("right runs, space uses item and draws by gap")>>
+NeverSlowsLeader == ~slowed
+```
+
+## Less room each minute
+The safe circle shrinks in steps, pushing everybody together before the end.
+
+Start wide so players can move around, preview the next inner circle before it closes, and hurt anyone caught outside. Never shrink without warning first.
+
+Also: closing space, shrinking zone, storm, battle royale, safe ring.
+
+```tla
+With == 1
+Radii == <<150, 120, 90, 60, 35>>
+VARIABLES step, phase, me, hp, unwarned
+Init == step = 1 /\ phase = 0 /\ me = <<5, 5>> /\ hp = 4 /\ unwarned = FALSE
+Center == <<320, 195>>
+Px(c) == <<170 + 30 * c[1], 45 + 30 * c[2]>>
+Out(c, r) == Distance(Px(c), Center) > r
+Next == \E taps \in KeysPressed({"left", "right", "up", "down", "space"}) :
+    LET to == <<Clamp(me[1] + Axis(taps, "left", "right"), 0, 10), Clamp(me[2] + Axis(taps, "up", "down"), 0, 10)>>
+        tick == "space" \in taps
+        skip == tick /\ With = 0 /\ phase = 0 /\ step < 5
+        next_step == IF tick /\ step < 5 /\ (phase = 1 \/ With = 0) THEN step + 1 ELSE step
+        next_phase == IF ~tick THEN phase ELSE IF step = 5 THEN 0 ELSE IF With = 1 THEN 1 - phase ELSE 0
+        hurt == Out(to, Radii[next_step])
+    IN  /\ me' = to /\ step' = next_step /\ phase' = next_phase /\ unwarned' = (unwarned \/ skip)
+        /\ hp' = IF hurt THEN (IF hp <= 1 THEN 4 ELSE hp - 1) ELSE hp
+Draw == <<Field, DrawRing(Center, Radii[step], 400, 0, 360, 48, <<130, 60, 180, 120>>),
+          IF phase = 1 /\ step < 5 THEN DrawRingLines(Center, Radii[step + 1], Radii[step + 1] + 2, 0, 360, 48, YELLOW) ELSE <<>>,
+          DrawHero(Px(me)[1], Px(me)[2] + 10, 1, "stand"), DrawHearts(24, 48, hp, 4),
+          Say("arrows move, space advances the ring")>>
+NeverUnwarnedShrink == ~unwarned
 ```

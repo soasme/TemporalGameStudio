@@ -6,7 +6,9 @@ answers, and you play.
 
 ## How to begin
 
-Give it [llms.txt](https://temporalgamestudio.julin.ai/llms.txt). That is one page with the language, everything that the studio adds, the mistakes that
+If your agent supports [Agent Skills](https://agentskills.io), install the `temporal-game-studio` skill from this repository (see [Prototype with an AI agent](../README.md#prototype-with-an-ai-agent) for `npx skills`, Claude Code plugin, and manual install commands). It pairs the studio's TLA⁺ rules with the 20 game design mechanics and 280 playable recipes.
+
+Otherwise, give it [llms.txt](https://temporalgamestudio.julin.ai/llms.txt). That is one page with the language, everything that the studio adds, the mistakes that
 are easily made, and two whole games. On your computer, `tgstudio guide` prints the same.
 
 In a chat, paste the page or its address, and say what you want:

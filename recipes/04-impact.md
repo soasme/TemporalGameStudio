@@ -335,7 +335,7 @@ Hits that follow one another are counted, and the count wants to go on.
 
 A counter with a clock. Each hit adds one and fills the clock, and when it runs out the count is gone. Let it grow on the screen as it grows.
 
-Also: combo counter, streak, hit counter.
+Also: combo meter, combo counter, streak, hit counter.
 
 ```tla
 Time == 60

@@ -6,7 +6,7 @@
     {
       "name": "temporal-game-studio",
       "source": "./",
-      "description": "Prototype and verify TLA+ games with tstudio, 20 game design mechanics, and 280 playable recipes."
+      "description": "Prototype and verify TLA+ games with tgstudio, 20 game design mechanics, and 280 playable recipes."
     }
   ]
 }

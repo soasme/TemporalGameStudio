@@ -156,7 +156,7 @@ G.tla, line 7: cannot apply Head to the empty sequence.
 
 ## Prototype with an AI agent
 
-Temporal Game Studio includes an [Agent Skill](https://agentskills.io) (`skills/temporal-game-studio`) that prototypes games in TLA⁺, suggests fitting mechanics from the 20 core design patterns and 280 recipes (checking each against its common mistake), and verifies reachability, invariants, and traps with `tstudio`.
+Temporal Game Studio includes an [Agent Skill](https://agentskills.io) (`skills/temporal-game-studio`) that prototypes games in TLA⁺, suggests fitting mechanics from the 20 core design patterns and 280 recipes (checking each against its common mistake), and verifies reachability, invariants, and traps with `tgstudio`.
 
 ### Install the skill
 
@@ -186,16 +186,16 @@ cp -r TemporalGameStudio/skills/temporal-game-studio ~/.claude/skills/
 Copy a prompt and replace the game description or file name:
 
 - **Start a new prototype and prove it is winnable:**
-  > /temporal-game-studio Prototype a turn-based puzzle in `mygame/` where you slide a block across ice to hit a goal flag. Keep the rules small, add `Won` and a softlock check, and show me the output of `tstudio check`, `tstudio solve`, and `tstudio explore`.
+  > /temporal-game-studio Prototype a turn-based puzzle in `mygame/` where you slide a block across ice to hit a goal flag. Keep the rules small, add `Won` and a softlock check, and show me the output of `tgstudio check`, `tgstudio solve`, and `tgstudio explore`.
 
 - **Make an existing game more engaging:**
   > /temporal-game-studio Read `Game.tla` and suggest 1 to 3 mechanics from the catalogue that would make the defeat screen and combat loop stronger. Check each against its common mistake and wait for my choice before editing.
 
 - **Tune feel and difficulty:**
-  > /temporal-game-studio Run `tstudio compare Game.tla Jump=4..7 Speed=1..3` and recommend the setting that gives the shortest win around 12 ticks without introducing traps.
+  > /temporal-game-studio Run `tgstudio compare Game.tla Jump=4..7 Speed=1..3` and recommend the setting that gives the shortest win around 12 ticks without introducing traps.
 
 - **Turn a playtest bug into a permanent test:**
-  > /temporal-game-studio Players can fall off the moving platform and get stuck below it. Write a failing test in `Game.test` first, fix the rule in `Game.tla`, and show me `tstudio test` and `tstudio explore` passing.
+  > /temporal-game-studio Players can fall off the moving platform and get stuck below it. Write a failing test in `Game.test` first, fix the rule in `Game.tla`, and show me `tgstudio test` and `tgstudio explore` passing.
 
 - **Browser only (no local install):**
   > Read https://temporalgamestudio.julin.ai/llms.txt. Write a small game for the playground: a lighthouse keeper turns a beam to keep ships off the rocks. Give me the `.tla` spec and `.cfg` file.

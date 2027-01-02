@@ -6,7 +6,7 @@ This catalogue maps 20 game design mechanics (by Gogna, `@gognaa`, transcribed i
 - **Idea.** Place a harder, faster path beside a safe one and pay more for it. Show both before the player commits.
 - **Common mistake.** Paying so much for risk that the safe path is never worth taking, or gating required progress behind risk.
 - **Recipe.** `10-mastery.md` / `The brave way` (`the-brave-way`).
-- **TLA+ check.** Keep `Won` reachable along the safe route (`tstudio solve` with risky pickups excluded) and verify optional coins never appear in required win conditions.
+- **TLA+ check.** Keep `Won` reachable along the safe route (`tgstudio solve` with risky pickups excluded) and verify optional coins never appear in required win conditions.
 
 ## 2. Press your luck
 - **Idea.** Grow an unbanked pot with each step, allow banking at any time, and wipe the pot on a slip.
@@ -24,7 +24,7 @@ This catalogue maps 20 game design mechanics (by Gogna, `@gognaa`, transcribed i
 - **Idea.** Make normal timing work, add a narrow high-value window (about 80 to 120 ms) with clear audio/visual feedback.
 - **Common mistake.** Hiding the cue so players cannot time it.
 - **Recipe.** `10-mastery.md` / `Good, and perfect` (`good-and-perfect`).
-- **TLA+ check.** Sweep `Wide` and `Narrow` tick constants with `tstudio compare`; verify normal hits remain reachable even when perfect timing is missed.
+- **TLA+ check.** Sweep `Wide` and `Narrow` tick constants with `tgstudio compare`; verify normal hits remain reachable even when perfect timing is missed.
 
 ## 5. Pick one of three
 - **Idea.** Pause and offer three distinct choices that change how play works, keeping one.
@@ -102,7 +102,7 @@ This catalogue maps 20 game design mechanics (by Gogna, `@gognaa`, transcribed i
 - **Idea.** Place a faster, skill-gated bypass hinted by a small visual clue while keeping the main road clear.
 - **Common mistake.** Hiding it so well that players never discover it.
 - **Recipe.** `10-mastery.md` / `Across the gap` (`across-the-gap`).
-- **TLA+ check.** `NeverBlindShortcut == entered => Clue` (breaks when `With == 0` removes the clue), plus `tstudio solve` showing the shortcut takes fewer steps than the main road.
+- **TLA+ check.** `NeverBlindShortcut == entered => Clue` (breaks when `With == 0` removes the clue), plus `tgstudio solve` showing the shortcut takes fewer steps than the main road.
 
 ## 18. Tension and release
 - **Idea.** Alternate rising challenge peaks with quiet rests before saving the highest peak for last.
@@ -114,7 +114,7 @@ This catalogue maps 20 game design mechanics (by Gogna, `@gognaa`, transcribed i
 - **Idea.** Show locked spots early, grant a movement tool useful everywhere, and route back past the old spot soon after.
 - **Common mistake.** Creating a single-use key disguised as a tool.
 - **Recipe.** `11-reward.md` / `A power is a new verb` (`a-power-is-a-new-verb`) and `09-teaching.md` / `A door you cannot open yet` (`a-door-you-cannot-open-yet`).
-- **TLA+ check.** Check `tstudio explore` confirms locked goal is unreachable before unlock (`has = FALSE`) and reachable with zero traps after (`has = TRUE`).
+- **TLA+ check.** Check `tgstudio explore` confirms locked goal is unreachable before unlock (`has = FALSE`) and reachable with zero traps after (`has = TRUE`).
 
 ## 20. Systems that collide
 - **Idea.** Write global element rules (fire burns grass, wind spreads fire, water puts fire out, updraft lifts gliders) instead of one-off scripts.

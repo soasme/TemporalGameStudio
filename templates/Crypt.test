@@ -1,0 +1,41 @@
+test a monster dies when you walk into it, and hits back
+  config Crypt.cfg
+  start seed = 1
+  press right
+  expect me = <<1, 1>> /\ hp = 2 /\ slain = {<<2, 1>>}
+  expect plays Shake
+  press right right
+  expect me = <<3, 1>> /\ hp = 3
+
+test the stairs lead to the next floor
+  config Crypt.cfg
+  start seed = 0
+  press down down
+  expect depth = 2 /\ seed = Deeper(0) /\ me = Start /\ slain = {}
+
+test death is for good
+  config Crypt.cfg
+  start seed = 1
+  given hp = 1
+  press right
+  expect Dead
+  press left down
+  expect me = <<1, 1>>
+  press space
+  expect seed = Fresh(1) /\ depth = 1 /\ hp = Hp /\ slain = {} /\ ~Dead
+
+test every seed has a way to the stairs
+  config Crypt.cfg
+  check
+
+test the seeds of the big crypt are fair too
+  expect \A s \in 0..Seeds-1 : FloorOpen(s)
+
+test the crypt can be escaped, and no floor is a trap
+  config Crypt.cfg
+  start seed = 0
+  can Won in 8
+  always can Won
+
+test a monkey
+  play 300

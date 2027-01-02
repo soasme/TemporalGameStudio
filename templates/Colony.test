@@ -1,0 +1,51 @@
+test a turn: farmers feed everyone, and the rest cut wood
+  config Colony.cfg
+  wait
+  expect food = 4 + Yield - 2 * Eat /\ wood = 1
+
+test a person can change jobs
+  config Colony.cfg
+  press right
+  expect farmers = 0 /\ wood = 2
+  press left left
+  expect farmers = 2
+
+test a home costs wood, and room lets the colony grow
+  config Colony.cfg
+  given wood = HomeCost
+  given food = 9
+  press h
+  expect homes = 1 /\ wood = 1 /\ pop = 3
+
+test when food runs out somebody leaves, but not the last
+  config Colony.cfg
+  given food = 0
+  given farmers = 0
+  wait
+  expect pop = 1 /\ food = 0
+  wait
+  expect pop = 1
+
+test a field lets more farmers work
+  config Colony.cfg
+  given wood = FieldCost
+  given pop = 3
+  given farmers = 2
+  press f
+  expect fields = 2
+
+test the colony can grow to the goal
+  config Colony.cfg
+  can Won in 8
+
+test no trap: wherever it is, the colony can still grow to the goal
+  config Colony.cfg
+  always can Won
+
+test nothing is ever owed, and everybody has a job
+  config Colony.cfg
+  never food < 0 \/ wood < 0
+  never pop < 1
+
+test a monkey
+  play 300

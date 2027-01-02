@@ -1,0 +1,56 @@
+test a crop needs two days of water, and then fetches its price
+  config Farm.cfg
+  press space
+  expect crop[1] = 1 /\ money = Cost
+  press space enter
+  expect crop[1] = 2 /\ wet = {} /\ day = 2
+  press space enter space
+  expect crop[1] = 0 /\ basket = 1
+  press s
+  expect money = Cost + Sells[1] /\ basket = 0
+
+test a crop that is not watered does not grow
+  config Farm.cfg
+  press space enter enter
+  expect crop[1] = 1
+
+test a new season kills what is in the ground
+  config Farm.cfg
+  given crop = <<2, 3>>
+  given day = Days
+  press enter
+  expect season = 2 /\ day = 1 /\ crop = <<0, 0>>
+
+test nothing is sown in winter
+  config Farm.cfg
+  given season = 4
+  press space
+  expect crop[1] = 0 /\ money = 2 * Cost
+
+test with no money and no crop, you can scrounge a coin
+  config Farm.cfg
+  given money = 0
+  press space f
+  expect money = Cost
+
+test the year ends, and the bank says how it went
+  config Farm.cfg
+  given season = 4
+  given day = Days
+  press enter
+  expect Over /\ ~Won
+  press space
+  expect season = 1 /\ money = 2 * Cost
+
+test a winning year exists
+  config Farm.cfg
+  can Won in 29
+
+test a poor year is no trap, and money is never negative
+  config Farm.cfg
+  always can Won
+  never money < 0
+  always can money >= Cost
+
+test a monkey
+  play 300

@@ -1,0 +1,67 @@
+test the arrows carry the lantern, and the crack is too narrow for it
+  config Lantern.cfg
+  press right
+  expect lamp = <<3, 2>>
+  given lamp = <<5, 2>>
+  press right
+  expect lamp = <<5, 2>>
+
+test the shade walks only where it is lit
+  config Lantern.cfg
+  press d
+  expect shade = <<4, 2>>
+  press d
+  expect shade = <<4, 2>>
+  press right
+  press d
+  expect shade = <<5, 2>>
+
+test the shade slips through a crack, if it is lit
+  config Lantern.cfg
+  given lamp = <<5, 2>>
+  given shade = <<5, 2>>
+  press d d
+  expect shade = <<7, 2>>
+
+test the door opens when both stand on their plates, and stays open
+  config Lantern.cfg
+  given lamp = <<4, 2>>
+  given shade = <<6, 2>>
+  press right+d
+  expect open /\ lamp = <<5, 2>> /\ shade = <<7, 2>>
+  press left
+  expect open
+
+test the door is a wall while it is shut
+  config Lantern.cfg
+  given lamp = <<4, 2>>
+  press down
+  expect lamp = <<4, 2>>
+  given open = TRUE
+  press down
+  expect lamp = <<4, 3>>
+
+test both out is a win, and space begins again
+  config Lantern.cfg
+  given open = TRUE
+  given lamp = <<6, 4>>
+  given shade = <<6, 4>>
+  expect Won
+  press space
+  expect lamp = <<2, 2>> /\ ~open
+
+test the level can be won, in 19 steps
+  config Lantern.cfg
+  can Won in 19
+
+test nobody can get stuck, and nobody can trap the other
+  config Lantern.cfg
+  always can Won
+  check
+
+test the lamp can always come back to light the shade
+  config Lantern.cfg
+  always can shade \in Lit(lamp)
+
+test a monkey
+  play 300

@@ -1,0 +1,60 @@
+test a way that leads away costs an hour
+  config Lighthouse.cfg
+  press down space
+  expect page = "store" /\ hour = 1
+
+test taking the oil shuts the flare gun, and the other way round
+  config Lighthouse.cfg
+  given page = "store"
+  press space
+  expect "oil" \in bag /\ hour = 0
+  press down space
+  expect "flare" \notin bag
+  press up space
+  expect bag = {"oil", "chose"}
+
+test the lamp takes the oil, and then wants a match
+  config Lighthouse.cfg
+  given page = "lamproom"
+  given bag = {"oil", "chose"}
+  press space
+  expect bag = {"chose", "full"}
+  press down space
+  expect page = "lamproom"
+  given bag = {"chose", "full", "match"}
+  press space
+  expect page = "lit" /\ bag = {"chose", "full"}
+
+test a night that is over is a late ending, whatever the way
+  config Lighthouse.cfg
+  given page = "stair"
+  given hour = 9
+  press space
+  expect page = "late"
+  press space
+  expect page = "stair" /\ hour = 0 /\ bag = {}
+
+test every ending can be reached
+  config Lighthouse.cfg
+  can page = "lit"
+  can page = "flare"
+  can page = "rowed"
+  can page = "asleep"
+  can page = "late"
+
+test the lamp can be lit before dawn, but not with hours to spare
+  config Lighthouse.cfg
+  can page = "lit" /\ hour = 8
+  never page = "lit" /\ hour < 8
+
+test the oil and the flare gun are never carried together
+  config Lighthouse.cfg
+  never "oil" \in bag /\ "flare" \in bag
+
+test whatever you have done, the night comes to an end
+  config Lighthouse.cfg
+  always can Ended
+  check
+
+test a monkey
+  play 300

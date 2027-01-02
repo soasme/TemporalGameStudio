@@ -67,7 +67,7 @@ def test_every_kind_has_a_chapter_and_its_changes_play():
     found = pieces("docs/templates.md")
     chapters = text("docs/templates.md")
     for name, files in library.TEMPLATES.items():
-        assert f"`tstudio new --template {name.lower()}`" in chapters, name
+        assert f"`tgstudio new --template {name.lower()}`" in chapters, name
         here = place()
         for f, source in files.items():
             host.write(f"{here}/{f}", source)

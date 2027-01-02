@@ -2,8 +2,8 @@
 
 In a quarter of an hour you write a small game, find a bug in it that you would not have
 found by playing, and make a web page of it. You need no TLA⁺ to begin with.
-[Install the studio](https://github.com/soasme/TemporalGameStudio#start) first, or follow along in the
-[playground](https://temporalgamestudio.julin.ai/new/), with nothing to install.
+[Download `tgstudio`](https://github.com/soasme/TemporalGameStudio#download) first. To try the ideas
+before you install anything, the [playground](https://temporalgamestudio.julin.ai/new/) runs in your browser.
 
 The game: stars fall, and you catch them in a basket.
 
@@ -33,7 +33,7 @@ Draw == <<
 and play it:
 
 ```sh
-tstudio run --watch Catch.tla
+tgstudio run --watch Catch.tla
 ```
 
 A gold basket, that does nothing yet. The whole of a game is here:
@@ -201,7 +201,7 @@ INVARIANT InTheWindow
 ```
 
 ```sh
-tstudio check Catch.tla
+tgstudio check Catch.tla
 ```
 
 ```
@@ -210,7 +210,7 @@ Error: Invariant InTheWindow is violated.
 
 In a moment the checker has played as every player there can be, against all dice, and
 found that one can go too far. It saved the shortest play that does; watch it with
-`tstudio replay Catch.tla Catch.trace`. The mistake is in step 2: `Clamp(..., 0, 9)` stops the left
+`tgstudio replay Catch.tla Catch.trace`. The mistake is in step 2: `Clamp(..., 0, 9)` stops the left
 end of the basket, not the right. Fix it:
 
 ```tla
@@ -227,7 +227,7 @@ sample: there are no others.
 A checker can be asked for good things, too. We have said what `Won` is, so
 
 ```sh
-tstudio solve Catch.tla
+tgstudio solve Catch.tla
 ```
 
 finds the shortest way to win: the keys to press on each of 150 ticks. While you play, F6 gives
@@ -268,7 +268,7 @@ test it can be won, and in no less than ten falls
 ```
 
 ```sh
-tstudio test Catch.tla
+tgstudio test Catch.tla
 ```
 
 [Testing a game](testing.md) has the rest of the language.
@@ -276,8 +276,8 @@ tstudio test Catch.tla
 ## 9. Give it away
 
 ```sh
-tstudio build --html Catch.tla     # Catch.html: one page, for any web site or a disk
-tstudio build Catch.tla            # catch: a program
+tgstudio build --html Catch.tla     # Catch.html: one page, for any web site or a disk
+tgstudio build Catch.tla            # catch: a program
 ```
 
 The page plays on phones, with a button for each key.

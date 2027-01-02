@@ -1,4 +1,4 @@
-// What `tstudio build --html` makes: one file, that plays from a disk with nothing beside it.
+// What `tgstudio build --html` makes: one file, that plays from a disk with nothing beside it.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -8,11 +8,11 @@ import { after, test } from "node:test";
 import { close, iphone, open, ready, root } from "./browser.mjs";
 
 after(close);
-const here = mkdtempSync(join(tmpdir(), "tstudio-html-"));
+const here = mkdtempSync(join(tmpdir(), "tgstudio-html-"));
 
 for (const game of ["Snake", "Tetris", "Life", "Cavern"]) test(game, async () => {
   const file = join(here, `${game}.html`);
-  execFileSync(root + "bin/tstudio", ["build", "--html", "-o", file, `${root}examples/${game}.tla`]);
+  execFileSync(root + "bin/tgstudio", ["build", "--html", "-o", file, `${root}examples/${game}.tla`]);
   const page = await open("file://" + file, iphone), asked = [];
   page.on("request", (r) => /^https?:/.test(r.url()) && asked.push(r.url()));
   await ready(page);

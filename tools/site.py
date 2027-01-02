@@ -137,7 +137,7 @@ PAGES = {"README": "Documentation", "prototyping": "Prototyping", "tutorial": "T
          "recipes": "Small pieces", "assistant": "With an assistant", "tla": "The language", "reference": "Reference", "testing": "Testing", "help": "Help", "commands": "Commands"}
 
 SAYS = {"README": "How to make a game by writing its rules: a tutorial, a guide, recipes, and a reference.",
-        "commands": "What tstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim."}
+        "commands": "What tgstudio can do, with every option: new, run, check, test, solve, explore, levels, compare, build, replay and sim."}
 
 
 def documentation():

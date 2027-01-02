@@ -19,6 +19,6 @@ While you write:
 When it plays:
 
 - [Testing](testing.md): tests of a game, that can ask whether a level can be finished.
-- [Commands](commands.md): what `tstudio` can do.
+- [Commands](commands.md): what `tgstudio` can do.
 
 The [examples](../examples) are whole games to read, each with its tests. The [roadmap](../ROADMAP.md) says what is to come.

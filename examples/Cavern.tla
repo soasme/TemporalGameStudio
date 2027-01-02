@@ -2,7 +2,7 @@
 (* Take every gem, then the door. The checker has finished every level, and
    the time to beat is the shortest there is:
 
-       tstudio solve --each Cavern.tla                                      *)
+       tgstudio solve --each Cavern.tla                                      *)
 EXTENDS Studio, Grid, Physics
 
 CONSTANTS Starts,   \* the levels to start from: all of them, to check that each can be done

@@ -25,18 +25,18 @@ apply), has a test, and is in the README.
 - [x] A [tutorial](docs/tutorial.md): from an empty file to a checked game in a quarter of an hour
 - [x] A [reference](docs/reference.md), with a picture or an example for every operator
 - [x] **[Recipes](https://temporalgamestudio.julin.ai/recipes/)**: 280 tricks and mechanics to play, turn and take apart, and `Kit`, pictures to begin with
-- [x] **Tests of games**: `tstudio test`, with plays, dice that fall as told, snapshots,
+- [x] **Tests of games**: `tgstudio test`, with plays, dice that fall as told, snapshots,
       questions to the checker, and coverage
 - [ ] Releases with ready-made executables, for Windows as well
 
 ## 2. The checker as a design tool
 
-- [x] `tstudio solve`: say what winning is, and get the shortest way to do it
+- [x] `tgstudio solve`: say what winning is, and get the shortest way to do it
 - [x] **Hints**: ask for the next good move while playing
-- [x] `tstudio explore`: how many states, how deep, which rules are never used,
+- [x] `tgstudio explore`: how many states, how deep, which rules are never used,
       where players can get stuck
 - [x] Level checks: every level in a set can be won, and in how many moves
-- [x] Level making (`tstudio levels`): search for levels whose shortest solution has a given length
+- [x] Level making (`tgstudio levels`): search for levels whose shortest solution has a given length
 - [x] Traces as tests: a recorded play that must stay possible
 
 ## 3. What games can be made of
@@ -66,15 +66,15 @@ apply), has a test, and is in the README.
 ## 5. Prototypes of any kind
 
 - [x] **3D**: cameras, shaded solids, models, billboards, first person
-- [x] A game to start from for each kind (`tstudio new --template`), in the playground too
+- [x] A game to start from for each kind (`tgstudio new --template`), in the playground too
 - [x] Traps and dead ends from the playground, without installing
 - [x] What is written in the playground is kept, and phones have a row of TLA+'s signs
-- [x] One page that tells an AI assistant how to write a game (`llms.txt`, `tstudio guide`)
+- [x] One page that tells an AI assistant how to write a game (`llms.txt`, `tgstudio guide`)
 - [ ] Tests and what never happens from the playground
 - [x] Share a prototype as a page for players, not only as a link to its spec
 - [x] Notes from players: a link that brings back the play that they had
 - [x] Turn numbers while you play (sliders, or F8), and keep the ones that feel right
-- [x] `tstudio compare`: a game with other numbers, side by side: can it be won, how soon, how many traps
+- [x] `tgstudio compare`: a game with other numbers, side by side: can it be won, how soon, how many traps
 - [x] Pictures drawn in the spec, as text (`DrawPixels`), so that a sprite needs no other program
 
 ## Not planned

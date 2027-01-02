@@ -1,4 +1,4 @@
-// The page that `tstudio build --html` makes: one game and nothing else.
+// The page that `tgstudio build --html` makes: one game and nothing else.
 
 import { makeScreen } from "./draw.js";
 import { explain } from "./errors.js";

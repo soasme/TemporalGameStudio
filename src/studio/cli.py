@@ -1,4 +1,4 @@
-"""tstudio: make games by writing TLA+."""
+"""tgstudio: make games by writing TLA+."""
 import sys
 
 import engine
@@ -16,7 +16,7 @@ from .model import errors
 from .rules import EFFECTS, Nothing, Screen, for_browser
 from .values import StudioError, fmt, json, show
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 print_ = print   # which a test can listen to
 
 TEMPLATE = r'''------------------------------ MODULE {name} ------------------------------
@@ -72,7 +72,7 @@ def new(a):
     """start a new game: a small one that works, from a template for each kind of game"""
     folder_ = a["path"].rstrip("/")
     if not folder_:
-        raise StudioError("what is the game to be called? Say  tstudio new mygame")
+        raise StudioError("what is the game to be called? Say  tgstudio new mygame")
     word = "".join([c for c in base(absolute(folder_)) if c.isalnum() or c == "_"])
     name = word[:1].upper() + word[1:]
     if not name[:1].isalpha():
@@ -81,13 +81,13 @@ def new(a):
         files = started(a["template"], name)
     else:
         files = {f"{name}.tla": TEMPLATE.format(name=name),
-                 f"{name}.cfg": "\\* A small world for the model checker: tstudio check\n"
+                 f"{name}.cfg": "\\* A small world for the model checker: tgstudio check\n"
                                 "CONSTANTS\n    W = 64\n    H = 48\nINIT Init\nNEXT Next\nINVARIANT InBounds\n",
-                 f"{name}.test": "\\* tstudio test\ntest it moves\n    hold right 10\n    expect x = (W - Size) \\div 2 + 40\n\n"
+                 f"{name}.test": "\\* tgstudio test\ntest it moves\n    hold right 10\n    expect x = (W - Size) \\div 2 + 40\n\n"
                                  "test it stops at the edge\n    hold left+up 500\n    expect <<x, y>> = <<0, 0>>\n\n"
                                  "test it can get to every corner of a small world\n    config " + name + ".cfg\n    can x = W - Size /\\ y = H - Size\n\n"
                                  "test a monkey\n    play 300\n",
-                 f"{name}.play.cfg": "\\* The world you play in: tstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
+                 f"{name}.play.cfg": "\\* The world you play in: tgstudio run\nCONSTANTS\n    W = 640\n    H = 360\n"}
     for f in files:
         if host.exists(f"{folder_}/{f}"):
             raise StudioError(f"{folder_}/{f} already exists")
@@ -96,7 +96,7 @@ def new(a):
         host.write(f"{folder_}/{f}", source)
     print(f"created {folder_}/{name}.tla\n")
     spec = quoted(f"{folder_}/{name}.tla")
-    print(f"  tstudio run --watch {spec}\n  tstudio check {spec}\n  tstudio test {spec}\n  tstudio build {spec}")
+    print(f"  tgstudio run --watch {spec}\n  tgstudio check {spec}\n  tgstudio test {spec}\n  tgstudio build {spec}")
 
 
 def quoted(path):
@@ -153,7 +153,7 @@ def run(a):
     Window(game, store).play(watch=a["watch"], record=states, tuning=True)
     if a["record"]:
         save(a["record"], a["game"], a["cfg"], states)
-        print(f"recorded {len(states)} states; watch them with  tstudio replay {quoted(a['game'])} {quoted(a['record'])}")
+        print(f"recorded {len(states)} states; watch them with  tgstudio replay {quoted(a['game'])} {quoted(a['record'])}")
 
 
 def sim(a):
@@ -202,7 +202,7 @@ def check(a):
     if states:
         trace = stem(cfg) + ".trace"
         save(trace, a["game"], cfg, states)
-        print(f"\nsaved these {len(states)} states; watch them with  tstudio replay {quoted(a['game'])} {quoted(trace)}")
+        print(f"\nsaved these {len(states)} states; watch them with  tgstudio replay {quoted(a['game'])} {quoted(trace)}")
         if a["replay"]:
             show_trace(a["game"], cfg, states, a["tps"])
     return status
@@ -240,7 +240,7 @@ def solve(a):
           + (" (? is where the dice must be kind)" if any("?" in m for m in moves) else "") + ":\n  " + " ".join(moves))
     path = (stem(cfg or a["game"]) + ".win").replace(".win.win", ".win") + ".trace"
     save(path, a["game"], cfg, states)
-    print(f"watch it with  tstudio replay {quoted(a['game'])} {quoted(path)}")
+    print(f"watch it with  tgstudio replay {quoted(a['game'])} {quoted(path)}")
     if a["replay"]:
         show_trace(a["game"], cfg, states, a["tps"])
 
@@ -638,10 +638,10 @@ COMMANDS = {   # name -> (function, arguments, options)
 def usage(name=None):
     if name is None:
         rows = [f"  {n:8}{f.__doc__}" for n, (f, _, _) in COMMANDS.items()]
-        return "usage: tstudio command ...\n\n" + "\n".join(rows) + "\n\ntstudio command --help says more. A game is a .tla file."
+        return "usage: tgstudio command ...\n\n" + "\n".join(rows) + "\n\ntgstudio command --help says more. A game is a .tla file."
     f, args, options = COMMANDS[name]
     rows = [f"  {o + ' ' + OPTIONS[o][0]:16}{OPTIONS[o][1]}" for o in options]
-    return "\n".join([f"usage: tstudio {name} [options] {' '.join(args)}", "", f"  {f.__doc__}", "", *rows]).rstrip()
+    return "\n".join([f"usage: tgstudio {name} [options] {' '.join(args)}", "", f"  {f.__doc__}", "", *rows]).rstrip()
 
 
 def parse(argv):
@@ -663,7 +663,7 @@ def parse(argv):
             continue
         o, equals, value = word.partition("=")
         if o not in options:
-            raise StudioError(f"tstudio {argv[0]} has no option {o}\n{usage(argv[0])}")
+            raise StudioError(f"tgstudio {argv[0]} has no option {o}\n{usage(argv[0])}")
         kind = OPTIONS[o][0]
         if not kind:
             value = True
@@ -702,5 +702,5 @@ def main(argv):
             a["game"] = the_game(a["game"])
         return f(a) or 0
     except (StudioError, OSError) as err:
-        print(f"tstudio: {err}", file=sys.stderr)
+        print(f"tgstudio: {err}", file=sys.stderr)
         return 1

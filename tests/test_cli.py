@@ -32,7 +32,7 @@ def test_arguments():
     f, a = cli.parse(["run", "--seed=3", "G.tla", "--watch"])
     assert f is cli.run and a["seed"] == 3 and a["watch"] is True and a["tps"] is None and a["game"] == "G.tla"
     assert cli.parse(["build", "-o", "x", "--html", "G.tla"])[1]["output"] == "x"
-    for argv, message in ((["paly"], "there is no command paly"), (["run"], "usage: tstudio run"), (["run", "a", "b"], "usage: tstudio run"),
+    for argv, message in ((["paly"], "there is no command paly"), (["run"], "usage: tgstudio run"), (["run", "a", "b"], "usage: tgstudio run"),
                           (["run", "--seed"], "--seed needs a value"), (["run", "--seed", "x", "G"], "--seed needs a number"),
                           (["run", "--html", "G"], "has no option --html")):
         fails(message, cli.parse, argv)

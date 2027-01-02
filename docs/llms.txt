@@ -1,7 +1,7 @@
 # Temporal Game Studio, for an assistant
 
 You are to write or change a small game for Temporal Game Studio (https://temporalgamestudio.julin.ai). A game is one TLA+ module: a state (VARIABLES,
-Init), what a tick may do (Next), and a picture that is a value of the state (Draw). It is played in the browser or with the command `tstudio`, and
+Init), what a tick may do (Next), and a picture that is a value of the state (Draw). It is played in the browser or with the command `tgstudio`, and
 a model checker plays it as every possible player, against all dice.
 
 ## How to go about it
@@ -12,10 +12,10 @@ a model checker plays it as every possible player, against all dice.
 3. Give each number that is a matter of feel its own line, `Jump == 6   \* what it does`. The person turns those while playing.
 4. Define `Won` if there is winning, and an invariant for each thing that must always hold. Name the invariants in the .cfg.
 5. Keep the world to be checked small: constants in Game.cfg for the checker, and larger ones in Game.play.cfg to play with.
-6. Then ask, and read the answers: `tstudio check`, `tstudio test`, `tstudio explore`. With several levels, `tstudio solve --each` says which can be
-   won, and in how many ticks. To choose a number, do not guess: `tstudio compare Game.tla Sight=1..5` says what the game is like with each.
+6. Then ask, and read the answers: `tgstudio check`, `tgstudio test`, `tgstudio explore`. With several levels, `tgstudio solve --each` says which can be
+   won, and in how many ticks. To choose a number, do not guess: `tgstudio compare Game.tla Sight=1..5` says what the game is like with each.
    Say what they answered. Do not say that a game works if you have not checked it, and if you cannot run anything, say that.
-7. If you can run `tstudio`, begin from the nearest template: `tstudio new --template NAME PATH`, listed under Commands. It has tests that pass.
+7. If you can run `tgstudio`, begin from the nearest template: `tgstudio new --template NAME PATH`, listed under Commands. It has tests that pass.
 
 The files of a game: `Game.tla` (the module's name is the file's), `Game.cfg` (constants and invariants to check with), and if you like `Game.play.cfg`
 (constants to play with), `Game.test`. In the playground, they are three boxes on one page. The least .cfg is empty.
@@ -431,7 +431,7 @@ While you play with `--watch`, a mistake stops the game and shows the line, and 
 
 ### The checker never ends
 
-There are too many states. `tstudio check` prints how many it has found; if the number still grows after a minute, make the world smaller.
+There are too many states. `tgstudio check` prints how many it has found; if the number still grows after a minute, make the world smaller.
 
 - Is there a number that only grows, such as a score, or a clock? Stop it at a goal, or leave it out with `VIEW` in the `.cfg`.
   If a clock only says where things are on their rounds, let it go round: `turn' = (turn + 1) % 40`.
@@ -442,10 +442,10 @@ There are too many states. `tstudio check` prints how many it has found; if the 
 
 ## Commands
 
-### tstudio new
+### tgstudio new
 
 ```sh
-tstudio new [--template NAME] PATH
+tgstudio new [--template NAME] PATH
 ```
 
 Start a new game: a small one that works, from a template for each kind of game.
@@ -454,10 +454,10 @@ Start a new game: a small one that works, from a template for each kind of game.
 |-|-|
 | `--template NAME` | what to begin from: board, cards, defence, maze, platformer, puzzle, runner, shooter, space, stealth or story |
 
-### tstudio run
+### tgstudio run
 
 ```sh
-tstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME
+tgstudio run [--watch] [--record FILE] [--seed N] [--tps N] [--cfg FILE] GAME
 ```
 
 Play a game.
@@ -470,10 +470,10 @@ Play a game.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio check
+### tgstudio check
 
 ```sh
-tstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME
+tgstudio check [--replay] [--tps N] [--workers N] [--cfg FILE] GAME
 ```
 
 Check every possible play.
@@ -485,10 +485,10 @@ Check every possible play.
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio test
+### tgstudio test
 
 ```sh
-tstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
+tgstudio test [--only TEXT] [--update] [--coverage] [--seconds N] [--workers N] GAME
 ```
 
 Run the tests of a game, or of all in a folder.
@@ -501,10 +501,10 @@ Run the tests of a game, or of all in a folder.
 | `--seconds N` | give up after this long |
 | `--workers N` | processes that check (one per core) |
 
-### tstudio solve
+### tgstudio solve
 
 ```sh
-tstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME
+tgstudio solve [--each] [--replay] [--play] [--seconds N] [--workers N] [--tps N] [--cfg FILE] GAME
 ```
 
 Find the shortest play that makes the spec's Won true.
@@ -519,10 +519,10 @@ Find the shortest play that makes the spec's Won true.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio explore
+### tgstudio explore
 
 ```sh
-tstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+tgstudio explore [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
 ```
 
 Say what is in a game: how large it is, where a player can get stuck, and what never happens.
@@ -534,10 +534,10 @@ Say what is in a game: how large it is, where a player can get stuck, and what n
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio levels
+### tgstudio levels
 
 ```sh
-tstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
+tgstudio levels [--within A..B] [--best N] [--seed N] [--goal EXPR] [--seconds N] [--workers N] [--cfg FILE] GAME
 ```
 
 Search all that Init allows for the levels that take longest to win, or as long as you say.
@@ -552,10 +552,10 @@ Search all that Init allows for the levels that take longest to win, or as long 
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio compare
+### tgstudio compare
 
 ```sh
-tstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
+tgstudio compare [--show EXPR] [--runs N] [--ticks N] [--seed N] [--seconds N] [--workers N] [--cfg FILE] GAME CHANGES...
 ```
 
 Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each would be like.
@@ -570,18 +570,18 @@ Try a game with other numbers, such as  Jump=1..4 Gap=2,3  and say what each wou
 | `--workers N` | processes that check (one per core) |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio guide
+### tgstudio guide
 
 ```sh
-tstudio guide 
+tgstudio guide 
 ```
 
 Print all that is to be known to write a game, for an assistant to read.
 
-### tstudio build
+### tgstudio build
 
 ```sh
-tstudio build [--html] [-o FILE] GAME
+tgstudio build [--html] [-o FILE] GAME
 ```
 
 Make a program, or with --html one web page, that is the game.
@@ -591,10 +591,10 @@ Make a program, or with --html one web page, that is the game.
 | `--html` | one HTML5 page, not a program |
 | `-o FILE` | the file to write |
 
-### tstudio replay
+### tgstudio replay
 
 ```sh
-tstudio replay [--tps N] [--cfg FILE] GAME TRACE
+tgstudio replay [--tps N] [--cfg FILE] GAME TRACE
 ```
 
 Watch a trace that check or run --record saved.
@@ -604,10 +604,10 @@ Watch a trace that check or run --record saved.
 | `--tps N` | ticks per second |
 | `--cfg FILE` | use this .cfg file |
 
-### tstudio sim
+### tgstudio sim
 
 ```sh
-tstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME
+tgstudio sim [--ticks N] [--runs N] [--seed N] [--cfg FILE] GAME
 ```
 
 Play randomly without a window, checking the invariants.
@@ -635,9 +635,9 @@ See Testing for how they are used.
 | `point` | X Y, or an expression for a position: put the mouse there |
 | `click` | The same, and press the left button |
 | `play` | [N]: N ticks (1000) of a random player, who draws every frame, too |
-| `replay` | FILE: what `tstudio run --record` saved can still be played |
+| `replay` | FILE: what `tgstudio run --record` saved can still be played |
 | `expect` | EXPR: it is true now. `draws COMMAND`, `plays COMMAND`: it is in this frame, or in the sounds and effects of the last tick, or the music; the name of a command alone will do. `not draws`, `not plays` |
-| `snapshot` | [NAME]: the frame is what it was when `tstudio test --update` wrote it down |
+| `snapshot` | [NAME]: the frame is what it was when `tgstudio test --update` wrote it down |
 | `can` | EXPR [in N]: from here a player can, with luck, make it true; in N ticks, and in no fewer |
 | `never` | EXPR: from here no player and no dice can make it true |
 | `always` | can EXPR: wherever a player can get to from here, it can still be made true: there are no traps |
@@ -665,8 +665,8 @@ test dies on the wall
 ```
 
 ```sh
-tstudio test Snake.tla            # or a folder, for all the games in it
-tstudio test --only wall Snake.tla
+tgstudio test Snake.tla            # or a folder, for all the games in it
+tgstudio test --only wall Snake.tla
 ```
 
 ```
@@ -730,7 +730,7 @@ after every tick, and a test in which one breaks has failed.
 `draws` looks in the frame, and `plays` in the sounds and effects of the last tick. Give them
 a whole command, or its name.
 
-`snapshot` holds the whole frame to what it was. `tstudio test --update` writes the frames
+`snapshot` holds the whole frame to what it was. `tgstudio test --update` writes the frames
 into `Snake.snapshots/`, as text with a command on each line, so that a change to a picture
 can be read in a diff. Keep them with the spec.
 
@@ -763,12 +763,12 @@ Mind that `never` means no player at all. If the game can be restarted, a player
 
     replay bug.trace               what was recorded can still be played, step for step
 
-Record one with `tstudio run --record bug.trace Snake.tla`. A trace that `tstudio check` saved
+Record one with `tgstudio run --record bug.trace Snake.tla`. A trace that `tgstudio check` saved
 will do too, though once the bug is fixed the test should then fail.
 
 ### What the tests miss
 
-    tstudio test --coverage Snake.tla
+    tgstudio test --coverage Snake.tla
 
 ```
   24 of the 26 ways that the IFs of the spec can go (92%)
@@ -777,7 +777,7 @@ will do too, though once the bug is fixed the test should then fail.
 ```
 
 Each `IF` can go two ways. This says which way the tests never went, by playing or drawing: here, that no
-test fills the board. `tstudio explore` asks the same of *every* play, so what it finds can
+test fills the board. `tgstudio explore` asks the same of *every* play, so what it finds can
 never happen at all:
 
 ```

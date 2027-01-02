@@ -1,4 +1,4 @@
-"""tstudio test: what its words do, and how it says what went wrong."""
+"""tgstudio test: what its words do, and how it says what went wrong."""
 import host
 
 from helpers import COUNTER, fails, write

@@ -4,7 +4,7 @@
 (* Nobody drew these levels. With Starts = {0} the game begins on any of   *)
 (* thousands of random boards, and                                         *)
 (*                                                                         *)
-(*     tstudio levels --cfg Glide.search.cfg --within 8..12 Glide.tla      *)
+(*     tgstudio levels --cfg Glide.search.cfg --within 8..12 Glide.tla      *)
 (*                                                                         *)
 (* finds those whose shortest way is as long as you say. The best of each  *)
 (* length went into Levels.                                                *)

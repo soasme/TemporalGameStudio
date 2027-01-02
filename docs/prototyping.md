@@ -41,7 +41,7 @@ Draw == <<
 That is all of it, between `---- MODULE Colours ----`, `EXTENDS Studio` and `====`. Put it into `Colours.tla`, play it for a minute, and then:
 
 ```sh
-$ tstudio explore Colours.tla
+$ tgstudio explore Colours.tla
 looking at every state...
 16 states, from 1 start, the furthest 8 ticks away. 1.9 ways on from each. (0.0 s)
 
@@ -105,7 +105,7 @@ it was. What you turn is the text itself, so a number that feels right is alread
 Your fingers say which numbers feel right. The checker says which are possible:
 
 ```sh
-$ tstudio compare Platformer.tla Jump=4..7 Speed=1,2
+$ tgstudio compare Platformer.tla Jump=4..7 Speed=1,2
  Jump  Speed     states  furthest  win in  traps   ends     breaks
     4      1        896        40   never   100%      0          -
     4      2      2,788        48   never   100%      0          -
@@ -137,7 +137,7 @@ That is five thousand boards with some thirteen rocks each. Most of them are bad
 plays each to the end, in every way there is, and picks:
 
 ```sh
-$ tstudio levels --cfg Glide.search.cfg --within 8..12 --best 3 Glide.tla
+$ tgstudio levels --cfg Glide.search.cfg --within 8..12 --best 3 Glide.tla
 5,000 levels, and 2,237 can be won, in 2 to 16 ticks.
 252 of them in 8..12.
 
@@ -155,16 +155,16 @@ take longest to win, each with a *Play* button that begins there.
 
 | You wonder | Ask |
 |---|---|
-| Is this level possible? | `tstudio solve`, with `Won` defined |
-| Are all my levels? | `tstudio solve --each` |
-| Where do I get more of them? | `tstudio levels`, with an `Init` that leaves the level open |
-| Which number is right here? | `tstudio compare Game.tla Jump=4..7`, and `--show` for what a random player gets |
-| Is it too easy? | how long the shortest win is, and how many traps there are: `tstudio explore` |
+| Is this level possible? | `tgstudio solve`, with `Won` defined |
+| Are all my levels? | `tgstudio solve --each` |
+| Where do I get more of them? | `tgstudio levels`, with an `Init` that leaves the level open |
+| Which number is right here? | `tgstudio compare Game.tla Jump=4..7`, and `--show` for what a random player gets |
+| Is it too easy? | how long the shortest win is, and how many traps there are: `tgstudio explore` |
 | Does this rule ever matter? | `explore` lists the `IF`s that only ever go one way |
-| Can a player break it? | write what must always hold as an invariant, and `tstudio check` |
+| Can a player break it? | write what must always hold as an invariant, and `tgstudio check` |
 | Can it be lost by bad luck alone? | give the invariant that says so, and look at the dice in what it finds |
 | Is there a strategy that is always right? | define what it does as a `Next` of its own, and check that it wins |
-| Did my change break something? | `tstudio test`: a claim that you wrote down once is asked each time |
+| Did my change break something? | `tgstudio test`: a claim that you wrote down once is asked each time |
 
 ## Keep it small
 
@@ -180,8 +180,8 @@ In the playground, *Send it to a player* makes a link that opens the game and no
 to install, and nothing is uploaded: the game is in the link. When something odd happens, or something good, the player taps *Send it back*, and you get a
 link with the last part of the play in it. Open it, step through what was done, and press *Play on from here* where it became interesting.
 
-*Share it with its rules* is for whoever wants to change them. `tstudio build --html` makes one file that needs no web site at all, and
-`tstudio run --record` keeps a play on your own computer.
+*Share it with its rules* is for whoever wants to change them. `tgstudio build --html` makes one file that needs no web site at all, and
+`tgstudio run --record` keeps a play on your own computer.
 
 Watch what they try that you did not think of. Then ask the checker who else could.
 
@@ -189,7 +189,7 @@ Watch what they try that you did not think of. Then ask the checker who else cou
 
 A spec that has been played and questioned is a good thing to build a big version from. It says what happens
 in every case, including those that a description in words leaves out. Give it to whoever writes the
-big one, with its tests, and with the recordings (`tstudio run --record`) of plays that felt right.
+big one, with its tests, and with the recordings (`tgstudio run --record`) of plays that felt right.
 
 Or stay: a small game that is right is a fine thing to finish. [Cavern](../examples/Cavern.tla) and
 [Tumble](../examples/Tumble.tla) are about 200 lines each.

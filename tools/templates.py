@@ -4,8 +4,9 @@ import host
 from studio.game import Game
 from studio.window import Window
 
-# what is changed in the first state, and the keys of the ticks that follow
+# what is changed in the first state, and the keys of the ticks that follow, or the place of a click
 SCENES = {
+    "causeway": ({}, [(200, 200), (120, 200), (120, 120), (280, 200), (360, 280), (40, 360)]),
     "board": ({}, ["space", "left", "up", "space", "right", ""]),
     "cards": ({}, ["up", "down"]),
     "defence": ({"clock": 0, "coins": 40}, ["space", "right", "space", "up", "up", "", ""] + [""] * 46),
@@ -28,7 +29,10 @@ for kind, (change, keys) in SCENES.items():
     window, now = Window(game), 0
     window.clock = lambda: now
     for k in keys:
-        game.tick(held=k.split(), tapped=k.split())
+        if type(k) is tuple:   # a click, at a place
+            game.tick(held=["mouse_left"], tapped=["mouse_left"], mouse=k)
+        else:
+            game.tick(held=k.split(), tapped=k.split())
         window.refresh()
         window.paint()
         now += 0.5

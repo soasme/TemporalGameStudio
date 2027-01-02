@@ -1,0 +1,55 @@
+test a beat on the ring is perfect
+  given clock = 52
+  press d
+  expect perfects = 1 /\ score = 3 /\ said = "perfect"
+  expect plays PlayToneEx
+  expect plays Burst
+
+test a beat a little early is good
+  given clock = 50
+  press d
+  expect goods = 1 /\ score = 1 /\ said = "good"
+
+test the first beat is drawn, falling in its lane
+  given clock = 20
+  expect draws DrawCircle(Mid(1), 120, 24, RED)
+  expect draws DrawCircleLines
+
+test a streak is worth more
+  given combo = 5
+  given clock = 52
+  press d
+  expect score = 6 /\ combo = 6
+
+test a press at nothing breaks the streak
+  given combo = 7
+  press f
+  expect combo = 0 /\ said = "miss"
+
+test a beat that falls past is a miss
+  given clock = 55
+  wait
+  expect misses = 1 /\ combo = 0
+  expect plays PlayToneEx
+
+test the song ends, and space plays it again
+  wait until Over
+  expect misses = Notes
+  press space
+  expect clock = 0 /\ score = 0
+
+test every beat can be perfect, so the window is reachable
+  config Drumline.cfg
+  can perfects = Notes
+
+test the song always ends
+  config Drumline.cfg
+  always can Over
+
+test no play scores past the top
+  config Drumline.cfg
+  never score > 12 * Notes
+  check
+
+test a monkey
+  play 300

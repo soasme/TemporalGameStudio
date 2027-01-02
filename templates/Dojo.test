@@ -1,0 +1,68 @@
+test a palm lands on its third frame
+  given foe = [foe EXCEPT !.x = 3]
+  press z where foe.act = "stand"
+  expect me.act = "palm" /\ foe.hp = Hp
+  wait where foe.act = "stand"
+  wait where foe.act = "stun"
+  expect foe.hp = Hp - 1 /\ foe.chain = 1
+  expect plays PlayToneEx
+  expect plays Burst
+
+test a palm out of reach hits nothing
+  given foe = [foe EXCEPT !.x = 6]
+  press z where foe.act = "stand"
+  wait 3 where foe.act = "stand"
+  expect foe.hp = Hp /\ me.act = "palm"
+
+test a block takes the blow
+  given foe = [foe EXCEPT !.x = 3, !.act = "block"]
+  press z where foe.act = "block"
+  wait where foe.act = "block"
+  wait where foe.act = "block"
+  expect foe.hp = Hp /\ foe.x = 4 /\ foe.act = "block"
+
+test a follow up inside the window is a sweep
+  given me = [me EXCEPT !.act = "palm", !.t = 5]
+  given foe = [foe EXCEPT !.x = 3, !.act = "stun", !.t = 3, !.chain = 1]
+  press z
+  expect me.act = "sweep" /\ me.t = 1
+
+test a follow up too late is only a new palm
+  given me = [me EXCEPT !.act = "palm", !.t = 6]
+  given foe = [foe EXCEPT !.x = 3, !.act = "stun", !.t = 3, !.chain = 1]
+  press z
+  expect me.act = "stand"
+
+test a palm that missed cannot be followed up
+  given me = [me EXCEPT !.act = "palm", !.t = 4]
+  press z where foe.act # "stun"
+  expect me.act = "palm" /\ me.t = 5
+
+test a sweep on a stunned foe is the second hit, and throws him back
+  given me = [me EXCEPT !.act = "sweep", !.t = 3]
+  given foe = [foe EXCEPT !.x = 3, !.act = "stun", !.t = 3, !.chain = 1]
+  wait where foe.chain = 2
+  expect foe.hp = Hp - 2 /\ foe.x = 5
+
+test a stun ends
+  given foe = [foe EXCEPT !.act = "stun", !.t = 1, !.chain = 2]
+  wait where foe.act = "stand"
+  expect foe.chain = 0
+
+test the follow up can be made to land
+  config Dojo.cfg
+  can foe.chain = 2
+
+test a fight can be won, and lost
+  config Dojo.cfg
+  can Won
+  can me.hp = 0
+
+test nobody is ever stuck
+  config Dojo.cfg
+  always can me.act = "stand"
+  never me.chain > 2
+  check
+
+test a monkey
+  play 300

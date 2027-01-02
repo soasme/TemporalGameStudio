@@ -1,0 +1,60 @@
+test gas builds speed, a brake takes it away faster
+  given cars = <<[d |-> 100, v |-> 0, lane |-> 1], [d |-> 500, v |-> 0, lane |-> 2], [d |-> 600, v |-> 0, lane |-> 3]>>
+  hold up 3
+  expect cars[1].v = 3 /\ cars[1].d = 106
+  hold down 1
+  expect cars[1].v = 1
+
+test the slipstream is quicker than the top speed
+  given cars = <<[d |-> 100, v |-> Top, lane |-> 1], [d |-> 100 + 2 * Body, v |-> Top, lane |-> 1], [d |-> 0, v |-> 0, lane |-> 3]>>
+  press up where cars[2].lane = 1
+  expect cars[1].v = Top + 1
+  expect plays PlayToneEx
+
+test alone it falls back to the top speed
+  given cars = <<[d |-> 100, v |-> Top + Boost, lane |-> 1], [d |-> 400, v |-> 0, lane |-> 2], [d |-> 600, v |-> 0, lane |-> 3]>>
+  press up
+  expect cars[1].v = Top + Boost - 1
+
+test nobody drives through a car in the lane
+  given cars = <<[d |-> 100, v |-> Top, lane |-> 1], [d |-> 100 + Body, v |-> 0, lane |-> 1], [d |-> 0, v |-> 0, lane |-> 3]>>
+  press up where cars[2].lane = 1
+  expect cars[1].d = 100 /\ cars[1].v = 0
+
+test a lane is not taken if a car is beside it
+  given cars = <<[d |-> 100, v |-> Top, lane |-> 1], [d |-> 100 + Body \div 2, v |-> 0, lane |-> 2], [d |-> 0, v |-> 0, lane |-> 3]>>
+  press left where cars[2].lane = 2
+  expect cars[1].lane = 1
+
+test a free lane is taken
+  given cars = <<[d |-> 100, v |-> Top, lane |-> 1], [d |-> 500, v |-> 0, lane |-> 2], [d |-> 0, v |-> 0, lane |-> 3]>>
+  press left
+  expect cars[1].lane = 2
+
+test crossing the line ends the race
+  given cars = <<[d |-> Goal - Top, v |-> Top, lane |-> 1], [d |-> 100, v |-> 0, lane |-> 2], [d |-> 0, v |-> 0, lane |-> 3]>>
+  press up where cars[2].lane = 2
+  expect Won /\ Over
+  expect draws DrawText
+  press space
+  expect cars = Start
+
+test the race can be won from the start
+  config Circuit.cfg
+  can Won
+
+test the slipstream can be used
+  config Circuit.cfg
+  can cars[1].v = Top + Boost
+
+test the race always finishes
+  config Circuit.cfg
+  always can Over
+
+test no two cars are ever in one place
+  config Circuit.cfg
+  never \E i, j \in DOMAIN cars : i # j /\ cars[i].lane = cars[j].lane /\ cars[i].d = cars[j].d
+  check
+
+test a monkey
+  play 300

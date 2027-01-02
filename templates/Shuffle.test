@@ -1,0 +1,71 @@
+test a puck slides as many rows as the power says
+  given lane = 2
+  given power = 5
+  press space
+  expect pucks = {<<0, 1, 2, 4>>}
+
+test a peg pushes it aside
+  given lane = 3
+  given power = 8
+  press space
+  expect pucks = {<<0, 1, 2, 1>>} /\ Score(1) = 5
+
+test too hard, and it is over the edge
+  given power = Rows + 1
+  press space
+  expect pucks = {} /\ throw = 1
+  expect plays Shake
+
+test a peg can push it off the side
+  given lane = 1
+  given power = 6
+  press space
+  expect pucks = {}
+
+test a puck that is hit jumps ahead
+  given pucks = {<<7, 2, 2, 4>>}
+  given lane = 2
+  given power = 5
+  press space
+  expect pucks = {<<0, 1, 2, 4>>, <<7, 2, 2, 3>>}
+
+test a puck that is hit by the edge falls off
+  given pucks = {<<7, 2, 2, 1>>}
+  given lane = 2
+  given power = 8
+  press space
+  expect pucks = {<<0, 1, 2, 1>>}
+
+test they throw after a pause
+  press space
+  expect throw = 1 /\ pause = Pause
+  wait until throw = 2
+  expect pause = Pause \/ Over
+
+test the bands are worth 5, 3 and 1
+  given pucks = {<<0, 1, 2, 1>>, <<2, 1, 3, 3>>, <<4, 1, 1, 5>>, <<1, 2, 4, 7>>}
+  expect Score(1) = 9 /\ Score(2) = 0
+
+test the last throw ends the match, and space begins another
+  given throw = 2 * Rounds
+  given pucks = {<<0, 1, 2, 1>>}
+  expect Won
+  press space
+  expect throw = 0 /\ pucks = {}
+
+test a match can be won, lost, and drawn
+  config Shuffle.cfg
+  can Won
+  can Lost
+  can Drawn
+
+test every match can be finished, whatever has been thrown
+  config Shuffle.cfg
+  always can Over
+
+test the table is never overfull
+  config Shuffle.cfg
+  check
+
+test a monkey
+  play 400

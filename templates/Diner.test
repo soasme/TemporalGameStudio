@@ -1,0 +1,51 @@
+test an order goes to the stove
+  given seat = [i \in Stools |-> IF i = 1 THEN Fresh ELSE Empty]
+  given coming = Guests - 4
+  press space
+  expect seat[1].stage = "cooking" /\ seat[1].cook = Cook - 1
+
+test a dish that is ready is served for a price and a tip
+  given seat = [i \in Stools |-> IF i = 1 THEN [stage |-> "ready", left |-> 30, cook |-> 0] ELSE Empty]
+  given coming = Guests - 4
+  press space
+  expect seat[1].stage = "empty"
+  expect money = Price + 10 /\ served = 1
+  expect plays Burst
+
+test there are only so many stoves
+  given seat = [i \in Stools |-> IF i <= Stoves THEN [stage |-> "cooking", left |-> 90, cook |-> 20] ELSE IF i = Stoves + 1 THEN Fresh ELSE Empty]
+  given coming = Guests - 4
+  given hand = Stoves + 1
+  press space
+  expect seat[Stoves + 1].stage = "waiting"
+
+test a guest who waits too long walks out
+  given seat = [i \in Stools |-> IF i = 1 THEN [stage |-> "waiting", left |-> 1, cook |-> 0] ELSE Empty]
+  given coming = Guests - 4
+  wait
+  expect seat[1].stage = "empty" /\ walked = 1 /\ rep = Stars - 1
+  expect plays Shake
+
+test no stars left ends the day, and space begins another
+  given rep = 1
+  given seat = [i \in Stools |-> IF i = 1 THEN [stage |-> "waiting", left |-> 1, cook |-> 0] ELSE Empty]
+  given coming = Guests - 4
+  wait
+  expect Lost
+  press space
+  expect ~Over /\ rep = Stars
+
+test a perfect day can be served
+  config Diner.cfg
+  can Won /\ walked = 0
+
+test a bad day can happen too
+  config Diner.cfg
+  can Lost
+
+test whatever happens, the till is honest
+  config Diner.cfg
+  check
+
+test a monkey
+  play 300

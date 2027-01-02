@@ -1,0 +1,47 @@
+test a click is a drop of honey
+  press space
+  expect honey = 1 /\ earned = 1
+
+test a bee costs honey, and is put in a hive
+  given honey = 20
+  given earned = 20
+  press 1
+  expect bees = 1 /\ honey = 20 - 6
+
+test a hive holds only so many bees
+  given bees = Room
+  given honey = 100
+  given earned = 100 + Paid(Room, 6, 2)
+  press 1
+  expect bees = Room
+
+test bees bring honey on the beat
+  given bees = 2
+  given flowers = 1
+  given clock = Beat - 1
+  given earned = Paid(2, 6, 2) + Paid(1, 25, 25)
+  wait
+  expect honey = 4
+
+test a full jar is won, and space begins again
+  given honey = Goal - 1
+  given earned = Goal - 1
+  press space
+  expect Won
+  press space
+  expect honey = 0 /\ bees = 0
+
+test the jar can be filled
+  config Hive.cfg
+  can Won
+
+test no buying can ever leave the player stuck
+  config Hive.cfg
+  always can Won
+
+test what is paid is what is owned
+  config Hive.cfg
+  check
+
+test a monkey
+  play 300

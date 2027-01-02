@@ -64,8 +64,14 @@ def started(template, name):
     old = next((k for k in library.TEMPLATES if k.lower() == template.lower()), None)
     if not old:
         raise StudioError(f"there is no template {template}. The templates are:\n" + "\n".join([f"  {k:12}{what}" for k, what in templates().items()]))
-    return {f.replace(old, name, 1): source.replace(f"MODULE {old} ", f"MODULE {name} ").replace(f'"{old}"', f'"{name}"').replace(f"{old}.cfg", f"{name}.cfg")
-            for f, source in library.TEMPLATES[old].items()}
+    files = library.TEMPLATES[old]
+
+    def renamed(text):
+        for f in files:   # a test may name any cfg beside it, such as Board.bug.cfg
+            text = text.replace(f, f.replace(old, name, 1))
+        return text
+    return {renamed(f): renamed(source.replace(f"MODULE {old} ", f"MODULE {name} ").replace(f'"{old}"', f'"{name}"'))
+            for f, source in files.items()}
 
 
 def new(a):

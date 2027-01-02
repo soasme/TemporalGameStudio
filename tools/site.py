@@ -81,10 +81,12 @@ RULES_BOX = """    <h2>What to check</h2>
     <p>The constants again, with larger values, if the world to play in is to be larger than the one to check. It may be empty.</p>
     <textarea id="big" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="The constants to play with"></textarea>"""
 KINDS = {"stars": "Catch the stars", "platformer": "Platformer", "shooter": "Shooter", "maze": "Maze in 3D", "space": "Ball in 3D", "runner": "Endless runner",
-         "puzzle": "Puzzle", "board": "Board game", "cards": "Card game", "story": "Story", "defence": "Tower defence", "stealth": "Stealth"}
+         "puzzle": "Puzzle", "board": "Board game", "cards": "Card game", "story": "Story", "defence": "Tower defence", "stealth": "Stealth",
+         "causeway": "Connection game"}
 
 WORDS = {"platformer": "platformer", "shooter": "shooter", "maze": "maze", "space": "3D world", "runner": "runner", "puzzle": "puzzle",
-         "board": "board game", "cards": "card game", "story": "story", "defence": "tower defence", "stealth": "stealth"}
+         "board": "board game", "cards": "card game", "story": "story", "defence": "tower defence", "stealth": "stealth",
+         "causeway": "connection game"}
 
 
 def templates(name, first):

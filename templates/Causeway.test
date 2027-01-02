@@ -1,0 +1,32 @@
+test a click puts a stone where it is
+  click 90 170
+  expect stones[<<2, 3>>] = "X"
+
+test a chain from bank to bank is a win
+  given stones = [Empty EXCEPT ![<<1, 3>>] = "X", ![<<2, 3>>] = "X", ![<<3, 3>>] = "X", ![<<4, 3>>] = "X", ![<<1, 1>>] = "O", ![<<2, 1>>] = "O", ![<<3, 1>>] = "O", ![<<4, 1>>] = "O"]
+  click 330 170
+  expect Won
+
+test a corner is no link for you, and is one for them
+  given stones = [Empty EXCEPT ![<<1, 1>>] = "X", ![<<2, 2>>] = "X", ![<<3, 3>>] = "X", ![<<4, 4>>] = "X", ![<<5, 5>>] = "X", ![<<2, 1>>] = "O", ![<<3, 1>>] = "O", ![<<4, 1>>] = "O", ![<<5, 1>>] = "O"]
+  expect ~Won
+  given stones = [Empty EXCEPT ![<<1, 1>>] = "O", ![<<2, 2>>] = "O", ![<<3, 3>>] = "O", ![<<4, 4>>] = "O", ![<<5, 5>>] = "O", ![<<2, 1>>] = "X", ![<<3, 1>>] = "X", ![<<4, 1>>] = "X", ![<<5, 1>>] = "X", ![<<1, 2>>] = "X"]
+  expect Lost
+
+test a click after the end starts again
+  given stones = [Empty EXCEPT ![<<1, 1>>] = "O", ![<<2, 2>>] = "O", ![<<3, 3>>] = "O", ![<<4, 4>>] = "O", ![<<5, 5>>] = "O", ![<<2, 1>>] = "X", ![<<3, 1>>] = "X", ![<<4, 1>>] = "X", ![<<5, 1>>] = "X", ![<<1, 2>>] = "X"]
+  click 10 10
+  expect stones = Empty
+
+test someone always wins a full board
+  config Causeway.cfg
+  never Tied
+  can Won
+  can Lost
+
+test a planted bug: if their stones had to touch side by side, a board could be full and nobody across
+  config Causeway.bug.cfg
+  can Tied
+
+test a monkey
+  play 200

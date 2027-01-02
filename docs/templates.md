@@ -288,6 +288,31 @@ Paint(c) == IF (c[1] + c[2]) % 2 = 0 THEN <<90, 120, 150>> ELSE <<105, 135, 165>
 - Somebody else in the maze, as a `DrawBillboard`.
 - Doors that close behind you. Then ask for traps.
 
+## Connection game
+
+![Connection game](img/templates/causeway.png)
+
+`tgstudio new --template causeway` ([spec](../templates/Causeway.tla), [tests](../templates/Causeway.test), [play](https://temporalgamestudio.julin.ai/new/?template=causeway))
+
+**How it works.** The board is a function from cells to stones. You join the left bank to the right with stones side by side. They join top to bottom, and may touch at a corner. `Grow` finds all that a chain reaches. Your click and their answer are one step.
+
+**What to ask.** With that rule a full board always has a winner, so `never Tied` holds. `Causeway.bug.cfg` gives their stones your rule, side by side only, and `can Tied` is true: a board can fill up with neither across.
+
+**An opponent who stops you when you are one stone from the bank:**
+
+```tla
+Answer(s) ==
+    LET threat == {c \in Free(s) : Across([s EXCEPT ![c] = "X"])}
+    IN  IF Across(s) \/ Free(s) = {} THEN {s}
+        ELSE {[s EXCEPT ![c] = "O"] : c \in IF threat # {} THEN threat ELSE Free(s)}
+```
+
+**Then try:**
+
+- A bigger board: `N = 7` in `Causeway.play.cfg`.
+- Let them touch at a corner with a knight's step, and ask `never Tied` again.
+- A stone that each player may take from the other once.
+
 ## Something else
 
 Most ideas are two of these at once: a tower defence with cards, a story in a maze. Put the variables of both side by side, and give `Next` a part
